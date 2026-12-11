@@ -1,0 +1,94 @@
+name: Yuxivo Daily Fanpage Content Workflow
+
+on:
+  schedule:
+    # 00:30 UTC = 07:30 sáng giờ Việt Nam (chuẩn bị Manga Yuxivo cho khung 08:00)
+    - cron: '30 0 * * *'
+    # 04:30 UTC = 11:30 trưa giờ Việt Nam (chuẩn bị Mini Quiz cho khung 12:00)
+    - cron: '30 4 * * *'
+    # 12:00 UTC = 19:00 tối giờ Việt Nam (AI Agent sáng tạo bài tối + quét Reels cho khung 19:30)
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'Chọn khung giờ cần tạo nội dung'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - morning
+          - noon
+          - evening
+
+jobs:
+  generate-daily-content:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+
+      - name: Install FFmpeg, Chinese/Vietnamese Fonts & yt-dlp
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-cjk fonts-noto-core chromium-browser python3-pip
+          pip3 install --break-system-packages yt-dlp
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Determine target slot (Vietnam Time UTC+7)
+        id: slot
+        shell: bash
+        run: |
+          if [ -n "${{ github.event.inputs.slot }}" ]; then
+            echo "target=${{ github.event.inputs.slot }}" >> "$GITHUB_OUTPUT"
+          else
+            HOUR_UTC=$(date -u +%H)
+            if [ "$HOUR_UTC" -lt 3 ]; then
+              echo "target=morning" >> "$GITHUB_OUTPUT"
+            elif [ "$HOUR_UTC" -lt 9 ]; then
+              echo "target=noon" >> "$GITHUB_OUTPUT"
+            else
+              echo "target=evening" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      - name: Run Yuxivo AI Agent & Content Pipeline + Send Zalo/Telegram Preview
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TEXT_MODEL: ${{ vars.GEMINI_TEXT_MODEL || 'gemini-3.8-flash' }}
+          GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image' }}
+          ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
+          ZALO_ADMIN_CHAT_IDS: ${{ secrets.ZALO_ADMIN_CHAT_IDS }}
+          FANPAGE_MEDIA_PUBLIC_BASE_URL: ${{ vars.FANPAGE_MEDIA_PUBLIC_BASE_URL || '' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN_CHAT_IDS: ${{ secrets.TELEGRAM_ADMIN_CHAT_IDS }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          FANPAGE_BRAND_NAME: ${{ vars.FANPAGE_BRAND_NAME || 'Yuxivo' }}
+          FANPAGE_BRAND_HANDLE: ${{ vars.FANPAGE_BRAND_HANDLE || '@YuxivoMandarin' }}
+          FANPAGE_CTA_URL: ${{ vars.FANPAGE_CTA_URL || 'https://yuxivo.app' }}
+          FANPAGE_CHROME_PATH: /usr/bin/chromium-browser
+        run: |
+          pnpm cli daily --slot "${{ steps.slot.outputs.target }}" --notify
+
+      - name: Upload Generated Manga & Reels Artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yuxivo-daily-content-${{ steps.slot.outputs.target }}-${{ github.run_id }}
+          path: data/output/
+          retention-days: 7

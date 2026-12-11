@@ -1,0 +1,798 @@
+[
+  {
+    "slug": "grammar-basic-greeting-ma",
+    "pattern": "Subject + 吗？",
+    "patternPinyin": "Subject + ma?",
+    "titleEn": "Yes-No Questions with 吗 (ma)",
+    "titleVi": "Câu hỏi Có/Không với 吗 (ma)",
+    "explanationEn": "Add the question particle 吗 (ma) to the end of any declarative statement to turn it into a yes-no question without changing word order.",
+    "explanationVi": "Thêm trợ từ nghi vấn 吗 (ma) vào cuối câu trần thuật để biến thành câu hỏi có/không mà không cần đảo ngữ.",
+    "examples": [
+      {
+        "zh": "你好吗？",
+        "trad": "你好嗎？",
+        "pinyin": "Nǐ hǎo ma?",
+        "en": "How are you?",
+        "vi": "Bạn có khỏe không?"
+      },
+      {
+        "zh": "你忙吗？",
+        "trad": "你忙嗎？",
+        "pinyin": "Nǐ máng ma?",
+        "en": "Are you busy?",
+        "vi": "Bạn có bận không?"
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-verb-shi",
+    "pattern": "A + 是 + B",
+    "patternPinyin": "A + shì + B",
+    "titleEn": "Connecting Nouns with 是 (shì)",
+    "titleVi": "Nối danh từ với động từ 是 (shì - là)",
+    "explanationEn": "Use 是 (shì) to link two nouns, such as your identity, profession, or nationality. Negate it with 不是 (bú shì). Do not use 是 directly before adjectives.",
+    "explanationVi": "Dùng 是 (shì) để nối hai danh từ (danh tính, nghề nghiệp, quốc tịch). Phủ định là 不是 (bú shì). Không dùng 是 trực tiếp trước tính từ.",
+    "examples": [
+      {
+        "zh": "我是学生。",
+        "trad": "我是學生。",
+        "pinyin": "Wǒ shì xuésheng.",
+        "en": "I am a student.",
+        "vi": "Tôi là học sinh."
+      },
+      {
+        "zh": "他不是老师。",
+        "trad": "他不是老師。",
+        "pinyin": "Tā bú shì lǎoshī.",
+        "en": "He is not a teacher.",
+        "vi": "Anh ấy không phải là giáo viên."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-na-question",
+    "pattern": "哪 + Measure Word / Noun？",
+    "patternPinyin": "nǎ + Measure Word / Noun?",
+    "titleEn": "Asking \"Which\" with 哪 (nǎ)",
+    "titleVi": "Hỏi \"Nào\" với 哪 (nǎ)",
+    "explanationEn": "Use 哪 (nǎ) before a noun or measure word to ask \"which\", such as 哪国人 (which country person = what nationality).",
+    "explanationVi": "Dùng 哪 (nǎ) trước danh từ hoặc lượng từ để hỏi \"nào\", ví dụ 哪国人 (người nước nào).",
+    "examples": [
+      {
+        "zh": "你是哪国人？",
+        "trad": "你是哪國人？",
+        "pinyin": "Nǐ shì nǎ guó rén?",
+        "en": "What nationality are you?",
+        "vi": "Bạn là người nước nào?"
+      },
+      {
+        "zh": "我是越南人。",
+        "trad": "我是越南人。",
+        "pinyin": "Wǒ shì Yuènánrén.",
+        "en": "I am Vietnamese.",
+        "vi": "Tôi là người Việt Nam."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-numbers-measure-ge",
+    "pattern": "Number + 个 + Noun",
+    "patternPinyin": "Number + gè + Noun",
+    "titleEn": "Counting Nouns with Measure Words (个)",
+    "titleVi": "Đếm danh từ với lượng từ 个 (gè)",
+    "explanationEn": "In Mandarin, a measure word is required between a number and a noun. 个 (gè) is the most common general measure word.",
+    "explanationVi": "Trong tiếng Trung, giữa số từ và danh từ bắt buộc phải có lượng từ. 个 (gè) là lượng từ phổ biến nhất.",
+    "examples": [
+      {
+        "zh": "三个苹果",
+        "trad": "三個蘋果",
+        "pinyin": "sān gè píngguǒ",
+        "en": "three apples",
+        "vi": "ba quả táo"
+      },
+      {
+        "zh": "五个学生",
+        "trad": "五個學生",
+        "pinyin": "wǔ gè xuésheng",
+        "en": "five students",
+        "vi": "năm học sinh"
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-date-order",
+    "pattern": "年 (Year) + 月 (Month) + 号/日 (Day)",
+    "patternPinyin": "nián + yuè + hào/rì",
+    "titleEn": "Chinese Date Order (Largest to Smallest)",
+    "titleVi": "Thứ tự ngày tháng trong tiếng Trung (Từ lớn đến nhỏ)",
+    "explanationEn": "Mandarin always orders time from largest unit to smallest: Year -> Month -> Day -> Day of week.",
+    "explanationVi": "Tiếng Trung luôn sắp xếp thời gian từ đơn vị lớn đến nhỏ: Năm -> Tháng -> Ngày -> Thứ.",
+    "examples": [
+      {
+        "zh": "今天是五月十号。",
+        "trad": "今天是五月十號。",
+        "pinyin": "Jīntiān shì wǔyuè shí hào.",
+        "en": "Today is May 10th.",
+        "vi": "Hôm nay là ngày 10 tháng 5."
+      },
+      {
+        "zh": "明天是星期一。",
+        "trad": "明天是星期一。",
+        "pinyin": "Míngtiān shì xīngqīyī.",
+        "en": "Tomorrow is Monday.",
+        "vi": "Ngày mai là thứ Hai."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-time-before-verb",
+    "pattern": "Subject + Time + Verb",
+    "patternPinyin": "Subject + Time + Verb",
+    "titleEn": "Placing Time Expressions Before Verbs",
+    "titleVi": "Đặt cụm từ chỉ thời gian trước động từ",
+    "explanationEn": "Unlike English, Mandarin places time expressions right after (or before) the subject and always before the verb.",
+    "explanationVi": "Khác với tiếng Anh, tiếng Trung đặt thời gian ngay sau (hoặc trước) chủ ngữ và luôn đứng trước động từ.",
+    "examples": [
+      {
+        "zh": "我上午九点上课。",
+        "trad": "我上午九點上課。",
+        "pinyin": "Wǒ shàngwǔ jiǔ diǎn shàngkè.",
+        "en": "I have class at 9 AM.",
+        "vi": "Tôi lên lớp lúc 9 giờ sáng."
+      },
+      {
+        "zh": "他晚上八点回家。",
+        "trad": "他晚上八點回家。",
+        "pinyin": "Tā wǎnshang bā diǎn huíjiā.",
+        "en": "He goes home at 8 PM.",
+        "vi": "Anh ấy về nhà lúc 8 giờ tối."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-possession-de",
+    "pattern": "Possessor + 的 + Noun",
+    "patternPinyin": "Possessor + de + Noun",
+    "titleEn": "Possession with 的 (de)",
+    "titleVi": "Chỉ sở hữu với 的 (de - của)",
+    "explanationEn": "Place 的 (de) between the owner and the object. For close family relationships, 的 is often optional (e.g., 我妈妈).",
+    "explanationVi": "Đặt 的 (de) giữa người sở hữu và đối tượng. Với người thân ruột thịt, 的 thường có thể lược bỏ (vd: 我妈妈).",
+    "examples": [
+      {
+        "zh": "这是我的家。",
+        "trad": "這是我的家。",
+        "pinyin": "Zhè shì wǒ de jiā.",
+        "en": "This is my home.",
+        "vi": "Đây là nhà của tôi."
+      },
+      {
+        "zh": "我爸爸是医生。",
+        "trad": "我爸爸是醫生。",
+        "pinyin": "Wǒ bàba shì yīshēng.",
+        "en": "My dad is a doctor.",
+        "vi": "Bố tôi là bác sĩ."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-you-meiyou",
+    "pattern": "Subject + 有 / 没有 + Object",
+    "patternPinyin": "Subject + yǒu / méiyǒu + Object",
+    "titleEn": "Negating 有 (yǒu) with 没 (méi)",
+    "titleVi": "Phủ định 有 (có) bằng 没有 (không có)",
+    "explanationEn": "Always negate 有 with 没 (没有), never with 不. Use 有没有 to ask \"do you have...?\".",
+    "explanationVi": "Luôn phủ định 有 bằng 没 (没有), tuyệt đối không dùng 不有. Dùng 有没有 để hỏi \"có ... không?\".",
+    "examples": [
+      {
+        "zh": "我没有猫。",
+        "trad": "我沒有貓。",
+        "pinyin": "Wǒ méiyǒu māo.",
+        "en": "I do not have a cat.",
+        "vi": "Tôi không có mèo."
+      },
+      {
+        "zh": "你有没有妹妹？",
+        "trad": "你有沒有妹妹？",
+        "pinyin": "Nǐ yǒu méiyǒu mèimei?",
+        "en": "Do you have a younger sister?",
+        "vi": "Bạn có em gái không?"
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-hen-adjective",
+    "pattern": "Subject + 很 + Adjective",
+    "patternPinyin": "Subject + hěn + Adjective",
+    "titleEn": "Linking Subject & Adjective with 很 (hěn)",
+    "titleVi": "Dùng phó từ 很 (hěn) trước tính từ làm vị ngữ",
+    "explanationEn": "In Mandarin, adjectives act like verbs and usually take 很 (hěn) as a neutral linker rather than using 是.",
+    "explanationVi": "Trong tiếng Trung, tính từ làm vị ngữ thường đi kèm 很 (hěn) để câu tự nhiên, không dùng 是.",
+    "examples": [
+      {
+        "zh": "她很高。",
+        "trad": "她很高。",
+        "pinyin": "Tā hěn gāo.",
+        "en": "She is tall.",
+        "vi": "Cô ấy rất cao."
+      },
+      {
+        "zh": "医生很忙。",
+        "trad": "醫生很忙。",
+        "pinyin": "Yīshēng hěn máng.",
+        "en": "The doctor is busy.",
+        "vi": "Bác sĩ rất bận."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-xiang-verb",
+    "pattern": "Subject + 想 + Verb + Object",
+    "patternPinyin": "Subject + xiǎng + Verb + Object",
+    "titleEn": "Expressing Desire with 想 (xiǎng)",
+    "titleVi": "Diễn tả mong muốn với 想 (xiǎng - muốn)",
+    "explanationEn": "Place 想 (xiǎng) before a verb to politely express what you would like to do, eat, or drink.",
+    "explanationVi": "Đặt 想 (xiǎng) trước động từ để diễn đạt lịch sự điều bạn muốn làm, ăn hoặc uống.",
+    "examples": [
+      {
+        "zh": "我想喝茶。",
+        "trad": "我想喝茶。",
+        "pinyin": "Wǒ xiǎng hē chá.",
+        "en": "I would like to drink tea.",
+        "vi": "Tôi muốn uống trà."
+      },
+      {
+        "zh": "你想喝咖啡吗？",
+        "trad": "你想喝咖啡嗎？",
+        "pinyin": "Nǐ xiǎng hē kāfēi ma?",
+        "en": "Would you like to drink coffee?",
+        "vi": "Bạn có muốn uống cà phê không?"
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-xihuan",
+    "pattern": "Subject + 喜欢 + Noun / Verb Phrase",
+    "patternPinyin": "Subject + xǐhuan + Noun / Verb Phrase",
+    "titleEn": "Expressing Likes with 喜欢 (xǐhuan)",
+    "titleVi": "Diễn đạt sở thích với 喜欢 (xǐhuan - thích)",
+    "explanationEn": "Use 喜欢 before a noun or action to express preferences; negate with 不喜欢.",
+    "explanationVi": "Dùng 喜欢 trước danh từ hoặc hành động để nói sở thích; phủ định là 不喜欢.",
+    "examples": [
+      {
+        "zh": "我喜欢吃米饭。",
+        "trad": "我喜歡吃米飯。",
+        "pinyin": "Wǒ xǐhuan chī mǐfàn.",
+        "en": "I like eating rice.",
+        "vi": "Tôi thích ăn cơm."
+      },
+      {
+        "zh": "她不喜欢吃辣菜。",
+        "trad": "她不喜歡吃辣菜。",
+        "pinyin": "Tā bù xǐhuan chī là cài.",
+        "en": "She does not like spicy food.",
+        "vi": "Cô ấy không thích ăn đồ cay."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-yao-ordering",
+    "pattern": "我要 + Quantity + Item",
+    "patternPinyin": "Wǒ yào + Quantity + Item",
+    "titleEn": "Ordering with 要 (yào)",
+    "titleVi": "Gọi món với 要 (yào - lấy / muốn)",
+    "explanationEn": "When ordering in restaurants or shops, 我要... (\"I will take / I would like...\") is natural and clear.",
+    "explanationVi": "Khi gọi món ở nhà hàng hoặc mua hàng, dùng 我要... (\"Tôi lấy...\") rất tự nhiên và rõ ràng.",
+    "examples": [
+      {
+        "zh": "我要一碗牛肉面。",
+        "trad": "我要一碗牛肉麵。",
+        "pinyin": "Wǒ yào yì wǎn niúròumiàn.",
+        "en": "I would like a bowl of beef noodles.",
+        "vi": "Tôi gọi một bát mì bò."
+      },
+      {
+        "zh": "服务员，买单！",
+        "trad": "服務員，買單！",
+        "pinyin": "Fúwùyuán, mǎidān!",
+        "en": "Waiter, check please!",
+        "vi": "Phục vụ ơi, tính tiền!"
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-progressive-zai",
+    "pattern": "Subject + 在 + Verb (+ Object)",
+    "patternPinyin": "Subject + zài + Verb (+ Object)",
+    "titleEn": "Ongoing Actions with 在 (zài)",
+    "titleVi": "Hành động đang diễn ra với 在 (zài - đang)",
+    "explanationEn": "Place 在 (zài) directly before a verb to indicate an action currently in progress (\"is/am/are doing\").",
+    "explanationVi": "Đặt 在 (zài) ngay trước động từ để diễn tả hành động đang diễn ra.",
+    "examples": [
+      {
+        "zh": "我在看书。",
+        "trad": "我在看書。",
+        "pinyin": "Wǒ zài kànshū.",
+        "en": "I am reading a book.",
+        "vi": "Tôi đang đọc sách."
+      },
+      {
+        "zh": "他在听音乐。",
+        "trad": "他在聽音樂。",
+        "pinyin": "Tā zài tīng yīnyuè.",
+        "en": "He is listening to music.",
+        "vi": "Anh ấy đang nghe nhạc."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-aspect-le",
+    "pattern": "Subject + Verb + 了 + Object",
+    "patternPinyin": "Subject + Verb + le + Object",
+    "titleEn": "Completed Actions with 了 (le)",
+    "titleVi": "Diễn tả hành động đã hoàn thành với 了 (le)",
+    "explanationEn": "Place 了 directly after a verb to indicate that a specific action has been completed. Negate past actions with 没 (not 不) and drop 了.",
+    "explanationVi": "Đặt 了 ngay sau động từ để chỉ hành động đã hoàn thành. Khi phủ định quá khứ, dùng 没 (không dùng 不) và bỏ 了.",
+    "examples": [
+      {
+        "zh": "我买了一本书。",
+        "trad": "我買了一本書。",
+        "pinyin": "Wǒ mǎi le yì běn shū.",
+        "en": "I bought a book.",
+        "vi": "Tôi đã mua một quyển sách."
+      },
+      {
+        "zh": "我昨天没看电视。",
+        "trad": "我昨天沒看電視。",
+        "pinyin": "Wǒ zuótiān méi kàn diànshì.",
+        "en": "I did not watch TV yesterday.",
+        "vi": "Hôm qua tôi không xem tivi."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-hui-can",
+    "pattern": "Subject + 会 / 不会 + Verb",
+    "patternPinyin": "Subject + huì / bú huì + Verb",
+    "titleEn": "Learned Skills with 会 (huì)",
+    "titleVi": "Kỹ năng học được với 会 (huì - biết làm)",
+    "explanationEn": "Use 会 (huì) for skills acquired through practice, such as speaking a language, cooking, or driving.",
+    "explanationVi": "Dùng 会 (huì) cho các kỹ năng có được qua học tập/rèn luyện như nói ngoại ngữ, nấu ăn, lái xe.",
+    "examples": [
+      {
+        "zh": "我会说汉语。",
+        "trad": "我會說漢語。",
+        "pinyin": "Wǒ huì shuō Hànyǔ.",
+        "en": "I can speak Chinese.",
+        "vi": "Tôi biết nói tiếng Trung."
+      },
+      {
+        "zh": "他会做中国菜。",
+        "trad": "他會做中國菜。",
+        "pinyin": "Tā huì zuò Zhōngguó cài.",
+        "en": "He knows how to cook Chinese food.",
+        "vi": "Anh ấy biết nấu món Trung Quốc."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-location-zai",
+    "pattern": "Subject + 在 + Place / Location",
+    "patternPinyin": "Subject + zài + Place / Location",
+    "titleEn": "Expressing Location with 在 (zài)",
+    "titleVi": "Diễn tả vị trí với 在 (zài - ở)",
+    "explanationEn": "Use 在 (zài) directly as a verb meaning \"to be located at\". Do not add 是 before 在.",
+    "explanationVi": "Dùng 在 (zài) trực tiếp như động từ mang nghĩa \"ở tại\". Không thêm 是 trước 在.",
+    "examples": [
+      {
+        "zh": "书在桌子上。",
+        "trad": "書在桌子上。",
+        "pinyin": "Shū zài zhuōzi shàng.",
+        "en": "The book is on the table.",
+        "vi": "Quyển sách ở trên bàn."
+      },
+      {
+        "zh": "学校在哪里？",
+        "trad": "學校在哪裡？",
+        "pinyin": "Xuéxiào zài nǎlǐ?",
+        "en": "Where is the school?",
+        "vi": "Trường học ở đâu?"
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-zai-place-verb",
+    "pattern": "Subject + 在 + Place + Verb",
+    "patternPinyin": "Subject + zài + Place + Verb",
+    "titleEn": "Doing an Action at a Location",
+    "titleVi": "Làm gì ở đâu (在 + Địa điểm + Động từ)",
+    "explanationEn": "When stating where an action happens, place 在 + Location BEFORE the verb.",
+    "explanationVi": "Khi nói hành động xảy ra ở đâu, luôn đặt cụm 在 + Địa điểm TRƯỚC động từ.",
+    "examples": [
+      {
+        "zh": "我在医院工作。",
+        "trad": "我在醫院工作。",
+        "pinyin": "Wǒ zài yīyuàn gōngzuò.",
+        "en": "I work at a hospital.",
+        "vi": "Tôi làm việc ở bệnh viện."
+      },
+      {
+        "zh": "他们在公园散步。",
+        "trad": "他們在公園散步。",
+        "pinyin": "Tāmen zài gōngyuán sànbù.",
+        "en": "They are walking in the park.",
+        "vi": "Họ đang đi dạo trong công viên."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-zenme-how",
+    "pattern": "Subject + 怎么 + Verb？",
+    "patternPinyin": "Subject + zěnme + Verb?",
+    "titleEn": "Asking \"How\" with 怎么 (zěnme)",
+    "titleVi": "Hỏi cách thức \"Làm sao / Như thế nào\" với 怎么 (zěnme)",
+    "explanationEn": "Put 怎么 (zěnme) directly before a verb to ask how to do something (e.g., 怎么走 = how to get there; 怎么说 = how to say).",
+    "explanationVi": "Đặt 怎么 (zěnme) ngay trước động từ để hỏi cách làm (vd: 怎么走 = đi như thế nào; 怎么说 = nói thế nào).",
+    "examples": [
+      {
+        "zh": "去机场怎么走？",
+        "trad": "去機場怎麼走？",
+        "pinyin": "Qù jīchǎng zěnme zǒu?",
+        "en": "How do I get to the airport?",
+        "vi": "Đi sân bay đi đường nào?"
+      },
+      {
+        "zh": "这个字怎么读？",
+        "trad": "這個字怎麼讀？",
+        "pinyin": "Zhège zì zěnme dú?",
+        "en": "How is this character pronounced?",
+        "vi": "Chữ này đọc như thế nào?"
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-duoshao-qian",
+    "pattern": "Item + 多少钱？",
+    "patternPinyin": "Item + duōshao qián?",
+    "titleEn": "Asking Prices with 多少钱",
+    "titleVi": "Hỏi giá tiền với 多少钱 (duōshao qián)",
+    "explanationEn": "Use 多少 (how much/many) for numbers likely over 10, especially prices: 这个多少钱？ (\"How much is this?\").",
+    "explanationVi": "Dùng 多少 cho số lượng lớn hơn 10, đặc biệt là hỏi giá: 这个多少钱？ (\"Cái này bao nhiêu tiền?\").",
+    "examples": [
+      {
+        "zh": "这个杯子多少钱？",
+        "trad": "這個杯子多少錢？",
+        "pinyin": "Zhège bēizi duōshao qián?",
+        "en": "How much is this cup?",
+        "vi": "Cái cốc này bao nhiêu tiền?"
+      },
+      {
+        "zh": "苹果五块钱一斤。",
+        "trad": "蘋果五塊錢一斤。",
+        "pinyin": "Píngguǒ wǔ kuài qián yì jīn.",
+        "en": "Apples are 5 yuan per half-kilo.",
+        "vi": "Táo năm tệ một cân (500g)."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-tai-le",
+    "pattern": "太 + Adjective + 了",
+    "patternPinyin": "tài + Adjective + le",
+    "titleEn": "Exclaiming \"Too / So...\" with 太...了",
+    "titleVi": "Cấu trúc cảm thán 太 + Tính từ + 了 (... quá rồi!)",
+    "explanationEn": "Wrap an adjective in 太...了 to express either excess (\"too big\") or strong positive enthusiasm (\"so pretty!\").",
+    "explanationVi": "Dùng 太...了 bao quanh tính từ để diễn tả mức độ quá mức (\"to quá\") hoặc cảm thán tích cực (\"đẹp quá!\").",
+    "examples": [
+      {
+        "zh": "这件衣服太小了。",
+        "trad": "這件衣服太小了。",
+        "pinyin": "Zhè jiàn yīfu tài xiǎo le.",
+        "en": "This shirt is too small.",
+        "vi": "Chiếc áo này nhỏ quá."
+      },
+      {
+        "zh": "这个颜色太漂亮了！",
+        "trad": "這個顏色太漂亮了！",
+        "pinyin": "Zhège yánsè tài piàoliang le!",
+        "en": "This color is so gorgeous!",
+        "vi": "Màu này đẹp quá đi!"
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-haishi-or",
+    "pattern": "Option A + 还是 + Option B？",
+    "patternPinyin": "Option A + háishì + Option B?",
+    "titleEn": "Choice Questions with 还是 (háishì)",
+    "titleVi": "Câu hỏi lựa chọn với 还是 (háishì - hay là)",
+    "explanationEn": "Use 还是 (háishì) to offer two choices in a question. Do NOT add 吗 at the end of a 还是 question.",
+    "explanationVi": "Dùng 还是 (háishì) để đưa ra hai lựa chọn trong câu hỏi. Không thêm 吗 ở cuối câu.",
+    "examples": [
+      {
+        "zh": "你喝茶还是喝咖啡？",
+        "trad": "你喝茶還是喝咖啡？",
+        "pinyin": "Nǐ hē chá háishì hē kāfēi?",
+        "en": "Do you drink tea or coffee?",
+        "vi": "Bạn uống trà hay uống cà phê?"
+      },
+      {
+        "zh": "你要大的还是小的？",
+        "trad": "你要大的還是小的？",
+        "pinyin": "Nǐ yào dà de háishì xiǎo de?",
+        "en": "Do you want the big one or the small one?",
+        "vi": "Bạn lấy cái to hay cái nhỏ?"
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-zenmeyang",
+    "pattern": "Topic + 怎么样？",
+    "patternPinyin": "Topic + zěnmeyàng?",
+    "titleEn": "Asking \"How is...?\" with 怎么样",
+    "titleVi": "Hỏi \"... như thế nào?\" với 怎么样 (zěnmeyàng)",
+    "explanationEn": "Put 怎么样 at the end of a sentence to ask about the condition, quality, or opinion of something.",
+    "explanationVi": "Đặt 怎么样 ở cuối câu để hỏi tình trạng, chất lượng hoặc ý kiến về một việc gì đó.",
+    "examples": [
+      {
+        "zh": "今天天气怎么样？",
+        "trad": "今天天氣怎麼樣？",
+        "pinyin": "Jīntiān tiānqì zěnmeyàng?",
+        "en": "How is the weather today?",
+        "vi": "Thời tiết hôm nay thế nào?"
+      },
+      {
+        "zh": "这家饭店怎么样？",
+        "trad": "這家飯店怎麼樣？",
+        "pinyin": "Zhè jiā fàndiàn zěnmeyàng?",
+        "en": "How is this restaurant?",
+        "vi": "Nhà hàng này thế nào?"
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-comparison-bi",
+    "pattern": "A + 比 + B + Adjective",
+    "patternPinyin": "A + bǐ + B + Adjective",
+    "titleEn": "Making Comparisons with 比 (bǐ)",
+    "titleVi": "Câu so sánh hơn với 比 (bǐ - hơn)",
+    "explanationEn": "Compare two things using A 比 B + Adjective. Do not use 很 before the adjective in a 比 sentence.",
+    "explanationVi": "So sánh hai đối tượng theo cấu trúc A 比 B + Tính từ. Không dùng 很 trước tính từ trong câu so sánh 比.",
+    "examples": [
+      {
+        "zh": "今天比昨天冷。",
+        "trad": "今天比昨天冷。",
+        "pinyin": "Jīntiān bǐ zuótiān lěng.",
+        "en": "Today is colder than yesterday.",
+        "vi": "Hôm nay lạnh hơn hôm qua."
+      },
+      {
+        "zh": "夏天比春天热。",
+        "trad": "夏天比春天熱。",
+        "pinyin": "Xiàtiān bǐ chūntiān rè.",
+        "en": "Summer is hotter than spring.",
+        "vi": "Mùa hè nóng hơn mùa xuân."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-yinwei-suoyi",
+    "pattern": "因为 + Cause, 所以 + Result",
+    "patternPinyin": "Yīnwèi + Cause, suǒyǐ + Result",
+    "titleEn": "Cause and Effect with 因为...所以...",
+    "titleVi": "Nguyên nhân – Kết quả với 因为...所以... (Vì... nên...)",
+    "explanationEn": "Unlike English (where \"because\" and \"so\" are not paired together), Mandarin frequently uses 因为 and 所以 as a pair.",
+    "explanationVi": "Tương tự tiếng Việt (\"vì... nên...\"), tiếng Trung thường dùng cặp liên từ 因为...所以... cùng nhau.",
+    "examples": [
+      {
+        "zh": "因为下雨了，所以我没去公园。",
+        "trad": "因為下雨了，所以我沒去公園。",
+        "pinyin": "Yīnwèi xiàyǔ le, suǒyǐ wǒ méi qù gōngyuán.",
+        "en": "Because it rained, I did not go to the park.",
+        "vi": "Vì trời mưa nên tôi không đi công viên."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-complement-de",
+    "pattern": "Verb + 得 + Adverb + Adjective",
+    "patternPinyin": "Verb + de + Adverb + Adjective",
+    "titleEn": "Describing How Well with 得 (de)",
+    "titleVi": "Bổ ngữ trình độ với 得 (de)",
+    "explanationEn": "Use Verb + 得 + (很) + Adjective to describe how well an action is performed (e.g., 说得很好 = speak very well).",
+    "explanationVi": "Dùng Động từ + 得 + (很) + Tính từ để đánh giá mức độ thực hiện hành động (vd: 说得很好 = nói rất tốt).",
+    "examples": [
+      {
+        "zh": "你汉语说得很好！",
+        "trad": "你漢語說得很好！",
+        "pinyin": "Nǐ Hànyǔ shuō de hěn hǎo!",
+        "en": "You speak Chinese very well!",
+        "vi": "Bạn nói tiếng Trung rất giỏi!"
+      },
+      {
+        "zh": "他写汉字写得很漂亮。",
+        "trad": "他寫漢字寫得很漂亮。",
+        "pinyin": "Tā xiě Hànzì xiě de hěn piàoliang.",
+        "en": "He writes Chinese characters beautifully.",
+        "vi": "Anh ấy viết chữ Hán rất đẹp."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-yiqi-together",
+    "pattern": "A + 和 + B + 一起 + Verb",
+    "patternPinyin": "A + hé + B + yìqǐ + Verb",
+    "titleEn": "Doing Things Together with 一起 (yìqǐ)",
+    "titleVi": "Cùng nhau làm gì với 一起 (yìqǐ)",
+    "explanationEn": "Place 一起 directly before the verb to mean \"together\".",
+    "explanationVi": "Đặt 一起 ngay trước động từ để diễn tả hành động làm cùng nhau.",
+    "examples": [
+      {
+        "zh": "我们一起开会。",
+        "trad": "我們一起開會。",
+        "pinyin": "Wǒmen yìqǐ kāihuì.",
+        "en": "We have a meeting together.",
+        "vi": "Chúng tôi cùng nhau họp."
+      },
+      {
+        "zh": "我和同事一起吃午饭。",
+        "trad": "我和同事一起吃午飯。",
+        "pinyin": "Wǒ hé tóngshì yìqǐ chī wǔfàn.",
+        "en": "I eat lunch with my colleague.",
+        "vi": "Tôi ăn trưa cùng đồng nghiệp."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-changchang-frequency",
+    "pattern": "Subject + 常常 / 经常 + Verb",
+    "patternPinyin": "Subject + chángcháng / jīngcháng + Verb",
+    "titleEn": "Frequency Adverbs (常常 / 每天)",
+    "titleVi": "Trạng từ tần suất (常常 - thường xuyên)",
+    "explanationEn": "Frequency adverbs like 常常 (often) and 每天 (every day) go before the verb.",
+    "explanationVi": "Các trạng từ tần suất như 常常 (thường xuyên), 每天 (mỗi ngày) luôn đặt trước động từ.",
+    "examples": [
+      {
+        "zh": "我常常打篮球。",
+        "trad": "我常常打籃球。",
+        "pinyin": "Wǒ chángcháng dǎ lánqiú.",
+        "en": "I often play basketball.",
+        "vi": "Tôi thường xuyên chơi bóng rổ."
+      },
+      {
+        "zh": "她每天听音乐。",
+        "trad": "她每天聽音樂。",
+        "pinyin": "Tā měitiān tīng yīnyuè.",
+        "en": "She listens to music every day.",
+        "vi": "Cô ấy nghe nhạc mỗi ngày."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-experience-guo",
+    "pattern": "Subject + Verb + 过 + Object",
+    "patternPinyin": "Subject + Verb + guò + Object",
+    "titleEn": "Past Experiences with 过 (guò)",
+    "titleVi": "Kinh nghiệm đã từng trải qua với 过 (guò)",
+    "explanationEn": "Place 过 after a verb to indicate having ever experienced something at least once in your life. Negate with 没...过.",
+    "explanationVi": "Đặt 过 sau động từ để nói đã từng làm gì ít nhất một lần trong đời. Phủ định bằng 没...过.",
+    "examples": [
+      {
+        "zh": "我去过上海。",
+        "trad": "我去過上海。",
+        "pinyin": "Wǒ qù guò Shànghǎi.",
+        "en": "I have been to Shanghai.",
+        "vi": "Tôi đã từng đi Thượng Hải."
+      },
+      {
+        "zh": "我没吃过北京烤鸭。",
+        "trad": "我沒吃過北京烤鴨。",
+        "pinyin": "Wǒ méi chī guò Běijīng kǎoyā.",
+        "en": "I have never eaten Peking duck.",
+        "vi": "Tôi chưa từng ăn vịt quay Bắc Kinh."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-youdianr",
+    "pattern": "Subject + 有点儿 + Adjective",
+    "patternPinyin": "Subject + yǒudiǎnr + Adjective",
+    "titleEn": "Expressing \"A Little Bit...\" with 有点儿",
+    "titleVi": "Diễn tả \"Hơi...\" (thường mang nghĩa tiêu cực) với 有点儿",
+    "explanationEn": "Place 有点儿 before an adjective to say something is slightly undesirable (e.g., 有点儿累 = a bit tired, 有点儿冷 = a bit cold).",
+    "explanationVi": "Đặt 有点儿 trước tính từ để nói hơi có chút không như ý (vd: 有点儿累 = hơi mệt, 有点儿贵 = hơi đắt).",
+    "examples": [
+      {
+        "zh": "我今天有点儿不舒服。",
+        "trad": "我今天有點兒不舒服。",
+        "pinyin": "Wǒ jīntiān yǒudiǎnr bù shūfu.",
+        "en": "I feel a bit unwell today.",
+        "vi": "Hôm nay tôi hơi không được khỏe."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  },
+  {
+    "slug": "grammar-suggestion-ba",
+    "pattern": "Statement + 吧",
+    "patternPinyin": "Statement + ba",
+    "titleEn": "Softening Suggestions with 吧 (ba)",
+    "titleVi": "Đề nghị nhẹ nhàng với 吧 (ba - nhé / đi)",
+    "explanationEn": "Add 吧 (ba) at the end of a sentence to turn a command into a friendly suggestion (\"let us...\" or \"...okay?\").",
+    "explanationVi": "Thêm 吧 (ba) ở cuối câu để biến câu mệnh lệnh thành lời rủ rê hoặc đề nghị nhẹ nhàng (\"...nhé / ...đi\").",
+    "examples": [
+      {
+        "zh": "我们开始吧！",
+        "trad": "我們開始吧！",
+        "pinyin": "Wǒmen kāishǐ ba!",
+        "en": "Let us begin!",
+        "vi": "Chúng ta bắt đầu nhé!"
+      },
+      {
+        "zh": "明天一起喝咖啡吧。",
+        "trad": "明天一起喝咖啡吧。",
+        "pinyin": "Míngtiān yìqǐ hē kāfēi ba.",
+        "en": "Let us grab coffee together tomorrow.",
+        "vi": "Ngày mai cùng đi uống cà phê nhé."
+      }
+    ],
+    "hskLevel": 1,
+    "difficultyLevel": "HSK_1"
+  }
+]

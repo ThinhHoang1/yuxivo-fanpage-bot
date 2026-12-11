@@ -1,0 +1,33 @@
+{
+  "name": "yuxivo-fanpage-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone Yuxivo Facebook Fanpage Automation — HTML/CSS Zero-AI Cards, Chinese Video Bilingual Reels Studio, Zalo AI Agent & Meta Graph API Publisher",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/cli.ts bot",
+    "start": "node dist/cli.js bot",
+    "bot": "tsx src/cli.ts bot",
+    "cli": "tsx src/cli.ts",
+    "daily": "tsx src/cli.ts daily --notify",
+    "token": "tsx src/cli.ts token",
+    "status": "tsx src/cli.ts status",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "harness": "node scripts/harness/verify-all.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.1",
+    "playwright-core": "^1.65.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}
