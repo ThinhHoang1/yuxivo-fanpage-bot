@@ -4,7 +4,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { chromium, type Browser } from 'playwright-core';
 import type { BotConfig } from '../config/env.js';
-import { escapeHtml } from '../core/security.js';
+import { escapeFfmpegFilterPath, escapeHtml, sanitizeAssText } from '../core/security.js';
 import { detectChromiumExecutable } from './card-renderer.js';
 import {
   CHINESE_FEMALE_VOICE,
@@ -12,6 +12,8 @@ import {
   synthesizeTimedListeningTrack,
   type TimedSpeechSegment,
 } from './chinese-tts.js';
+import { buildKaraokeHanziAss } from './story-podcast-reel-studio.js';
+import { formatAssTime, wrapSubtitleLine } from './subtitle-ass.js';
 import { buildCrumpledPaperCss } from './vocab-meme-reel-studio.js';
 
 const execFileAsync = promisify(execFile);
@@ -39,82 +41,240 @@ export interface ListeningReelScript {
 interface ListeningPalette {
   bandBg: string;
   bandAccent: string;
-  hanziFill: string;
-  hanziStroke: string;
-  pinyinColor: string;
-  viColor: string;
-  waveHex: string;
+  /** ASS &HAABBGGRR active karaoke spoken Hanzi color (high-contrast on warm paper) */
+  karaokePrimaryAss: string;
+  /** ASS &HAABBGGRR unspoken preview Hanzi color */
+  karaokeSecondaryAss: string;
+  /** ASS &HAABBGGRR Pinyin color */
+  pinyinAss: string;
+  /** ASS &HAABBGGRR Vietnamese meaning color */
+  viAss: string;
+  /** CSS gradient for live 28-bar voice equalizer & smooth progress bar */
+  accentGradCss: string;
+  sweaterHex: string;
 }
 
 const LISTENING_PALETTES: Record<ListeningPaletteId, ListeningPalette> = {
   'forest-sage': {
-    bandBg: '#324B34',
-    bandAccent: '#253927',
-    hanziFill: '#F5C43D',
-    hanziStroke: '#523B07',
-    pinyinColor: '#292524',
-    viColor: '#1C1917',
-    waveHex: '0x1C1917',
+    bandBg: '#1F4432',
+    bandAccent: '#163325',
+    karaokePrimaryAss: '&H00487206&', // Rich Forest Emerald (#067248)
+    karaokeSecondaryAss: '&H00A2A8B2&', // Soft Warm Stone (#B2A8A2)
+    pinyinAss: '&H000953B4&', // Warm Honey-Amber (#B45309)
+    viAss: '&H0017191C&', // Deep Charcoal (#1C1917)
+    accentGradCss: 'linear-gradient(90deg, #047857 0%, #10B981 52%, #F59E0B 100%)',
+    sweaterHex: '#10B981',
   },
   'jade-pine': {
-    bandBg: '#1B4D3E',
-    bandAccent: '#13382D',
-    hanziFill: '#F6C945',
-    hanziStroke: '#3F2D06',
-    pinyinColor: '#1F2937',
-    viColor: '#111827',
-    waveHex: '0x1B4D3E',
+    bandBg: '#174A3E',
+    bandAccent: '#10362D',
+    karaokePrimaryAss: '&H00577804&', // Deep Jade (#047857)
+    karaokeSecondaryAss: '&H00A3AAA4&',
+    pinyinAss: '&H00065FC2&', // Warm Amber (#C25F06)
+    viAss: '&H00111827&',
+    accentGradCss: 'linear-gradient(90deg, #065F46 0%, #14B8A6 55%, #F59E0B 100%)',
+    sweaterHex: '#0D9488',
   },
   'deep-teal': {
-    bandBg: '#1B4958',
-    bandAccent: '#123642',
-    hanziFill: '#F7C948',
-    hanziStroke: '#422E05',
-    pinyinColor: '#1F2937',
-    viColor: '#0F172A',
-    waveHex: '0x1B4958',
+    bandBg: '#164556',
+    bandAccent: '#0F323F',
+    karaokePrimaryAss: '&H006E760F&', // Deep Teal (#0F766E)
+    karaokeSecondaryAss: '&H00A4AAB0&',
+    pinyinAss: '&H000953B4&',
+    viAss: '&H000F172A&',
+    accentGradCss: 'linear-gradient(90deg, #0E7490 0%, #06B6D4 52%, #F59E0B 100%)',
+    sweaterHex: '#0284C7',
   },
   'warm-espresso': {
-    bandBg: '#4A3628',
-    bandAccent: '#36261B',
-    hanziFill: '#F5BE37',
-    hanziStroke: '#452A04',
-    pinyinColor: '#292524',
-    viColor: '#1C1917',
-    waveHex: '0x36261B',
+    bandBg: '#463225',
+    bandAccent: '#332319',
+    karaokePrimaryAss: '&H00065AB4&', // Rich Terracotta Amber (#B45A06)
+    karaokeSecondaryAss: '&H00A3A8B0&',
+    pinyinAss: '&H00487206&',
+    viAss: '&H001C1917&',
+    accentGradCss: 'linear-gradient(90deg, #B45309 0%, #F59E0B 55%, #10B981 100%)',
+    sweaterHex: '#D97706',
   },
 };
 
 const PALETTE_KEYS = Object.keys(LISTENING_PALETTES) as ListeningPaletteId[];
 
-// Waveform geometry inside the paper band (right of the peeking Yuxivo mascot)
-const WAVE_BOX = {
-  x: 500,
-  y: 1185,
-  width: 470,
-  height: 120,
+// 1080x1920 responsive listening canvas geometry
+const TOP_BAND_H = 440;
+const BOTTOM_BAND_H = 440;
+const PAPER_H = 1920 - TOP_BAND_H - BOTTOM_BAND_H; // 1040px (y: 440..1480)
+
+const TEXT_CENTER_Y = 755; // Big editorial karaoke block centered cleanly on paper
+const PROG_BOX = {
+  x: 140,
+  y: 988,
+  width: 800,
+  height: 12,
 };
+const MASCOT_BOX = {
+  x: 42,
+  baseY: 1112,
+  width: 400,
+  height: 380,
+};
+const WAVE_BOX = {
+  x: 468,
+  y: 1186,
+  width: 540,
+  height: 156,
+};
+
+type MascotPose = 'idle' | 'talk1' | 'talk2' | 'blink';
 
 function fileToDataUri(filePath: string, mime: string): string {
   if (!fs.existsSync(filePath)) return '';
   return `data:${mime};base64,${fs.readFileSync(filePath).toString('base64')}`;
 }
 
+function formatClockMmSs(sec: number): string {
+  const safe = Math.max(0, Math.floor(sec));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+/**
+ * Computes mutually-exclusive FFmpeg `enable` expressions for the 4 Yuxivo Panda poses
+ * (idle, talk1, talk2, blink) plus a rhythmic voice-synced head-bobbing `y` expression
+ * so the mascot visibly talks, blinks, and bounces in lockstep with speech!
+ */
+export function buildMascotAnimationExprs(
+  timings: TimedSpeechSegment[],
+  baseY = MASCOT_BOX.baseY,
+): {
+  speakExpr: string;
+  enIdle: string;
+  enTalk1: string;
+  enTalk2: string;
+  enBlink: string;
+  mascotYExpr: string;
+} {
+  const speakIntervals = timings.map(
+    (seg) => `between(t,${Math.max(0, seg.startSec).toFixed(3)},${seg.endSec.toFixed(3)})`,
+  );
+  const speakExpr = speakIntervals.length > 0 ? `(${speakIntervals.join('+')})` : '0';
+  const blinkCond = `lt(mod(t,2.9),0.14)`;
+  const notBlink = `not(${blinkCond})`;
+  const phase = `floor(mod(t*6.8,4))`;
+
+  const enBlink = blinkCond;
+  const enTalk1 = `${notBlink}*gt(${speakExpr},0)*(eq(${phase},0)+eq(${phase},2))`;
+  const enTalk2 = `${notBlink}*gt(${speakExpr},0)*eq(${phase},1)`;
+  const enIdle = `${notBlink}*(eq(${speakExpr},0)+gt(${speakExpr},0)*eq(${phase},3))`;
+
+  // Lively bounce when speaking, calm soft breath when listening/paused
+  const mascotYExpr = `${baseY}+if(gt(${speakExpr},0),-10*abs(sin(t*7.4)),-3*sin(t*2.4))`;
+
+  return { speakExpr, enIdle, enTalk1, enTalk2, enBlink, mascotYExpr };
+}
+
+/**
+ * Generates live 30fps ASS overlays for ListeningReel:
+ *   - Character-by-character Hanzi karaoke sweep (`\kf`) + smooth cubic slide-up entrance
+ *   - Crisp Honey-Amber Pinyin & Charcoal Vietnamese auto-flowed with zero collision
+ *   - Pulsing live ON-AIR emerald dot + ticking timecode & phrase counter (`00:05 / 00:18 • Câu 03/08`)
+ */
+export function buildListeningReelAss(params: {
+  phrases: ListeningPhraseItem[];
+  timings: TimedSpeechSegment[];
+  totalDurationSec: number;
+  palette: ListeningPalette;
+  hskLevel: number;
+}): string {
+  const { phrases, timings, totalDurationSec, palette, hskLevel } = params;
+  const totalClock = formatClockMmSs(totalDurationSec);
+  const totalCount = String(phrases.length).padStart(2, '0');
+  const metaY = TOP_BAND_H + 54;
+
+  const header = `[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: ListenHanzi,Microsoft YaHei,78,${palette.karaokePrimaryAss},${palette.karaokeSecondaryAss},&H00F8F4EC,&H281C1917,-1,0,0,0,100,100,2.2,0,1,2.2,1.2,5,80,80,0,1
+Style: MetaLeft,Segoe UI,25,&H00374151,&H00374151,&H00F8F4EC,&H00000000,-1,0,0,0,100,100,0.6,0,1,0,0,4,80,80,0,1
+Style: MetaRight,Segoe UI,25,&H004B5563,&H004B5563,&H00F8F4EC,&H00000000,-1,0,0,0,100,100,0.4,0,1,0,0,6,80,80,0,1
+Style: LiveDot,Segoe UI,20,&H0081B910,&H0081B910,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text`;
+
+  const events: string[] = [];
+
+  // 1. Live pulsing ON-AIR dot + status label on paper top-left
+  const dotCircle = 'm 7 0 b 11 0 14 3 14 7 b 14 11 11 14 7 14 b 3 14 0 11 0 7 b 0 3 3 0 7 0';
+  const pulsePeriod = 1.2;
+  for (let t = 0; t < totalDurationSec; t += pulsePeriod) {
+    const segEnd = Math.min(totalDurationSec, t + pulsePeriod);
+    const halfMs = Math.round(((segEnd - t) * 1000) / 2);
+    events.push(
+      `Dialogue: 4,${formatAssTime(t)},${formatAssTime(segEnd)},LiveDot,,0,0,0,,{\\an5\\pos(96,${metaY})\\1c&H0081B910&\\alpha&H08&\\t(0,${halfMs},\\alpha&HA5&\\fscx80\\fscy80)\\t(${halfMs},${halfMs * 2},\\alpha&H08&\\fscx110\\fscy110)\\p1}${dotCircle}`,
+    );
+  }
+  events.push(
+    `Dialogue: 4,0:00:00.00,${formatAssTime(totalDurationSec)},MetaLeft,,0,0,0,,{\\an4\\pos(118,${metaY})}${sanitizeAssText(`ĐANG PHÁT • HSK ${hskLevel}`)}`,
+  );
+
+  // 2. Per-phrase karaoke Hanzi + Pinyin + Vietnamese with smooth kinetic slide-up & pop
+  for (let i = 0; i < timings.length && i < phrases.length; i++) {
+    const phrase = phrases[i];
+    const seg = timings[i];
+    const nextSeg = timings[i + 1];
+    const showStart = i === 0 ? 0 : Math.max(0, seg.startSec - 0.06);
+    const showEnd = nextSeg
+      ? Math.max(seg.endSec, nextSeg.startSec - 0.08)
+      : totalDurationSec;
+
+    const zhChars = Array.from(phrase.zh).length;
+    const zhFontSize = zhChars <= 6 ? 88 : zhChars <= 10 ? 74 : 62;
+    const karaokeZh = buildKaraokeHanziAss(phrase.zh, seg.durationSec);
+    const wrappedPinyin = sanitizeAssText(wrapSubtitleLine(phrase.pinyin, 36, 2));
+    const wrappedVi = sanitizeAssText(wrapSubtitleLine(phrase.vi, 32, 2));
+
+    const combinedText = [
+      `{\\an5\\move(540,${TEXT_CENTER_Y + 24},540,${TEXT_CENTER_Y},0,210)\\fscx105\\fscy105\\t(0,210,\\fscx100\\fscy100)\\fad(130,80)\\fs${zhFontSize}}${karaokeZh}`,
+      `{\\fnSegoe UI\\fs41\\b1\\1c${palette.pinyinAss}\\2c${palette.pinyinAss}\\bord0\\shad0}${wrappedPinyin}`,
+      `{\\fnSegoe UI\\fs47\\b1\\1c${palette.viAss}\\2c${palette.viAss}\\bord0\\shad0}${wrappedVi}`,
+    ].join('\\N');
+
+    events.push(
+      `Dialogue: 3,${formatAssTime(showStart)},${formatAssTime(showEnd)},ListenHanzi,,0,0,0,,${combinedText}`,
+    );
+  }
+
+  // 3. Live ticking timecode + phrase counter (`00:04 / 00:16 • Câu 03/08`)
+  const totalWholeSec = Math.ceil(totalDurationSec);
+  for (let s = 0; s < totalWholeSec; s++) {
+    const tickEnd = Math.min(totalDurationSec, s + 1);
+    let phraseIdx = 0;
+    for (let i = 0; i < timings.length; i++) {
+      if (s + 0.15 >= timings[i].startSec) phraseIdx = i;
+    }
+    const label = `${formatClockMmSs(s)} / ${totalClock}  •  Câu ${String(phraseIdx + 1).padStart(2, '0')}/${totalCount}`;
+    events.push(
+      `Dialogue: 4,${formatAssTime(s)},${formatAssTime(tickEnd)},MetaRight,,0,0,0,,{\\an6\\pos(1000,${metaY})}${sanitizeAssText(label)}`,
+    );
+  }
+
+  return `${header}\n${events.join('\n')}\n`;
+}
+
 function buildListeningBaseHtml(params: {
-  headerTitleVi: string;
-  headerSubtitleVi: string;
-  levelBadge: string;
   palette: ListeningPalette;
   mascotUri: string;
 }): string {
   const { palette } = params;
   const paperCss = buildCrumpledPaperCss();
-  const topBandH = 510;
-  const bottomBandH = 510;
-  const paperH = 1920 - topBandH - bottomBandH; // 900px (y: 510..1410)
-
-  // Subtle idle bar dots behind the live audio waveform so silence pauses stay visually balanced
-  const idleDots = Array.from({ length: 26 }, () => `<span class="idle-dot"></span>`).join('');
+  const idleDots = Array.from({ length: 28 }, () => `<span class="idle-dot"></span>`).join('');
 
   return `<!DOCTYPE html>
 <html lang="vi">
@@ -137,51 +297,19 @@ function buildListeningBaseHtml(params: {
   .top-band {
     position: absolute;
     top: 0; left: 0; right: 0;
-    height: ${topBandH}px;
-    background: linear-gradient(180deg, ${palette.bandBg} 0%, ${palette.bandBg} 85%, ${palette.bandAccent} 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    padding: 0 56px 76px;
-    gap: 14px;
-    text-align: center;
-  }
-  .level-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 24px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1.5px solid rgba(255, 255, 255, 0.24);
-    color: rgba(255, 255, 255, 0.92);
-    font-size: 25px;
-    font-weight: 700;
-    letter-spacing: 0.6px;
-    margin-bottom: 6px;
-  }
-  .header-title {
-    color: #FBF9F4;
-    font-size: 56px;
-    font-weight: 900;
-    letter-spacing: 1.2px;
-    line-height: 1.18;
-    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
-  }
-  .header-sub {
-    color: rgba(251, 249, 244, 0.88);
-    font-size: 38px;
-    font-weight: 600;
-    line-height: 1.3;
+    height: ${TOP_BAND_H}px;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 52%),
+      linear-gradient(180deg, ${palette.bandBg} 0%, ${palette.bandAccent} 100%);
   }
   .paper-band {
     position: absolute;
-    top: ${topBandH}px;
+    top: ${TOP_BAND_H}px;
     left: 0; right: 0;
-    height: ${paperH}px;
+    height: ${PAPER_H}px;
     ${paperCss}
     overflow: hidden;
+    box-shadow: inset 0 10px 24px rgba(15, 23, 42, 0.08), inset 0 -10px 24px rgba(15, 23, 42, 0.08);
   }
   .paper-watermark {
     position: absolute;
@@ -189,43 +317,56 @@ function buildListeningBaseHtml(params: {
     display: flex;
     align-items: center;
     justify-content: center;
-    opacity: 0.045;
+    opacity: 0.04;
   }
   .paper-watermark img {
-    width: 390px;
-    height: 390px;
+    width: 420px;
+    height: 420px;
     object-fit: contain;
     filter: grayscale(100%);
   }
-  .mascot-peek {
+  .meta-divider {
     position: absolute;
-    left: 44px;
-    bottom: -18px;
-    width: 390px;
-    height: 360px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
+    left: 76px;
+    right: 76px;
+    top: 96px;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(28,25,23,0) 0%, rgba(28,25,23,0.10) 15%, rgba(28,25,23,0.10) 85%, rgba(28,25,23,0) 100%);
   }
-  .mascot-peek svg {
-    width: 375px;
-    height: 350px;
-    filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.14));
+  .prog-track {
+    position: absolute;
+    left: ${PROG_BOX.x}px;
+    top: ${PROG_BOX.y - TOP_BAND_H}px;
+    width: ${PROG_BOX.width}px;
+    height: ${PROG_BOX.height}px;
+    border-radius: 999px;
+    background: rgba(28, 25, 23, 0.11);
+  }
+  .wave-card {
+    position: absolute;
+    left: ${WAVE_BOX.x - 16}px;
+    top: ${WAVE_BOX.y - TOP_BAND_H - 12}px;
+    width: ${WAVE_BOX.width + 32}px;
+    height: ${WAVE_BOX.height + 24}px;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.56);
+    border: 2px solid rgba(28, 25, 23, 0.08);
+    box-shadow: 0 12px 26px rgba(28, 25, 23, 0.06);
   }
   .wave-baseline {
     position: absolute;
     left: ${WAVE_BOX.x}px;
-    top: ${WAVE_BOX.y - topBandH + Math.round(WAVE_BOX.height / 2) - 5}px;
+    top: ${WAVE_BOX.y - TOP_BAND_H + Math.round(WAVE_BOX.height / 2) - 5}px;
     width: ${WAVE_BOX.width}px;
     height: 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 6px;
-    opacity: 0.25;
+    padding: 0 8px;
+    opacity: 0.24;
   }
   .idle-dot {
-    width: 8px;
+    width: 10px;
     height: 10px;
     border-radius: 999px;
     background: #1C1917;
@@ -233,97 +374,40 @@ function buildListeningBaseHtml(params: {
   .bottom-band {
     position: absolute;
     bottom: 0; left: 0; right: 0;
-    height: ${bottomBandH}px;
-    background: linear-gradient(0deg, ${palette.bandBg} 0%, ${palette.bandBg} 85%, ${palette.bandAccent} 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    padding-top: 54px;
-    gap: 14px;
-  }
-  .bottom-cta {
-    color: rgba(251, 249, 244, 0.92);
-    font-size: 31px;
-    font-weight: 700;
-  }
-  .bottom-sub {
-    color: rgba(251, 249, 244, 0.68);
-    font-size: 24px;
-    font-weight: 500;
+    height: ${BOTTOM_BAND_H}px;
+    background:
+      radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 55%),
+      linear-gradient(0deg, ${palette.bandBg} 0%, ${palette.bandAccent} 100%);
   }
 </style>
 </head>
 <body>
   <div class="canvas">
-    <div class="top-band">
-      <div class="level-pill">${escapeHtml(params.levelBadge)}</div>
-      <div class="header-title">${escapeHtml(params.headerTitleVi)}</div>
-      <div class="header-sub">${escapeHtml(params.headerSubtitleVi)}</div>
-    </div>
-
+    <div class="top-band"></div>
     <div class="paper-band">
       ${params.mascotUri ? `<div class="paper-watermark"><img src="${params.mascotUri}" alt="" /></div>` : ''}
-      <div class="mascot-peek">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 340" aria-label="Yuxivo Panda Listening">
-          <!-- Cozy jade sweater shoulders peeking up from bottom edge -->
-          <path d="M56 340 C66 266 116 244 190 244 C264 244 314 266 324 340 Z" fill="#10B981" stroke="#1C1917" stroke-width="8" stroke-linejoin="round"/>
-          <path d="M150 248 Q190 278 230 248" fill="none" stroke="#ECFDF5" stroke-width="8" stroke-linecap="round"/>
-          <!-- Cute waving paw on right -->
-          <ellipse cx="308" cy="274" rx="34" ry="26" transform="rotate(-24 308 274)" fill="#1C1917"/>
-          <ellipse cx="306" cy="272" rx="14" ry="10" transform="rotate(-24 306 272)" fill="#FDA4AF" opacity="0.7"/>
-          <!-- Headphones band -->
-          <path d="M74 176 C74 72 306 72 306 176" fill="none" stroke="#F59E0B" stroke-width="18" stroke-linecap="round"/>
-          <path d="M74 176 C74 72 306 72 306 176" fill="none" stroke="#1C1917" stroke-width="5" stroke-linecap="round" opacity="0.25"/>
-          <!-- Panda ears -->
-          <circle cx="110" cy="112" r="34" fill="#1C1917"/>
-          <circle cx="270" cy="112" r="34" fill="#1C1917"/>
-          <circle cx="110" cy="112" r="15" fill="#44403C"/>
-          <circle cx="270" cy="112" r="15" fill="#44403C"/>
-          <!-- Round Panda head (hand-drawn cozy cartoon outline) -->
-          <ellipse cx="190" cy="176" rx="108" ry="94" fill="#FFFFFF" stroke="#1C1917" stroke-width="8"/>
-          <!-- Headphones ear cups -->
-          <rect x="60" y="148" width="28" height="62" rx="14" fill="#F59E0B" stroke="#1C1917" stroke-width="7"/>
-          <rect x="292" y="148" width="28" height="62" rx="14" fill="#F59E0B" stroke="#1C1917" stroke-width="7"/>
-          <!-- Panda eye patches & bright expressive eyes -->
-          <ellipse cx="146" cy="170" rx="28" ry="34" transform="rotate(-12 146 170)" fill="#1C1917"/>
-          <ellipse cx="234" cy="170" rx="28" ry="34" transform="rotate(12 234 170)" fill="#1C1917"/>
-          <circle cx="152" cy="162" r="10" fill="#FFFFFF"/>
-          <circle cx="140" cy="178" r="4" fill="#FFFFFF" opacity="0.85"/>
-          <circle cx="228" cy="162" r="10" fill="#FFFFFF"/>
-          <circle cx="240" cy="178" r="4" fill="#FFFFFF" opacity="0.85"/>
-          <!-- Blush cheeks -->
-          <ellipse cx="110" cy="204" rx="16" ry="9" fill="#FDA4AF" opacity="0.8"/>
-          <ellipse cx="270" cy="204" rx="16" ry="9" fill="#FDA4AF" opacity="0.8"/>
-          <!-- Nose & warm smile -->
-          <ellipse cx="190" cy="196" rx="13" ry="9" fill="#1C1917"/>
-          <path d="M168 214 Q190 234 212 214" fill="none" stroke="#1C1917" stroke-width="7" stroke-linecap="round"/>
-          <!-- Signature golden leaf on ear -->
-          <path d="M276 74 C298 54 322 56 322 60 C322 66 314 90 292 100 C278 106 268 96 270 84 Z" fill="#FDE047" stroke="#1C1917" stroke-width="5"/>
-        </svg>
-      </div>
+      <div class="meta-divider"></div>
+      <div class="prog-track"></div>
+      <div class="wave-card"></div>
       <div class="wave-baseline">${idleDots}</div>
     </div>
-
-    <div class="bottom-band">
-      <div class="bottom-cta">🎧 Nghe lại 2 lần để tai quen phản xạ nhé!</div>
-      <div class="bottom-sub">Lưu bài về ôn cùng Học Tiếng Trung cùng Yuxivo</div>
-    </div>
+    <div class="bottom-band"></div>
   </div>
 </body>
 </html>`;
 }
 
-function buildPhraseCardHtml(params: {
-  phrase: ListeningPhraseItem;
+function buildHeaderFooterOverlayHtml(params: {
+  headerTitleVi: string;
+  headerSubtitleVi: string;
+  levelBadge: string;
   palette: ListeningPalette;
-  index: number;
-  total: number;
+  mascotUri: string;
 }): string {
-  const { phrase, palette } = params;
-  const zhLen = [...phrase.zh].length;
-  const zhFontSize = zhLen <= 6 ? 88 : zhLen <= 10 ? 74 : 62;
-  const progressPct = Math.round(((params.index + 1) / Math.max(1, params.total)) * 100);
+  const headphonesSvg = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`;
+  const mascotHtml = params.mascotUri
+    ? `<img class="pill-icon" src="${params.mascotUri}" alt="Yuxivo" />`
+    : `<span class="pill-dot"></span>`;
 
   return `<!DOCTYPE html>
 <html lang="vi">
@@ -333,78 +417,237 @@ function buildPhraseCardHtml(params: {
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 1080px;
-    height: 460px;
+    height: 1920px;
     background: transparent;
-    font-family: "Be Vietnam Pro", "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
     overflow: hidden;
+    font-family: "Be Vietnam Pro", "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap {
-    width: 1080px;
-    height: 460px;
+  .top-content {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: ${TOP_BAND_H}px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 18px 68px;
+    justify-content: flex-end;
+    padding: 0 56px 52px;
+    gap: 14px;
     text-align: center;
-    gap: 18px;
   }
-  .zh-line {
-    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
-    font-size: ${zhFontSize}px;
+  .level-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 24px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1.5px solid rgba(255, 255, 255, 0.26);
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+  }
+  .pill-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    object-fit: contain;
+  }
+  .pill-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: #34D399;
+  }
+  .header-title {
+    color: #FBF9F4;
+    font-size: 56px;
     font-weight: 900;
-    line-height: 1.18;
-    color: ${palette.hanziFill};
-    -webkit-text-stroke: 2.5px ${palette.hanziStroke};
-    paint-order: stroke fill;
-    text-shadow: 0 5px 14px rgba(82, 59, 7, 0.22);
-    letter-spacing: 3px;
+    letter-spacing: 1.1px;
+    line-height: 1.16;
+    text-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
   }
-  .pinyin-line {
-    font-size: 42px;
+  .header-sub {
+    color: rgba(251, 249, 244, 0.88);
+    font-size: 36px;
     font-weight: 600;
-    color: ${palette.pinyinColor};
-    line-height: 1.25;
+    line-height: 1.3;
   }
-  .vi-line {
-    font-size: 46px;
-    font-weight: 700;
-    color: ${palette.viColor};
-    line-height: 1.28;
-    max-width: 920px;
+  .bottom-content {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: ${BOTTOM_BAND_H}px;
+    background:
+      radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 55%),
+      linear-gradient(0deg, ${params.palette.bandBg} 0%, ${params.palette.bandAccent} 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 52px;
+    gap: 14px;
+    text-align: center;
   }
-  .progress-track {
-    margin-top: 12px;
-    width: 320px;
-    height: 7px;
+  .cta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 28px;
     border-radius: 999px;
-    background: rgba(28, 25, 23, 0.1);
-    overflow: hidden;
+    background: rgba(255, 255, 255, 0.13);
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    color: #FBF9F4;
+    font-size: 30px;
+    font-weight: 800;
   }
-  .progress-fill {
-    width: ${progressPct}%;
-    height: 100%;
-    border-radius: 999px;
-    background: ${palette.bandBg};
+  .bottom-sub {
+    color: rgba(251, 249, 244, 0.76);
+    font-size: 24px;
+    font-weight: 600;
   }
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="zh-line">${escapeHtml(phrase.zh)}</div>
-    <div class="pinyin-line">${escapeHtml(phrase.pinyin)}</div>
-    <div class="vi-line">${escapeHtml(phrase.vi)}</div>
-    <div class="progress-track"><div class="progress-fill"></div></div>
+  <div class="top-content">
+    <div class="level-pill">${mascotHtml}<span>${escapeHtml(params.levelBadge)}</span></div>
+    <div class="header-title">${escapeHtml(params.headerTitleVi)}</div>
+    <div class="header-sub">${escapeHtml(params.headerSubtitleVi)}</div>
+  </div>
+  <div class="bottom-content">
+    <div class="cta-pill">${headphonesSvg}<span>Nghe lại 2 lần để tai quen phản xạ nhé!</span></div>
+    <div class="bottom-sub">Lưu bài về ôn cùng Học Tiếng Trung cùng Yuxivo</div>
   </div>
 </body>
 </html>`;
 }
 
-function buildWaveformBarMaskHtml(width: number, height: number): string {
-  // White vertical rounded bars on black background -> used with FFmpeg alphamerge
-  // to sculpt live `showwaves` into clean podcast-style vertical equalizer bars!
-  const barCount = 26;
+function buildMascotSpriteHtml(pose: MascotPose, sweaterHex: string): string {
+  const headTransform =
+    pose === 'talk1'
+      ? 'rotate(2.4 190 190) translate(0 -3)'
+      : pose === 'talk2'
+        ? 'rotate(-2.2 190 190) translate(0 -5)'
+        : '';
+
+  const pawTransform =
+    pose === 'talk2'
+      ? 'translate(4 -16) rotate(-36 312 272)'
+      : pose === 'talk1'
+        ? 'translate(2 -8) rotate(-29 312 272)'
+        : 'rotate(-22 312 272)';
+
+  const eyesSvg =
+    pose === 'blink'
+      ? `
+        <path d="M128 172 Q146 154 164 172" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+        <path d="M216 172 Q234 154 252 172" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+      `
+      : `
+        <circle cx="152" cy="162" r="10.5" fill="#FFFFFF"/>
+        <circle cx="139" cy="179" r="4.5" fill="#FFFFFF" opacity="0.88"/>
+        <circle cx="228" cy="162" r="10.5" fill="#FFFFFF"/>
+        <circle cx="241" cy="179" r="4.5" fill="#FFFFFF" opacity="0.88"/>
+      `;
+
+  const mouthSvg =
+    pose === 'talk1'
+      ? `
+        <ellipse cx="190" cy="222" rx="16" ry="13" fill="#991B1B" stroke="#1C1917" stroke-width="6"/>
+        <ellipse cx="190" cy="228" rx="9" ry="5" fill="#FB7185"/>
+      `
+      : pose === 'talk2'
+        ? `
+          <path d="M166 212 Q190 210 214 212 Q212 242 190 242 Q168 242 166 212 Z" fill="#991B1B" stroke="#1C1917" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M175 231 Q190 223 205 231 Q198 240 190 240 Q182 240 175 231 Z" fill="#FB7185"/>
+        `
+        : `<path d="M168 214 Q190 234 212 214" fill="none" stroke="#1C1917" stroke-width="7" stroke-linecap="round"/>`;
+
+  const soundWavesSvg =
+    pose === 'talk1'
+      ? `
+        <path d="M336 146 Q356 174 336 202" fill="none" stroke="#10B981" stroke-width="7" stroke-linecap="round" opacity="0.85"/>
+      `
+      : pose === 'talk2'
+        ? `
+          <path d="M336 146 Q356 174 336 202" fill="none" stroke="#10B981" stroke-width="7" stroke-linecap="round" opacity="0.9"/>
+          <path d="M356 130 Q384 174 356 218" fill="none" stroke="#F59E0B" stroke-width="7" stroke-linecap="round" opacity="0.88"/>
+          <circle cx="352" cy="96" r="7" fill="#F59E0B"/>
+          <path d="M358 96 L358 66 L378 60 L378 86" fill="none" stroke="#F59E0B" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="372" cy="88" r="7" fill="#F59E0B"/>
+        `
+        : '';
+
+  const earCupGlow =
+    pose === 'talk1' || pose === 'talk2' ? '#FBBF24' : '#F59E0B';
+
+  return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: ${MASCOT_BOX.width}px;
+    height: ${MASCOT_BOX.height}px;
+    background: transparent;
+    overflow: hidden;
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 12px 20px rgba(15, 23, 42, 0.16));
+  }
+</style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 380">
+    <!-- Cozy sweater shoulders -->
+    <path d="M52 378 C64 294 116 268 190 268 C264 268 316 294 328 378 Z" fill="${sweaterHex}" stroke="#1C1917" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M148 272 Q190 304 232 272" fill="none" stroke="#ECFDF5" stroke-width="8" stroke-linecap="round"/>
+
+    <!-- Expressive waving paw -->
+    <g transform="${pawTransform}">
+      <ellipse cx="312" cy="296" rx="34" ry="26" fill="#1C1917"/>
+      <ellipse cx="310" cy="294" rx="14" ry="10" fill="#FDA4AF" opacity="0.75"/>
+    </g>
+
+    <!-- Animated head group -->
+    <g transform="translate(0 24) ${headTransform}">
+      <!-- Headphones band -->
+      <path d="M74 176 C74 72 306 72 306 176" fill="none" stroke="${earCupGlow}" stroke-width="18" stroke-linecap="round"/>
+      <path d="M74 176 C74 72 306 72 306 176" fill="none" stroke="#1C1917" stroke-width="5" stroke-linecap="round" opacity="0.22"/>
+      <!-- Panda ears -->
+      <circle cx="110" cy="112" r="34" fill="#1C1917"/>
+      <circle cx="270" cy="112" r="34" fill="#1C1917"/>
+      <circle cx="110" cy="112" r="15" fill="#44403C"/>
+      <circle cx="270" cy="112" r="15" fill="#44403C"/>
+      <!-- Round Panda head -->
+      <ellipse cx="190" cy="176" rx="108" ry="94" fill="#FFFFFF" stroke="#1C1917" stroke-width="8"/>
+      <!-- Headphones ear cups -->
+      <rect x="58" y="146" width="30" height="66" rx="15" fill="${earCupGlow}" stroke="#1C1917" stroke-width="7"/>
+      <rect x="292" y="146" width="30" height="66" rx="15" fill="${earCupGlow}" stroke="#1C1917" stroke-width="7"/>
+      <!-- Eye patches & animated eyes -->
+      <ellipse cx="146" cy="170" rx="28" ry="34" transform="rotate(-12 146 170)" fill="#1C1917"/>
+      <ellipse cx="234" cy="170" rx="28" ry="34" transform="rotate(12 234 170)" fill="#1C1917"/>
+      ${eyesSvg}
+      <!-- Rosy blush cheeks -->
+      <ellipse cx="108" cy="206" rx="17" ry="10" fill="#FDA4AF" opacity="0.86"/>
+      <ellipse cx="272" cy="206" rx="17" ry="10" fill="#FDA4AF" opacity="0.86"/>
+      <!-- Nose & animated mouth -->
+      <ellipse cx="190" cy="196" rx="13" ry="9" fill="#1C1917"/>
+      ${mouthSvg}
+      <!-- Signature golden leaf on ear -->
+      <path d="M276 74 C298 54 322 56 322 60 C322 66 314 90 292 100 C278 106 268 96 270 84 Z" fill="#FDE047" stroke="#1C1917" stroke-width="5"/>
+      <!-- Live talking sound arcs & musical notes -->
+      ${soundWavesSvg}
+    </g>
+  </svg>
+</body>
+</html>`;
+}
+
+function buildWaveformBarMaskHtml(width: number, height: number, barCount = 28): string {
   const bars = Array.from({ length: barCount }, () => `<span class="bar"></span>`).join('');
   return `<!DOCTYPE html>
 <html>
@@ -424,10 +667,10 @@ function buildWaveformBarMaskHtml(width: number, height: number): string {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 6px;
+    padding: 8px 8px;
   }
   .bar {
-    width: 9px;
+    width: 11px;
     height: 100%;
     border-radius: 999px;
     background: #FFFFFF;
@@ -435,6 +678,45 @@ function buildWaveformBarMaskHtml(width: number, height: number): string {
 </style>
 </head>
 <body><div class="grid">${bars}</div></body>
+</html>`;
+}
+
+function buildGradientFillHtml(
+  width: number,
+  height: number,
+  gradientCss: string,
+  withBrightHead = false,
+): string {
+  return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: ${width}px;
+    height: ${height}px;
+    background: transparent;
+    overflow: hidden;
+  }
+  .fill {
+    position: relative;
+    width: ${width}px;
+    height: ${height}px;
+    border-radius: ${withBrightHead ? '999px' : '0px'};
+    background: ${gradientCss};
+  }
+  .head {
+    position: absolute;
+    right: 0; top: 0;
+    width: 18px;
+    height: 100%;
+    border-radius: 999px;
+    background: #FEF3C7;
+  }
+</style>
+</head>
+<body><div class="fill">${withBrightHead ? '<div class="head"></div>' : ''}</div></body>
 </html>`;
 }
 
@@ -446,9 +728,12 @@ export interface RenderListeningReelResult {
 }
 
 /**
- * Renders a 25–35s 1080x1920 30fps "30-Second Chinese Listening Practice" Reel
- * with crumpled paper stationery aesthetics, peeking Yuxivo mascot, live vertical-bar
- * audio waveform driven directly by native Edge TTS speech, and 0ms-drift 3-line subtitles.
+ * Renders a lively, responsive 1080x1920 30fps "30-Second Chinese Listening Practice" Reel:
+ *   - Animated talking, blinking, head-bobbing Yuxivo Panda mascot lip-synced to Mandarin narration
+ *   - 28-bar multi-tone gradient voice equalizer driven directly by speech amplitude (zero flat clipping)
+ *   - Character-by-character ASS `\kf` karaoke Hanzi highlight + kinetic Pinyin & Vietnamese
+ *   - Butter-smooth 30fps continuous gradient progress bar + live ticking timer & pulsing ON-AIR dot
+ *   - 100% Zero-AI-Label pure HTML/SVG + FFmpeg + ASS pipeline
  */
 export class ListeningReelStudio {
   private browser: Browser | null = null;
@@ -528,7 +813,7 @@ export class ListeningReelStudio {
     const mascotUri =
       fileToDataUri(this.config.paths.mascotSvgPath, 'image/svg+xml') ||
       fileToDataUri(this.config.paths.mascotIconPath, 'image/png');
-    const levelBadge = `🐼 HỌC TIẾNG TRUNG CÙNG ${this.config.brand.name.toUpperCase()} • HSK ${params.script.hskLevel}`;
+    const levelBadge = `HỌC TIẾNG TRUNG CÙNG ${this.config.brand.name.toUpperCase()} • HSK ${params.script.hskLevel}`;
 
     // Adjust speaking speed gently by HSK level (HSK 1 clear & unhurried, HSK 3 near-natural)
     const rate =
@@ -558,112 +843,158 @@ export class ListeningReelStudio {
         totalDurationSec: speech.totalDurationSec,
       });
 
-      // 3. Render static base frame + waveform vertical-bar mask + transparent phrase PNG overlays
+      // 3. Render base paper backdrop + animated header/footer + 4 talking/blinking panda poses + equalizer/progress assets
       const baseBgPath = path.join(workDir, 'base_bg.png');
+      const hudOverlayPath = path.join(workDir, 'hud_overlay.png');
+      const mascotIdlePath = path.join(workDir, 'mascot_idle.png');
+      const mascotTalk1Path = path.join(workDir, 'mascot_talk1.png');
+      const mascotTalk2Path = path.join(workDir, 'mascot_talk2.png');
+      const mascotBlinkPath = path.join(workDir, 'mascot_blink.png');
       const waveMaskPath = path.join(workDir, 'wave_mask.png');
+      const waveGradPath = path.join(workDir, 'wave_grad.png');
+      const progFillPath = path.join(workDir, 'prog_fill.png');
+
       await this.screenshotHtml(
-        buildListeningBaseHtml({
-          headerTitleVi: params.script.headerTitleVi,
-          headerSubtitleVi: params.script.headerSubtitleVi,
-          levelBadge,
-          palette,
-          mascotUri,
-        }),
+        buildListeningBaseHtml({ palette, mascotUri }),
         baseBgPath,
         1080,
         1920,
         false,
       );
       await this.screenshotHtml(
-        buildWaveformBarMaskHtml(WAVE_BOX.width, WAVE_BOX.height),
+        buildHeaderFooterOverlayHtml({
+          headerTitleVi: params.script.headerTitleVi,
+          headerSubtitleVi: params.script.headerSubtitleVi,
+          levelBadge,
+          palette,
+          mascotUri,
+        }),
+        hudOverlayPath,
+        1080,
+        1920,
+        true,
+      );
+      await this.screenshotHtml(
+        buildMascotSpriteHtml('idle', palette.sweaterHex),
+        mascotIdlePath,
+        MASCOT_BOX.width,
+        MASCOT_BOX.height,
+        true,
+      );
+      await this.screenshotHtml(
+        buildMascotSpriteHtml('talk1', palette.sweaterHex),
+        mascotTalk1Path,
+        MASCOT_BOX.width,
+        MASCOT_BOX.height,
+        true,
+      );
+      await this.screenshotHtml(
+        buildMascotSpriteHtml('talk2', palette.sweaterHex),
+        mascotTalk2Path,
+        MASCOT_BOX.width,
+        MASCOT_BOX.height,
+        true,
+      );
+      await this.screenshotHtml(
+        buildMascotSpriteHtml('blink', palette.sweaterHex),
+        mascotBlinkPath,
+        MASCOT_BOX.width,
+        MASCOT_BOX.height,
+        true,
+      );
+      await this.screenshotHtml(
+        buildWaveformBarMaskHtml(WAVE_BOX.width, WAVE_BOX.height, 28),
         waveMaskPath,
         WAVE_BOX.width,
         WAVE_BOX.height,
         false,
       );
+      await this.screenshotHtml(
+        buildGradientFillHtml(WAVE_BOX.width, WAVE_BOX.height, palette.accentGradCss, false),
+        waveGradPath,
+        WAVE_BOX.width,
+        WAVE_BOX.height,
+        false,
+      );
+      await this.screenshotHtml(
+        buildGradientFillHtml(PROG_BOX.width, PROG_BOX.height, palette.accentGradCss, true),
+        progFillPath,
+        PROG_BOX.width,
+        PROG_BOX.height,
+        true,
+      );
 
-      const phrasePngs: string[] = [];
-      for (let i = 0; i < phrases.length; i++) {
-        const pPath = path.join(workDir, `phrase_${i}.png`);
-        await this.screenshotHtml(
-          buildPhraseCardHtml({
-            phrase: phrases[i],
-            palette,
-            index: i,
-            total: phrases.length,
-          }),
-          pPath,
-          1080,
-          460,
-          true,
-        );
-        phrasePngs.push(pPath);
-      }
+      // 4. Write live 30fps karaoke ASS subtitles + ticking timecode + pulsing ON-AIR dot
+      const assPath = path.join(workDir, 'listening_karaoke.ass');
+      const assContent = buildListeningReelAss({
+        phrases,
+        timings: speech.timings,
+        totalDurationSec: speech.totalDurationSec,
+        palette,
+        hskLevel: params.script.hskLevel,
+      });
+      fs.writeFileSync(assPath, assContent, 'utf8');
+      const escapedAss = escapeFfmpegFilterPath(assPath);
 
-      // 4. Single-pass FFmpeg composition:
-      //    Input 0: base_bg.png (looped 30fps)
-      //    Input 1: narration.wav (drives live audio waveform bars — pure voice only, no BGM noise!)
-      //    Input 2: wave_mask.png (sculpts waveform into crisp vertical rounded bars)
-      //    Input 3: mixed_audio.m4a (final audio stream with voice + lo-fi piano)
-      //    Input 4..N: transparent phrase PNG cards enabled at exact [startSec, endSec] intervals
+      const anim = buildMascotAnimationExprs(speech.timings, MASCOT_BOX.baseY);
+
+      // 5. Single-pass 30fps live FFmpeg composition:
+      //    0: base_bg | 1: hud_overlay | 2: narrationWav (voice driver)
+      //    3: wave_mask | 4: wave_grad | 5: prog_fill
+      //    6: mascot_idle | 7: mascot_talk1 | 8: mascot_talk2 | 9: mascot_blink | 10: mixed_audio
       const durStr = speech.totalDurationSec.toFixed(3);
+      const loopImg = (imgPath: string): string[] => [
+        '-loop',
+        '1',
+        '-framerate',
+        '30',
+        '-t',
+        durStr,
+        '-i',
+        imgPath,
+      ];
+
       const ffmpegArgs: string[] = [
         '-y',
-        '-loop',
-        '1',
-        '-framerate',
-        '30',
-        '-t',
-        durStr,
-        '-i',
-        baseBgPath,
+        ...loopImg(baseBgPath),
+        ...loopImg(hudOverlayPath),
         '-i',
         narrationWav,
-        '-loop',
-        '1',
-        '-framerate',
-        '30',
-        '-t',
-        durStr,
-        '-i',
-        waveMaskPath,
+        ...loopImg(waveMaskPath),
+        ...loopImg(waveGradPath),
+        ...loopImg(progFillPath),
+        ...loopImg(mascotIdlePath),
+        ...loopImg(mascotTalk1Path),
+        ...loopImg(mascotTalk2Path),
+        ...loopImg(mascotBlinkPath),
         '-i',
         mixedAudioPath,
       ];
 
-      for (const pPng of phrasePngs) {
-        ffmpegArgs.push('-i', pPng);
-      }
-
       const filterSteps: string[] = [
-        // Live vertical equalizer bars sculpted from voice narration amplitude (boosted gain + cbrt scale for crisp tall bars!)
-        `[1:a]aformat=channel_layouts=mono,volume=2.4,showwaves=s=${WAVE_BOX.width}x${WAVE_BOX.height}:mode=cline:rate=30:scale=cbrt:colors=${palette.waveHex},format=rgba,split[wrgb][walpha_in]`,
-        `[walpha_in]alphaextract[wa]`,
-        `[2:v]format=gray[wmask]`,
-        `[wa][wmask]blend=all_mode=multiply:shortest=1[wa_bars]`,
-        `[wrgb][wa_bars]alphamerge[wbars]`,
+        // Base paper backdrop
         `[0:v]format=rgba[bg0]`,
-        `[bg0][wbars]overlay=${WAVE_BOX.x}:${WAVE_BOX.y}:shortest=1[v0]`,
+        // Live 28-bar multi-tone gradient equalizer driven purely by Mandarin voice
+        `[2:a]aformat=channel_layouts=mono,dynaudnorm=f=50:g=5:p=0.90,volume=1.40,showwaves=s=${WAVE_BOX.width}x${WAVE_BOX.height}:mode=cline:draw=full:rate=30:scale=sqrt:colors=0xFFFFFF,format=rgba,alphaextract[wamp]`,
+        `[3:v]format=gray[wmask]`,
+        `[wamp][wmask]blend=all_mode=multiply:shortest=1[walpha]`,
+        `[4:v]format=rgba[wgrad]`,
+        `[wgrad][walpha]alphamerge[wbars]`,
+        `[bg0][wbars]overlay=${WAVE_BOX.x}:${WAVE_BOX.y}:shortest=1[v_wave]`,
+        // Butter-smooth 30fps continuous gradient progress bar gliding 0% -> 100%
+        `color=c=black@0.0:s=${PROG_BOX.width}x${PROG_BOX.height}:r=30:d=${durStr},format=rgba[progcanvas]`,
+        `[progcanvas][5:v]overlay=x='-${PROG_BOX.width}+${PROG_BOX.width}*min(1,t/${durStr})':y=0:shortest=1[progbar]`,
+        `[v_wave][progbar]overlay=${PROG_BOX.x}:${PROG_BOX.y}:shortest=1[v_prog]`,
+        // Live talking, blinking, head-bobbing Yuxivo Panda mascot (mutually exclusive states!)
+        `[v_prog][6:v]overlay=x=${MASCOT_BOX.x}:y='${anim.mascotYExpr}':enable='${anim.enIdle}':shortest=1[v_m1]`,
+        `[v_m1][7:v]overlay=x=${MASCOT_BOX.x}:y='${anim.mascotYExpr}':enable='${anim.enTalk1}':shortest=1[v_m2]`,
+        `[v_m2][8:v]overlay=x=${MASCOT_BOX.x}:y='${anim.mascotYExpr}':enable='${anim.enTalk2}':shortest=1[v_m3]`,
+        `[v_m3][9:v]overlay=x=${MASCOT_BOX.x}:y='${anim.mascotYExpr}':enable='${anim.enBlink}':shortest=1[v_m4]`,
+        // Overlay header & opaque bottom band on top so mascot shoulders tuck cleanly behind the bottom seam!
+        `[v_m4][1:v]overlay=0:0:shortest=1[v_hud]`,
+        // Burn live 30fps karaoke Hanzi + Pinyin + Vietnamese + ticking clock + pulsing ON-AIR dot
+        `[v_hud]ass='${escapedAss}',format=yuv420p[vout]`,
       ];
-
-      let prevLabel = 'v0';
-      for (let i = 0; i < speech.timings.length; i++) {
-        const seg = speech.timings[i];
-        const nextTiming = speech.timings[i + 1];
-        // Hold phrase cleanly through half the pause before next phrase so eyes never flash empty
-        const showStart = i === 0 ? 0 : Math.max(0, seg.startSec - 0.08);
-        const showEnd = nextTiming
-          ? Math.max(seg.endSec, nextTiming.startSec - 0.12)
-          : speech.totalDurationSec;
-        const inputIdx = 4 + i;
-        const nextLabel = i === speech.timings.length - 1 ? 'vfinal' : `v${i + 1}`;
-        filterSteps.push(
-          `[${prevLabel}][${inputIdx}:v]overlay=0:630:enable='between(t,${showStart.toFixed(3)},${showEnd.toFixed(3)})'[${nextLabel}]`,
-        );
-        prevLabel = nextLabel;
-      }
-
-      filterSteps.push(`[${prevLabel}]format=yuv420p[vout]`);
 
       ffmpegArgs.push(
         '-filter_complex',
@@ -671,7 +1002,7 @@ export class ListeningReelStudio {
         '-map',
         '[vout]',
         '-map',
-        '3:a:0',
+        '10:a:0',
         '-t',
         durStr,
         '-r',

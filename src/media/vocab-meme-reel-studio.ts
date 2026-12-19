@@ -20,6 +20,9 @@ export interface VocabMemeWordItem {
   pinyin: string;
   meaningVi: string;
   memeQueryEn: string;
+  exampleZh?: string;
+  examplePinyin?: string;
+  exampleVi?: string;
   fallbackEmoji?: string;
 }
 
@@ -28,6 +31,7 @@ export interface VocabMemeReelScript {
   rootPinyin: string;
   rootMeaningVi: string;
   hskLevel: number;
+  hskLabelVi?: string;
   titleVi: string;
   headerLabelVi: string;
   paletteId?: VocabMemePaletteId;
@@ -388,13 +392,45 @@ function buildSlideOverlayHtml(params: {
     height: ${bottomBandH}px;
     background: linear-gradient(0deg, ${palette.bandBg} 0%, ${palette.bandBg} 88%, ${palette.bandAccent} 100%);
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
-    padding-top: 48px;
+    gap: 12px;
+    padding: 28px 52px 60px;
+  }
+  .example-label {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 2px;
+  }
+  .example-zh {
+    color: #FFFFFF;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .example-pinyin {
+    color: rgba(255, 255, 255, 0.94);
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .example-vi {
+    color: #FFF7ED;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
   }
   .bottom-hint {
+    position: absolute;
+    bottom: 18px;
     color: rgba(255, 255, 255, 0.92);
-    font-size: 30px;
+    font-size: 20px;
     font-weight: 700;
     letter-spacing: 0.4px;
   }
@@ -430,6 +466,12 @@ function buildSlideOverlayHtml(params: {
     </div>
 
     <div class="bottom-band">
+      ${!params.isBlankTransition && params.item?.exampleZh
+        ? `<div class="example-label">VÍ DỤ</div>
+           <div class="example-zh">${escapeHtml(params.item.exampleZh)}</div>
+           ${params.item.examplePinyin ? `<div class="example-pinyin">${escapeHtml(params.item.examplePinyin)}</div>` : ''}
+           ${params.item.exampleVi ? `<div class="example-vi">${escapeHtml(params.item.exampleVi)}</div>` : ''}`
+        : ''}
       <div class="bottom-hint">💾 Lưu lại để ôn nhanh mỗi ngày nhé!</div>
     </div>
   </div>
@@ -441,7 +483,7 @@ export interface RenderVocabMemeReelResult {
   outputVideoPath: string;
   durationSec: number;
   wordCount: number;
-  resolvedMemes: Array<{ zh: string; source: string; filePath?: string }>;
+  resolvedMemes: Array<{ zh: string; source: string; filePath?: string; query?: string; sourceUrl?: string }>;
 }
 
 /**
@@ -449,7 +491,7 @@ export interface RenderVocabMemeReelResult {
  * "Root Character Expansion + Funny Reaction Meme/GIF + Dual Female/Male Native Voice" format.
  */
 export class VocabMemeReelStudio {
-  private readonly memeSource: MemeSource;
+  readonly memeSource: MemeSource;
   private browser: Browser | null = null;
 
   constructor(private readonly config: BotConfig, memeSource?: MemeSource) {
@@ -489,6 +531,67 @@ export class VocabMemeReelStudio {
     }
   }
 
+  /**
+   * Renders a crisp 2x2 contact sheet (760x810) displaying 1..4 downloaded candidate photos
+   * with large numbered badges (1..4) so AI Vision QC can visually inspect and pick the best match.
+   */
+  async renderCandidateContactSheetPng(params: {
+    zh: string;
+    pinyin: string;
+    meaningVi: string;
+    candidatePaths: string[];
+    outPath: string;
+  }): Promise<string> {
+    const mimeFor = (p: string): string => {
+      const ext = path.extname(p).toLowerCase();
+      if (ext === '.png') return 'image/png';
+      if (ext === '.webp') return 'image/webp';
+      return 'image/jpeg';
+    };
+
+    const cells = [0, 1, 2, 3].map((idx) => {
+      const filePath = params.candidatePaths[idx];
+      if (!filePath || !fs.existsSync(filePath)) {
+        return `<div class="cell empty"><div class="badge">${idx + 1}</div><span>EMPTY</span></div>`;
+      }
+      const dataUri = fileToDataUri(filePath, mimeFor(filePath));
+      return `<div class="cell"><div class="badge">${idx + 1}</div><img src="${dataUri}" alt="candidate ${idx + 1}" /></div>`;
+    });
+
+    const html = `<!DOCTYPE html>
+<html><head><meta charset="utf-8" /><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 760px; height: 810px; background: #111827; font-family: "Segoe UI", Arial, sans-serif; color: #FFF; padding: 14px; }
+  .hdr { height: 42px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 10px; font-size: 20px; font-weight: 800; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; width: 732px; height: 732px; }
+  .cell { position: relative; background: #1F2937; border: 2px solid #374151; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cell.empty { color: #6B7280; font-size: 20px; font-weight: 700; }
+  .badge { position: absolute; top: 10px; left: 10px; width: 44px; height: 44px; border-radius: 999px; background: #EF4444; color: #FFF; border: 3px solid #FFF; font-size: 26px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,0.5); z-index: 5; }
+</style></head>
+<body>
+  <div class="hdr">
+    <span>${escapeHtml(params.zh)} (${escapeHtml(params.pinyin)})</span>
+    <span style="color:#FDE047;">${escapeHtml(params.meaningVi)}</span>
+  </div>
+  <div class="grid">${cells.join('')}</div>
+</body></html>`;
+
+    const browser = await this.getBrowser();
+    const page = await browser.newPage({
+      viewport: { width: 760, height: 810 },
+      deviceScaleFactor: 1,
+    });
+    try {
+      await page.setContent(html, { waitUntil: 'load' });
+      fs.mkdirSync(path.dirname(params.outPath), { recursive: true });
+      await page.screenshot({ path: params.outPath, type: 'png' });
+      return params.outPath;
+    } finally {
+      await page.close();
+    }
+  }
+
   private resolveUpbeatBgmPath(): string | undefined {
     const candidates = [
       path.join(this.config.paths.appRoot, 'assets', 'audio', 'bgm-upbeat-piano.mp3'),
@@ -501,6 +604,9 @@ export class VocabMemeReelStudio {
     script: VocabMemeReelScript;
     outputVideoPath: string;
     tmpDir: string;
+    excludeMemePaths?: Set<string>;
+    excludeMemeSourceUrls?: Set<string>;
+    preResolvedMemes?: Map<string, ResolvedMemeAsset>;
   }): Promise<RenderVocabMemeReelResult> {
     const items = params.script.items.slice(0, 10);
     if (items.length < 3) {
@@ -523,10 +629,10 @@ export class VocabMemeReelStudio {
     const mascotUri =
       fileToDataUri(this.config.paths.mascotSvgPath, 'image/svg+xml') ||
       fileToDataUri(this.config.paths.mascotIconPath, 'image/png');
-    const brandLabel = `Học Tiếng Trung cùng ${this.config.brand.name} • HSK ${params.script.hskLevel}`;
+    const brandLabel = `Học Tiếng Trung cùng ${this.config.brand.name} • ${params.script.hskLabelVi ?? `HSK ${params.script.hskLevel}`}`;
 
-    const usedMemePaths = new Set<string>();
-    const resolvedMemes: Array<{ zh: string; source: string; filePath?: string }> = [];
+    const usedMemePaths = new Set(params.excludeMemePaths ?? []);
+    const resolvedMemes: RenderVocabMemeReelResult['resolvedMemes'] = [];
     const segmentVideos: string[] = [];
 
     try {
@@ -550,7 +656,7 @@ export class VocabMemeReelStudio {
         const item = items[i];
         const wordWav = path.join(workDir, `word_${i}.wav`);
         const speech = await synthesizeDualVoiceWord({
-          wordZh: item.zh,
+          wordZh: item.exampleZh ? `${item.zh}。${item.exampleZh}` : item.zh,
           outWavPath: wordWav,
           tmpDir: workDir,
           rate: '-4%',
@@ -558,14 +664,27 @@ export class VocabMemeReelStudio {
           tailPadSec: 0.36,
         });
 
-        const meme: ResolvedMemeAsset | null = await this.memeSource.resolveMeme({
-          queryEn: item.memeQueryEn,
-          fallbackQueryEn: `${item.meaningVi} funny cartoon meme`,
-          excludePaths: usedMemePaths,
-        });
+        const preResolved = params.preResolvedMemes?.get(item.zh) ?? null;
+        const meme: ResolvedMemeAsset | null =
+          preResolved ??
+          (await this.memeSource.resolveMeme({
+            queryEn: item.memeQueryEn,
+            // Keep the fallback grounded in the same hand-authored scene description.
+            fallbackQueryEn: item.memeQueryEn,
+            excludePaths: usedMemePaths,
+            excludeSourceUrls: params.excludeMemeSourceUrls,
+            // Search accurate topic photos/illustrations first (no off-topic reaction memes).
+            preferStyle: 'topic',
+          }));
         if (meme) {
           usedMemePaths.add(meme.filePath);
-          resolvedMemes.push({ zh: item.zh, source: meme.source, filePath: meme.filePath });
+          resolvedMemes.push({
+            zh: item.zh,
+            source: meme.source,
+            filePath: meme.filePath,
+            query: meme.query,
+            sourceUrl: meme.sourceUrl,
+          });
         } else {
           resolvedMemes.push({ zh: item.zh, source: 'fallback-card' });
         }

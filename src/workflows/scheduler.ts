@@ -1,3 +1,6 @@
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
 import type { YuxivoSocialAgent } from '../agent/social-agent.js';
 import type { ApprovalChannel } from '../channels/approval-channel.js';
 import type { BotConfig } from '../config/env.js';
@@ -81,6 +84,8 @@ export class FanpageScheduler {
   private busy = false;
   private lastWatchlistScanMs = 0;
   private readonly failedSlotKeys = new Set<string>();
+  private bootDistMtimeMs = 0;
+  private autoRestartTriggered = false;
 
   constructor(
     private readonly config: BotConfig,
@@ -89,8 +94,62 @@ export class FanpageScheduler {
     private readonly approvalChannel?: ApprovalChannel,
   ) {}
 
+  private readLatestDistMtimeMs(): number {
+    const files = [
+      path.join(this.config.paths.repoRoot, 'dist', 'workflows', 'orchestrator.js'),
+      path.join(this.config.paths.repoRoot, 'dist', 'zalo', 'zalo-bot.js'),
+      path.join(this.config.paths.repoRoot, 'dist', 'tiktok', 'tiktok-studio-server.js'),
+      path.join(this.config.paths.repoRoot, 'dist', 'cli.js'),
+    ];
+    let latest = 0;
+    for (const f of files) {
+      try {
+        if (fs.existsSync(f)) {
+          latest = Math.max(latest, fs.statSync(f).mtimeMs);
+        }
+      } catch {
+        // ignore transient file locks during tsc build
+      }
+    }
+    return latest;
+  }
+
+  private checkDistRebuildAndAutoRestart(): boolean {
+    if (process.env.VITEST || this.autoRestartTriggered || this.bootDistMtimeMs <= 0) return false;
+    const latest = this.readLatestDistMtimeMs();
+    // Wait until build has settled (mtime newer than boot by >2s and older than 4s so tsc finished writing)
+    if (latest > this.bootDistMtimeMs + 2000 && Date.now() - latest > 4000) {
+      const scriptPath = path.join(
+        this.config.paths.repoRoot,
+        'scripts',
+        'restart-bot-detached.ps1',
+      );
+      if (fs.existsSync(scriptPath)) {
+        this.autoRestartTriggered = true;
+        console.log('🔄 [Scheduler] Phát hiện bản build dist/ mới -> tự động khởi động lại bot 24/7!');
+        // Launch via Win32_Process.Create so the helper escapes Task Scheduler's Job Object and survives node.exe exit
+        const escapedScript = scriptPath.replace(/'/g, "''");
+        const wmiCmd = `Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${escapedScript}"' } | Out-Null`;
+        const child = spawn(
+          'powershell.exe',
+          ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-Command', wmiCmd],
+          {
+            cwd: this.config.paths.repoRoot,
+            detached: true,
+            stdio: 'ignore',
+            windowsHide: true,
+          },
+        );
+        child.unref();
+        return true;
+      }
+    }
+    return false;
+  }
+
   start(): void {
     if (this.timer) return;
+    this.bootDistMtimeMs = this.readLatestDistMtimeMs();
     console.log(
       `⏰ Scheduler đang chạy (${this.config.scheduler.timezone}) — Khung giờ tạo bài tự động: ${
         this.config.scheduler.dailySlots.map((s) => s.raw).join(', ') || '(trống)'
@@ -113,6 +172,8 @@ export class FanpageScheduler {
     if (this.busy) return;
     this.busy = true;
     try {
+      // Auto-restart seamlessly into fresh dist/ if code was rebuilt while bot was running!
+      if (this.checkDistRebuildAndAutoRestart()) return;
       // Hot-reload cronjob slots & auto-publish flag in case user changed them via Zalo chat or CLI
       reloadScheduleFromEnv(this.config);
       const { dateKey, hour, minute } = getZonedClockParts(
@@ -155,6 +216,18 @@ export class FanpageScheduler {
             draft = await this.orchestrator.createListeningReelDraft();
           } else if (slot.format === 'story-reel') {
             draft = await this.orchestrator.createStoryPodcastReelDraft();
+          } else if (slot.format === 'motivation-reel') {
+            draft = await this.orchestrator.createStoryPodcastReelDraft({
+              topicHint: 'motivation',
+            });
+          } else if (slot.format === 'slang-trap') {
+            draft = await this.orchestrator.createSlangTrapDraft();
+          } else if (slot.format === 'hanzi-story') {
+            draft = await this.orchestrator.createHanziStoryDraft();
+          } else if (slot.format === 'native-reel') {
+            draft = await this.orchestrator.createNativeVsTextbookReelDraft();
+          } else if (slot.format === 'reflex-reel') {
+            draft = await this.orchestrator.createReflexChallengeReelDraft();
           } else if (slot.format === 'viral-reel') {
             draft = await this.orchestrator.createViralChineseReelDraft();
           }

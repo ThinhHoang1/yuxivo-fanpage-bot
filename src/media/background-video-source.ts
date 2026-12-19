@@ -4,7 +4,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import type { BotConfig } from '../config/env.js';
 import { sanitizeSlug } from '../core/security.js';
-import { probeVideo } from './video-downloader.js';
+import { detectStaticSlideshowVideo, probeVideo } from './video-downloader.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -31,24 +31,24 @@ interface BgHistoryState {
 
 const BG_SEARCH_QUERIES: Record<BgVideoCategory, string[]> = {
   mukbang: [
-    'chinese street food cooking no talking vertical',
-    'spicy noodles mukbang asmr eating no talking',
-    'chinese hotpot skewers street food cooking satisfying',
-    'asian night market food cooking no talking',
-    'dim sum dumplings cooking satisfying no talking',
-    'crispy fried chicken seafood mukbang no talking',
-    'ramen tteokbokki eating asmr no talking',
-    'chinese dessert bakery making satisfying no talking',
+    'chinese street food wok cooking sizzling no talking no subtitles',
+    'asian night market street food cooking high flame no talking',
+    'chinese hotpot skewers street food cooking satisfying no talking',
+    'dim sum dumplings steaming frying street food no talking',
+    'crispy fried chicken seafood cooking sizzling asmr no subtitles',
+    'spicy noodles wok stir fry street food no talking no subtitles',
+    'chinese dessert bakery making satisfying fast cuts no talking',
+    'street food teppanyaki cooking satisfying no talking no subtitles',
   ],
   asmr: [
-    'oddly satisfying kinetic sand cutting asmr no talking',
-    'soap carving cutting asmr crunchy no talking',
-    'satisfying slime mixing crunch asmr no talking',
-    'satisfying pottery clay sculpting art no talking',
-    'cake decorating chocolate making satisfying no talking',
-    'ice crushing floral foam asmr satisfying no talking',
-    'calligraphy painting ink satisfying art no talking',
-    'miniature cooking tiny food asmr no talking',
+    'oddly satisfying kinetic sand cutting slicing asmr no talking',
+    'soap carving cutting crunchy curls asmr no talking',
+    'satisfying colorful slime mixing crunch popping asmr no talking',
+    'satisfying cake decorating chocolate pouring art no talking',
+    'ice crushing floral foam crunch asmr satisfying no talking',
+    'satisfying domino chain reaction falling marble run no talking',
+    'satisfying hydraulic press crushing colorful objects no talking',
+    'miniature cooking tiny food sizzling asmr no talking',
   ],
   gameplay: [
     'minecraft parkour gameplay vertical no copyright',
@@ -255,6 +255,12 @@ export class BackgroundVideoSource {
             );
 
             if (fs.existsSync(outPath) && fs.statSync(outPath).size >= 500_000) {
+              const probed = await probeVideo(outPath);
+              const isStatic = await detectStaticSlideshowVideo(outPath, probed.durationSec);
+              if (isStatic) {
+                fs.rmSync(outPath, { force: true });
+                continue;
+              }
               this.pruneOldCachedVideos(category, 15);
               return { filePath: outPath, videoId };
             }

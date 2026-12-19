@@ -63,7 +63,11 @@ function formatFormatBadge(format: PostDraft['format']): string {
     'vocab-reel': '🎞️ Reels Slide Từ Vựng 9:16',
     'vocab-meme-reel': '🤣 Reels Mở Rộng Từ Vựng + Meme (2 Giọng Nữ/Nam)',
     'listening-reel': '🎧 Reels Luyện Nghe 30s HSK (Giấy Nhăn + Sóng Âm)',
-    'story-reel': '📖 Podcast Truyện Trung Quốc (Mukbang/ASMR/Game + Sub 3 Tầng)',
+    'story-reel': '🎙️ Podcast Gấu & Vịt hài hước (2 giọng + tiếng cười + SFX)',
+    'slang-trap': '😂 Ảnh Cú lừa thanh điệu & Tiếng lóng Douyin',
+    'hanzi-story': '✍️ Ảnh Chiết tự nhớ Chữ Hán siêu tốc',
+    'native-reel': '🔥 Reels Sách giáo khoa vs. Bản xứ',
+    'reflex-reel': '⚡ Reels Thử thách Phản xạ 3 giây',
   };
   return map[format] ?? format;
 }

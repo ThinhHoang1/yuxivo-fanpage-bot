@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -40,14 +40,22 @@ export interface ZaloUpdatePayload {
     message_type?: string;
     text?: string;
     caption?: string;
-    photo?: string;
+    photo?: string | { url?: string; photo_url?: string; caption?: string };
+    photo_url?: string;
+    image?: string | { url?: string; photo_url?: string; file_id?: string; caption?: string };
     video?: string;
     url?: string;
-    chat?: { id?: string; type?: string };
+    attachments?: Array<{
+      type?: string;
+      url?: string;
+      payload?: { url?: string; photo_url?: string; thumbnail?: string };
+    }>;
+    chat?: { id?: string; chat_id?: string; type?: string; chat_type?: string };
+    sender?: { id?: string; display_name?: string; is_bot?: boolean };
     from?: { id?: string; display_name?: string; is_bot?: boolean };
   };
   sender?: { id?: string; display_name?: string; is_bot?: boolean };
-  chat?: { id?: string; type?: string };
+  chat?: { id?: string; chat_id?: string; type?: string; chat_type?: string };
 }
 
 export interface NormalizedZaloMessage {
@@ -59,11 +67,34 @@ export interface NormalizedZaloMessage {
   text: string;
   attachmentUrl?: string;
   isVideoAttachment: boolean;
+  isImageAttachment: boolean;
+}
+
+function findFirstHttpUrl(node: unknown, depth = 0): string | undefined {
+  if (depth > 4 || node == null) return undefined;
+  if (typeof node === 'string') {
+    return /^https?:\/\/\S+/i.test(node.trim()) ? node.trim() : undefined;
+  }
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      const found = findFirstHttpUrl(item, depth + 1);
+      if (found) return found;
+    }
+    return undefined;
+  }
+  if (typeof node === 'object') {
+    for (const [key, val] of Object.entries(node as Record<string, unknown>)) {
+      if (/avatar|icon|thumb/i.test(key)) continue;
+      const found = findFirstHttpUrl(val, depth + 1);
+      if (found) return found;
+    }
+  }
+  return undefined;
 }
 
 /**
  * Normalizes incoming Zalo Bot Platform `getUpdates` / Webhook payloads across
- * both documented variants (`result` as single object or array; `chat.id` at root or under `message`).
+ * both documented variants (`result` as single object or array; `chat.id` / `chat.chat_id` at root or under `message`).
  */
 export function normalizeZaloUpdates(rawResult: unknown): NormalizedZaloMessage[] {
   if (!rawResult) return [];
@@ -78,23 +109,69 @@ export function normalizeZaloUpdates(rawResult: unknown): NormalizedZaloMessage[
     if (!msg) continue;
 
     // Ignore bot's own echo messages
-    if (item.sender?.is_bot || msg.from?.is_bot) continue;
+    if (item.sender?.is_bot || msg.sender?.is_bot || msg.from?.is_bot) continue;
 
-    const chatId = String(item.chat?.id ?? msg.chat?.id ?? item.sender?.id ?? msg.from?.id ?? '').trim();
+    const chatId = String(
+      item.chat?.id ??
+        item.chat?.chat_id ??
+        msg.chat?.id ??
+        msg.chat?.chat_id ??
+        item.sender?.id ??
+        msg.sender?.id ??
+        msg.from?.id ??
+        '',
+    ).trim();
     if (!chatId) continue;
 
-    const senderId = String(item.sender?.id ?? msg.from?.id ?? chatId).trim();
-    const senderName = String(item.sender?.display_name ?? msg.from?.display_name ?? 'Admin');
+    const senderId = String(item.sender?.id ?? msg.sender?.id ?? msg.from?.id ?? chatId).trim();
+    const senderName = String(
+      item.sender?.display_name ?? msg.sender?.display_name ?? msg.from?.display_name ?? 'Admin',
+    );
     const messageId = String(
       msg.message_id ?? msg.msg_id ?? `${chatId}_${msg.date ?? Date.now()}`,
     );
     const eventName = String(item.event_name ?? 'message.text.received');
-    const text = String(msg.text ?? msg.caption ?? '').trim();
-    const attachmentUrl = msg.video || msg.url || msg.photo || undefined;
+    const nestedCaption =
+      (typeof msg.image === 'object' && msg.image?.caption) ||
+      (typeof msg.photo === 'object' && msg.photo?.caption) ||
+      '';
+    const text = String(msg.text ?? msg.caption ?? nestedCaption ?? '').trim();
+    const photoUrl =
+      typeof msg.photo === 'string'
+        ? msg.photo
+        : msg.photo?.photo_url ||
+          msg.photo?.url ||
+          msg.photo_url ||
+          (typeof msg.image === 'string'
+            ? msg.image
+            : msg.image?.photo_url || msg.image?.url);
+    const firstAttachment = Array.isArray(msg.attachments) ? msg.attachments[0] : undefined;
+    const attachmentFieldUrl =
+      firstAttachment?.payload?.photo_url || firstAttachment?.payload?.url || firstAttachment?.url;
+    const attachmentType = String(firstAttachment?.type ?? '').toLowerCase();
+    const isMediaEvent = /photo|image|video/i.test(eventName) || /photo|image|video/i.test(String(msg.message_type ?? ''));
+    const attachmentUrl =
+      msg.video ||
+      photoUrl ||
+      attachmentFieldUrl ||
+      msg.url ||
+      (isMediaEvent ? findFirstHttpUrl(msg) : undefined) ||
+      undefined;
     const isVideoAttachment = Boolean(
       msg.video ||
         eventName.includes('video') ||
-        (attachmentUrl && /\.mp4(\?|$)/i.test(attachmentUrl)),
+        attachmentType.includes('video') ||
+        (attachmentUrl && /\.(mp4|mov|m4v)(\?|$)/i.test(attachmentUrl)),
+    );
+    const isImageAttachment = Boolean(
+      !isVideoAttachment &&
+        attachmentUrl &&
+        (photoUrl ||
+          /photo|image/i.test(eventName) ||
+          /photo|image/i.test(String(msg.message_type ?? '')) ||
+          /photo|image/i.test(attachmentType) ||
+          /\.(jpe?g|png|webp|gif)(\?|$)/i.test(attachmentUrl) ||
+          (!msg.text && Boolean(msg.url))),
     );
 
     normalized.push({
@@ -106,6 +183,7 @@ export function normalizeZaloUpdates(rawResult: unknown): NormalizedZaloMessage[
       text,
       attachmentUrl,
       isVideoAttachment,
+      isImageAttachment,
     });
   }
   return normalized;
@@ -165,17 +243,27 @@ export function stripMarkdownForZalo(input: string): string {
 
 function formatBadge(format: PostDraft['format']): string {
   const map: Record<PostDraft['format'], string> = {
-    manga: '🎨 Truyện Tranh 3 Khung Tiếng Trung',
+    manga: '🎨 Truyện Tranh 3 Khung Gấu & Vịt',
     vocab: '📘 Card Từ Vựng HSK',
     grammar: '📐 Infographic Ngữ Pháp',
     quiz: '🧠 Mini Quiz Tương Tác',
+    'slang-trap': '😂 Cú Lừa Thanh Điệu & Tiếng Lóng Douyin',
+    'hanzi-story': '✍️ Chiết Tự Nhớ Chữ Hán Siêu Tốc',
     'chinese-reel': '🎬 Reels Video Trung Quốc (Sub 3 dòng)',
     'vocab-reel': '🎞️ Reels Slide Từ Vựng 9:16',
-    'vocab-meme-reel': '🤣 Reels Mở Rộng Từ Vựng + Meme (2 Giọng Nữ/Nam)',
+    'vocab-meme-reel': '📘 Reels 8 Từ Vựng Trực Quan (AI Vision + 2 Giọng)',
     'listening-reel': '🎧 Reels Luyện Nghe 30s HSK (Giấy Nhăn + Sóng Âm)',
-    'story-reel': '📖 Podcast Truyện Trung Quốc (Mukbang/ASMR/Game + Sub 3 Tầng)',
+    'story-reel': '🎙️ Podcast Gấu & Vịt Hài Hước (2 Giọng + Tiếng Cười + SFX)',
+    'native-reel': '🔥 Reels Sách Giáo Khoa vs. Bản Xứ (2 Giọng + SFX)',
+    'reflex-reel': '⚡ Reels Thử Thách Phản Xạ 3 Giây (Tick + DING)',
   };
   return map[format] ?? format;
+}
+
+interface ActiveJobProgress {
+  label: string;
+  stage: string;
+  startedAt: number;
 }
 
 /**
@@ -191,7 +279,117 @@ export class ZaloApprovalBot implements ApprovalChannel {
   private running = false;
   private readonly seenMessageIds = new Set<string>();
   private readonly activeHeavyJobs = new Map<string, string>();
+  private readonly activeJobStates = new Map<string, ActiveJobProgress>();
   private agyBridgeQuotaUntilMs = 0;
+
+  private setJobProgress(chatId: string, label: string, stage: string): void {
+    const existing = this.activeJobStates.get(chatId);
+    this.activeJobStates.set(chatId, {
+      label,
+      stage,
+      startedAt: existing?.label === label ? existing.startedAt : Date.now(),
+    });
+    this.activeHeavyJobs.set(chatId, `${label} — ${stage}`);
+  }
+
+  private clearJobProgress(chatId: string): void {
+    this.activeJobStates.delete(chatId);
+    this.activeHeavyJobs.delete(chatId);
+  }
+
+  private restartNotifyFilePath(): string {
+    return path.join(this.config.paths.dataDir, 'restart-notify.json');
+  }
+
+  private async triggerSelfRestart(chatId: string, afterRun?: string): Promise<void> {
+    const notifyPath = this.restartNotifyFilePath();
+    fs.mkdirSync(path.dirname(notifyPath), { recursive: true });
+    fs.writeFileSync(
+      notifyPath,
+      JSON.stringify({
+        chatId,
+        afterRun: afterRun?.trim() || undefined,
+        requestedAt: Date.now(),
+      }),
+      'utf8',
+    );
+    await this.sendText(
+      chatId,
+      `🔄 Đang tự khởi động lại Zalo Bot sang bản code mới nhất (mất ~4–5 giây)${
+        afterRun ? ` rồi tự chạy ngay "${afterRun}"` : ''
+      } — đợi xíu bot tự nhắn báo lại liền nhé!`,
+    );
+
+    const scriptPath = path.join(
+      this.config.paths.repoRoot,
+      'scripts',
+      'restart-bot-detached.ps1',
+    );
+    if (fs.existsSync(scriptPath)) {
+      const child = spawn(
+        'powershell.exe',
+        ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', scriptPath],
+        {
+          cwd: this.config.paths.repoRoot,
+          detached: true,
+          stdio: 'ignore',
+          windowsHide: true,
+        },
+      );
+      child.unref();
+    }
+  }
+
+  private async consumePendingRestartNotification(): Promise<void> {
+    const notifyPath = this.restartNotifyFilePath();
+    if (!fs.existsSync(notifyPath)) return;
+    try {
+      const raw = JSON.parse(fs.readFileSync(notifyPath, 'utf8')) as {
+        chatId?: string;
+        afterRun?: string;
+        requestedAt?: number;
+      };
+      fs.unlinkSync(notifyPath);
+      if (!raw.chatId) return;
+      if (raw.requestedAt && Date.now() - raw.requestedAt > 5 * 60 * 1000) return;
+
+      await this.sendText(
+        raw.chatId,
+        `🚀 Bot đã tự khởi động lại xong (đang chạy bản code mới nhất)!${
+          raw.afterRun ? ` Đang chạy luôn "${raw.afterRun}" gửi bạn xem ngay...` : ''
+        }`,
+      );
+
+      if (raw.afterRun) {
+        const key = raw.afterRun.toLowerCase();
+        const dirMap: Record<string, BridgeDirective> = {
+          'story-reel': { type: 'run_story_reel' },
+          story: { type: 'run_story_reel' },
+          podcast: { type: 'run_story_reel' },
+          'vocab-meme-reel': { type: 'run_meme_reel' },
+          meme: { type: 'run_meme_reel' },
+          'listening-reel': { type: 'run_listening_reel', hskLevel: 1 },
+          'native-reel': { type: 'run_native_reel', hskLevel: 2 },
+          native: { type: 'run_native_reel', hskLevel: 2 },
+          'reflex-reel': { type: 'run_reflex_reel', hskLevel: 1 },
+          reflex: { type: 'run_reflex_reel', hskLevel: 1 },
+          'slang-trap': { type: 'run_slang_trap' },
+          slang: { type: 'run_slang_trap' },
+          'hanzi-story': { type: 'run_hanzi_story', hskLevel: 1 },
+          hanzi: { type: 'run_hanzi_story', hskLevel: 1 },
+          manga: { type: 'run_manga' },
+        };
+        const dir = dirMap[key];
+        if (dir) {
+          void this.executeBridgeDirectives(raw.chatId, [dir]).catch((err) => {
+            console.warn(`[ZaloBot] afterRun ${key} lỗi: ${(err as Error).message}`);
+          });
+        }
+      }
+    } catch {
+      // ignore malformed restart marker
+    }
+  }
 
   constructor(
     private readonly config: BotConfig,
@@ -215,10 +413,15 @@ export class ZaloApprovalBot implements ApprovalChannel {
     method: string,
     body?: Record<string, unknown>,
   ): Promise<T> {
+    const pollTimeoutSec = typeof body?.timeout === 'number' ? body.timeout : 0;
+    const reqTimeoutMs = method === 'getUpdates' && pollTimeoutSec > 0
+      ? (pollTimeoutSec + 15) * 1000
+      : 60_000;
     const res = await this.fetchImpl(`${this.apiBase}/${method}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body ?? {}),
+      signal: AbortSignal.timeout(reqTimeoutMs),
     });
 
     const text = await res.text();
@@ -585,10 +788,109 @@ export class ZaloApprovalBot implements ApprovalChannel {
     }
   }
 
+  private findPublishedDraftByQuery(queryRaw: string): {
+    match?: PostDraft;
+    candidates: PostDraft[];
+  } {
+    const published = this.orchestrator.store
+      .listDrafts('published')
+      .filter((d) => Boolean(d.facebookPostId));
+    if (published.length === 0) return { candidates: [] };
+
+    const normText = (s: string): string =>
+      s
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/gi, 'd')
+        .toLowerCase();
+
+    const qNorm = normText(queryRaw).trim();
+    if (!qNorm || /^(latest|moi nhat|vua dang|gan nhat|bai moi nhat|bai vua dang)$/.test(qNorm)) {
+      return { match: published[0], candidates: published.slice(0, 5) };
+    }
+
+    // Direct match by draftId, Facebook post ID, or permalink substring
+    const direct = published.find(
+      (d) =>
+        d.id.toLowerCase() === qNorm ||
+        d.facebookPostId === queryRaw.trim() ||
+        (d.facebookPermalink && d.facebookPermalink.includes(queryRaw.trim())),
+    );
+    if (direct) return { match: direct, candidates: [direct] };
+
+    // Time match e.g. "10:00" or "10h" or "10h00"
+    const timeMatch = /\b(\d{1,2})(?::|h)(\d{2})?\b/.exec(qNorm);
+    const wantedHour = timeMatch ? Number(timeMatch[1]) : null;
+    const wantedMin = timeMatch && timeMatch[2] ? Number(timeMatch[2]) : null;
+
+    const stopWords = new Set([
+      'xoa', 'go', 'bo', 'huy', 'bai', 'dang', 'tren', 'facebook', 'fb', 'page', 'fanpage',
+      'di', 'giup', 'dum', 'cho', 'tao', 'toi', 'anh', 'em', 'cai', 'nay', 'kia', 'do',
+      'vua', 'moi', 'hoi', 'luc', 'nay', 'sang', 'trua', 'chieu', 'toi', 'dem', 've', 'cua',
+      'bang', 'chu', 'kieu', 'ma', 'nhe', 'nha', 'ngay', 'luon',
+    ]);
+    const tokens = qNorm
+      .split(/[^a-z0-9\u4e00-\u9fff]+/)
+      .filter((t) => t.length >= 2 && !stopWords.has(t));
+
+    const wantsPhoto = /\b(anh|hinh|truyen|card|bang chu|slang|hanzi|chiet tu|quiz)\b/.test(qNorm);
+    const wantsVideo = /\b(video|reel|reels|clip|podcast|luyen nghe)\b/.test(qNorm);
+
+    const scored = published
+      .map((d, idx) => {
+        let score = 0;
+        const titleN = normText(d.title || '');
+        const capN = normText(d.caption || '');
+        const fmtN = normText(d.format || '');
+        const rawCombined = `${d.title || ''} ${d.caption || ''}`.toLowerCase();
+
+        if (wantsPhoto && d.mediaType === 'photo') score += 4;
+        if (wantsVideo && d.mediaType === 'reel') score += 4;
+
+        if (wantedHour !== null && d.publishedAt) {
+          try {
+            const parts = new Intl.DateTimeFormat('en-GB', {
+              timeZone: this.config.scheduler.timezone,
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+            }).formatToParts(new Date(d.publishedAt));
+            const h = Number(parts.find((p) => p.type === 'hour')?.value ?? -1);
+            const m = Number(parts.find((p) => p.type === 'minute')?.value ?? -1);
+            if (h === wantedHour) {
+              score += wantedMin === null || Math.abs(m - wantedMin) <= 20 ? 10 : 5;
+            }
+          } catch {
+            // ignore date parse error
+          }
+        }
+
+        for (const tk of tokens) {
+          if (titleN.includes(tk) || rawCombined.includes(tk)) score += 6;
+          else if (capN.includes(tk)) score += 3;
+          else if (fmtN.includes(tk)) score += 4;
+        }
+
+        // Small recency tie-breaker
+        if (score > 0) score += Math.max(0, 1.5 - idx * 0.1);
+        return { draft: d, score };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score);
+
+    if (scored.length === 0) {
+      return { candidates: published.slice(0, 5) };
+    }
+    return {
+      match: scored[0].draft,
+      candidates: scored.slice(0, 5).map((s) => s.draft),
+    };
+  }
+
   private async deleteFacebookPostCommand(chatId: string, rawTarget?: string): Promise<void> {
     this.orchestrator.store.reloadFromDisk();
     const target = (rawTarget || 'latest').trim();
-    let fbPostId = target;
+    let fbPostId = '';
     let matchedDraft: PostDraft | undefined;
 
     if (!target || target === 'latest') {
@@ -597,10 +899,25 @@ export class ZaloApprovalBot implements ApprovalChannel {
     } else if (/^fp_/i.test(target)) {
       matchedDraft = this.orchestrator.store.getDraft(target);
       fbPostId = matchedDraft?.facebookPostId || '';
-    } else {
+    } else if (/^\d{8,}(?:_\d{8,})?$/.test(target)) {
+      fbPostId = target;
       matchedDraft = this.orchestrator.store
         .listDrafts()
         .find((d) => d.facebookPostId === target || d.facebookPermalink?.includes(target));
+    } else {
+      const found = this.findPublishedDraftByQuery(target);
+      matchedDraft = found.match;
+      fbPostId = matchedDraft?.facebookPostId || '';
+      if (!fbPostId) {
+        const listText = found.candidates
+          .map((d, i) => `${i + 1}. [${d.id}] ${d.title} (FB: ${d.facebookPostId})`)
+          .join('\n');
+        await this.sendText(
+          chatId,
+          `❌ Không tìm thấy bài đã đăng nào khớp với "${target}".\n\n📋 Các bài đã đăng gần đây:\n${listText || '(trống)'}\n\n👉 Nhắn "/xoa <từ khoá tiêu đề hoặc mã fp_...>" để xoá chính xác nhé!`,
+        );
+        return;
+      }
     }
 
     if (!fbPostId) {
@@ -703,6 +1020,43 @@ export class ZaloApprovalBot implements ApprovalChannel {
         } else if (dir.type === 'run_grammar') {
           const draft = await this.orchestrator.createGrammarDraft();
           await this.sendDraftForApproval(draft, chatId);
+        } else if (dir.type === 'run_slang_trap') {
+          this.setJobProgress(chatId, 'Ảnh Cú lừa thanh điệu / Tiếng lóng Douyin', 'Đang tạo kịch bản & vẽ thẻ giấy kem 0 nhãn AI...');
+          try {
+            const draft = await this.orchestrator.createSlangTrapDraft({ preferMode: dir.preferMode });
+            await this.sendDraftForApproval(draft, chatId);
+          } finally {
+            this.clearJobProgress(chatId);
+          }
+        } else if (dir.type === 'run_hanzi_story') {
+          this.setJobProgress(chatId, 'Ảnh Chiết tự nhớ Chữ Hán', 'Đang tạo bộ chiết tự 3 chữ Hán & vẽ thẻ vector...');
+          try {
+            const draft = await this.orchestrator.createHanziStoryDraft({ hskLevel: dir.hskLevel });
+            await this.sendDraftForApproval(draft, chatId);
+          } finally {
+            this.clearJobProgress(chatId);
+          }
+        } else if (dir.type === 'run_native_reel') {
+          this.setJobProgress(chatId, 'Reels Sách giáo khoa vs. Bản xứ', 'Đang thu 2 giọng Nam/Nữ + SFX & render GPU...');
+          await this.sendText(chatId, '🔥 Đang dựng Reels Sách giáo khoa vs. Người Trung nói thật (2 giọng + SFX + GPU)... Đợi 25–45 giây nha!');
+          try {
+            const draft = await this.orchestrator.createNativeVsTextbookReelDraft({ hskLevel: dir.hskLevel });
+            await this.sendDraftForApproval(draft, chatId);
+          } finally {
+            this.clearJobProgress(chatId);
+          }
+        } else if (dir.type === 'run_reflex_reel') {
+          this.setJobProgress(chatId, 'Reels Thử thách Phản xạ 3 giây', 'Đang dựng đồng hồ 3-2-1 + tiếng tích tắc/DING + 2 giọng (GPU)...');
+          await this.sendText(chatId, '⚡ Đang dựng Reels Thử thách Phản xạ 3 giây (tích tắc + DING + 2 giọng Nam/Nữ)... Đợi 25–45 giây nha!');
+          try {
+            const draft = await this.orchestrator.createReflexChallengeReelDraft({ hskLevel: dir.hskLevel });
+            await this.sendDraftForApproval(draft, chatId);
+          } finally {
+            this.clearJobProgress(chatId);
+          }
+        } else if (dir.type === 'restart_bot') {
+          await this.triggerSelfRestart(chatId, dir.afterRun);
+          return;
         }
       } catch (err) {
         await this.sendText(chatId, `❌ Lỗi thực thi tác vụ (${dir.type}): ${(err as Error).message}`);
@@ -717,10 +1071,13 @@ export class ZaloApprovalBot implements ApprovalChannel {
       this.config.antigravity.backend === 'antigravity' &&
       Date.now() >= this.agyBridgeQuotaUntilMs
     ) {
+      const shortReq = userText.replace(/\s+/g, ' ').trim().slice(0, 65);
+      this.setJobProgress(chatId, `Yêu cầu: "${shortReq}"`, 'Antigravity AI toàn quyền đang xử lý / sửa code / chạy lệnh...');
       try {
-        const res = await this.agyBridge.sendTurn(chatId, userText, () =>
-          this.sendChatAction(chatId, 'typing'),
-        );
+        const res = await this.agyBridge.sendTurn(chatId, userText, async () => {
+          await this.sendChatAction(chatId, 'typing');
+        });
+        this.setJobProgress(chatId, `Yêu cầu: "${shortReq}"`, 'AI đã xử lý xong, đang gửi kết quả & thực thi tác vụ...');
 
         // Send any newly created images inline via sendPhoto AND auto-register ad-hoc
         // generated media as a real pending PostDraft so "Đăng đi" / "ok" publishes it immediately!
@@ -780,8 +1137,13 @@ export class ZaloApprovalBot implements ApprovalChannel {
           await this.sendText(chatId, res.replyText);
         }
 
-        // Execute any structured in-process directives emitted by Antigravity (publish/schedule/cron/viral-reel)
+        // Execute any structured in-process directives emitted by Antigravity (publish/schedule/cron/viral-reel/restart)
         if (res.directives.length > 0) {
+          this.setJobProgress(
+            chatId,
+            `Yêu cầu: "${shortReq}"`,
+            `Đang chạy tác vụ: ${res.directives.map((d) => d.type).join(', ')}...`,
+          );
           await this.executeBridgeDirectives(chatId, res.directives);
         }
         return;
@@ -796,10 +1158,12 @@ export class ZaloApprovalBot implements ApprovalChannel {
         if (/Eligibility check failed|Verify your account/i.test(msg)) {
           await this.sendText(
             chatId,
-            '⚠️ Tài khoản Antigravity trên máy tính vừa yêu cầu xác minh lại Google nên tạm không chat tự do được — bạn vẫn dùng được các lệnh trực tiếp (ok, bo, doi, /viral, /manga, /quiz, /cron, /queue) hoặc mở trình duyệt trên PC xác minh 1 chạm là xong ngay nhé!',
+            '⚠️ Tài khoản Antigravity trên máy tính vừa yêu cầu xác minh lại Google nên tạm không chat tự do được — bạn vẫn dùng được các lệnh trực tiếp (ok, bo, doi, /story, /native, /reflex, /slang, /hanzi, /cron, /queue) nhé!',
           );
           return;
         }
+      } finally {
+        this.clearJobProgress(chatId);
       }
     }
 
@@ -834,7 +1198,7 @@ export class ZaloApprovalBot implements ApprovalChannel {
       '',
       '🎨 TẠO NHANH ẢNH & VIDEO:',
       '• /meme [chữ Hán hoặc 1-3] — 🤣 Reels 20s mở rộng từ gốc + Meme hài + 2 giọng Nữ/Nam',
-      '• /story [mukbang|asmr|gameplay] [chủ đề] — 📖 Podcast Truyện Học Đường / Ngôn Tình TQ (60–80s + sub 3 tầng)',
+      '• /story [nam|nu] [chủ đề] — 🎙️ Podcast Luyện nghe Tiếng Trung 60s (Studio sóng âm sạch + sub 3 tầng)',
       '• /nghe [1-3] [chủ đề] — 🎧 Reels 30s Luyện nghe HSK nền giấy nhăn + sóng âm thật',
       '• /viral [chủ đề] — 🎬 Săn FULL video Trung Quốc viral, bám sub 3 tầng & đóng khung 9:16',
       '• /manga [chủ đề] — 🎨 Truyện tranh 3 khung chơi chữ tiếng Trung hài',
@@ -862,6 +1226,36 @@ export class ZaloApprovalBot implements ApprovalChannel {
     const outPath = path.join(
       this.config.paths.inboxDir,
       `zalo_${Date.now()}_${sanitizeSlug('clip')}.mp4`,
+    );
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, buf);
+    return outPath;
+  }
+
+  private async downloadImageUrlToInbox(url: string): Promise<string> {
+    const safeUrl = assertSafePublicUrl(url).toString();
+    const res = await this.fetchImpl(safeUrl);
+    if (!res.ok) {
+      throw new Error(`Không tải được ảnh đính kèm (HTTP ${res.status}).`);
+    }
+    const contentType = String(res.headers.get('content-type') ?? '').toLowerCase();
+    const ext = contentType.includes('png')
+      ? '.png'
+      : contentType.includes('webp')
+        ? '.webp'
+        : contentType.includes('gif')
+          ? '.gif'
+          : '.jpg';
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.byteLength === 0) {
+      throw new Error('File ảnh tải về bị rỗng.');
+    }
+    if (buf.byteLength > 15 * 1024 * 1024) {
+      throw new Error('Ảnh gửi lên quá lớn (> 15MB).');
+    }
+    const outPath = path.join(
+      this.config.paths.inboxDir,
+      `zalo_img_${Date.now()}_${sanitizeSlug('photo')}${ext}`,
     );
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, buf);
@@ -905,6 +1299,27 @@ export class ZaloApprovalBot implements ApprovalChannel {
         await this.sendDraftForApproval(draft, chatId);
       } catch (err) {
         await this.sendText(chatId, `❌ Lỗi xử lý video từ Zalo: ${(err as Error).message}`);
+      }
+      return;
+    }
+
+    // Handle direct image attachment sent in Zalo chat (download to inbox -> let Antigravity read_file inspect it)
+    if (msg.isImageAttachment && msg.attachmentUrl) {
+      await this.sendChatAction(chatId, 'typing');
+      try {
+        const localImagePath = await this.downloadImageUrlToInbox(msg.attachmentUrl);
+        const userCaption = text
+          ? `Kèm lời nhắn của người dùng: "${text}"`
+          : 'Người dùng gửi ảnh này (không kèm chữ) — hãy xem kỹ nội dung ảnh và phản hồi/nhận xét tự nhiên, hữu ích cho người dùng!';
+        const imagePrompt = [
+          '[NGƯỜI DÙNG VỪA GỬI 1 ẢNH TỪ ZALO]',
+          `Đường dẫn file ảnh đã tải về máy: ${localImagePath}`,
+          '(BẮT BUỘC dùng công cụ read_file mở đúng đường dẫn ảnh này để xem trực tiếp nội dung ảnh trước khi trả lời! Tuyệt đối KHÔNG in đường dẫn file này ra tin nhắn Zalo.)',
+          userCaption,
+        ].join('\n');
+        await this.runAgentMessage(chatId, imagePrompt);
+      } catch (err) {
+        await this.sendText(chatId, `❌ Lỗi tải ảnh từ Zalo: ${(err as Error).message}`);
       }
       return;
     }
@@ -1051,7 +1466,19 @@ export class ZaloApprovalBot implements ApprovalChannel {
     }
 
     if (cmd === '/xoa' || cmd === '/delete') {
-      await this.deleteFacebookPostCommand(chatId, parts[1] || 'latest');
+      const targetArg = text.replace(/^\/(?:xoa|delete)\s*/i, '').trim() || 'latest';
+      await this.deleteFacebookPostCommand(chatId, targetArg);
+      return;
+    }
+
+    // Natural Vietnamese Facebook published-post deletion by title/keyword/time (e.g. "xóa bài xin hỏi xin hôn đi", "gỡ bài vừa đăng trên fb")
+    const isNaturalDeleteFb =
+      /^(?:xoa|go)\s+(?:bai|anh|video|clip|reel|post)\b/.test(norm) &&
+      !/\bnhap\b/.test(norm) &&
+      !/^(?:xoa|go)\s+(?:bai|anh|video|clip)\s+nay(?:\s+di)?$/.test(norm);
+    if (isNaturalDeleteFb) {
+      const targetQuery = text.replace(/^(?:xo[aá]|g[oỡ])\s+/i, '').trim();
+      await this.deleteFacebookPostCommand(chatId, targetQuery);
       return;
     }
 
@@ -1076,27 +1503,97 @@ export class ZaloApprovalBot implements ApprovalChannel {
       return;
     }
 
-    // Fast in-process answers for quick status pings (0ms latency even if AI quota is 429!)
-    if (/^(sao r|sao roi|xong chua|bot dau|alo|alo bot|dang lam gi|co dang chay khong)$/.test(norm)) {
+    // Fast in-process live progress & status report (0ms latency even while AI coding/FFmpeg render is running!)
+    if (
+      /^(sao r|sao roi|toi dau roi|dang lam toi dau|dang lam toi dau roi|xong chua|tien do|bao cao|bao cao tien do|tinh hinh|tinh hinh sao roi|bot dau|alo|alo bot|dang lam gi|co dang chay khong|status)$/.test(
+        norm,
+      )
+    ) {
       this.orchestrator.store.reloadFromDisk();
-      const runningJob = this.activeHeavyJobs.get(chatId);
+      const jobState = this.activeJobStates.get(chatId);
+      const runningFallback = this.activeHeavyJobs.get(chatId);
       const pending = this.orchestrator.store.listDrafts('pending_approval');
       const latest = pending[0];
+      const elapsedSec = jobState ? Math.max(1, Math.round((Date.now() - jobState.startedAt) / 1000)) : 0;
+      const elapsedLabel =
+        elapsedSec >= 60
+          ? `${Math.floor(elapsedSec / 60)} phút ${elapsedSec % 60} giây`
+          : `${elapsedSec} giây`;
+
       const lines = [
-        runningJob
-          ? `⏳ Bot đang dựng: ${runningJob} (đợi chút xíu là gửi về ngay nhé!)`
-          : '✅ Bot vẫn đang online bình thường nha!',
+        jobState
+          ? `⏳ ĐANG CHẠY TÁC VỤ (đã chạy ${elapsedLabel}):\n• Công việc: ${jobState.label}\n• Bước hiện tại: ${jobState.stage}\n👉 Xong bước này bot sẽ tự gửi kết quả ngay, bạn không cần bấm gì thêm!`
+          : runningFallback
+            ? `⏳ Đang chạy: ${runningFallback}`
+            : '✅ Bot đang online 24/7 và rảnh tay — sẵn sàng nhận lệnh toàn quyền ngay!',
         latest
-          ? `📌 Bài mới nhất đang chờ duyệt: "${latest.title}" (${latest.id} • ${latest.format})\n👉 Nhắn "ok ${latest.id}" để đăng ngay, hoặc gõ /story, /meme, /nghe, /queue để tạo/xem tiếp!`
-          : '📭 Hàng chờ đang trống — gõ /story, /meme, /nghe hoặc /viral để tạo bài mới nhé!',
+          ? `📌 Bài chờ duyệt mới nhất: "${latest.title}" (${latest.id} • ${latest.format})`
+          : '📭 Hàng chờ duyệt đang trống.',
       ];
       await this.sendText(chatId, lines.join('\n\n'));
       return;
     }
 
+    if (cmd === '/restart' || /^(restart|khoi dong lai|khoi dong lai bot|tu khoi dong lai|reset bot)$/.test(norm)) {
+      const afterRun = parts[1]?.trim() || undefined;
+      await this.triggerSelfRestart(chatId, afterRun);
+      return;
+    }
+
+    if (cmd === '/slang' || cmd === '/trap' || cmd === '/slang-trap') {
+      this.setJobProgress(chatId, 'Truyện 3 khung Cú lừa thanh điệu / Tiếng lóng', 'Đang vẽ truyện 3 khung pastel Gấu & Vịt...');
+      await this.sendText(chatId, '😂 Đang vẽ truyện tranh 3 khung pastel Gấu & Vịt (Cú lừa thanh điệu / Tiếng lóng Douyin)... Đợi ~30–50 giây nha!');
+      try {
+        const draft = await this.orchestrator.createSlangTrapDraft();
+        await this.sendDraftForApproval(draft, chatId);
+      } finally {
+        this.clearJobProgress(chatId);
+      }
+      return;
+    }
+
+    if (cmd === '/hanzi' || cmd === '/chiettu' || cmd === '/hanzi-story') {
+      const lvl = Number(parts[1]) || 1;
+      this.setJobProgress(chatId, `Truyện 3 khung Chiết tự Chữ Hán HSK ${lvl}`, 'Đang vẽ truyện 3 khung pastel Gấu & Vịt...');
+      await this.sendText(chatId, `✍️ Đang vẽ truyện tranh 3 khung pastel Chiết tự Chữ Hán HSK ${lvl}... Đợi ~30–50 giây nha!`);
+      try {
+        const draft = await this.orchestrator.createHanziStoryDraft({ hskLevel: lvl });
+        await this.sendDraftForApproval(draft, chatId);
+      } finally {
+        this.clearJobProgress(chatId);
+      }
+      return;
+    }
+
+    if (cmd === '/native' || cmd === '/banxu' || cmd === '/native-reel') {
+      const lvl = Number(parts[1]) || 2;
+      this.setJobProgress(chatId, `Reels Sách giáo khoa vs. Bản xứ HSK ${lvl}`, 'Đang thu 2 giọng + SFX & render GPU...');
+      await this.sendText(chatId, `🔥 Đang dựng Reels Sách giáo khoa vs. Người Trung nói thật (HSK ${lvl})... Đợi 25–45 giây nha!`);
+      try {
+        const draft = await this.orchestrator.createNativeVsTextbookReelDraft({ hskLevel: lvl });
+        await this.sendDraftForApproval(draft, chatId);
+      } finally {
+        this.clearJobProgress(chatId);
+      }
+      return;
+    }
+
+    if (cmd === '/reflex' || cmd === '/phanxa' || cmd === '/reflex-reel') {
+      const lvl = Number(parts[1]) || 1;
+      this.setJobProgress(chatId, `Reels Phản xạ 3 giây HSK ${lvl}`, 'Đang dựng đồng hồ 3-2-1 + tích tắc/DING + 2 giọng (GPU)...');
+      await this.sendText(chatId, `⚡ Đang dựng Reels Thử thách Phản xạ 3 giây (HSK ${lvl})... Đợi 25–45 giây nha!`);
+      try {
+        const draft = await this.orchestrator.createReflexChallengeReelDraft({ hskLevel: lvl });
+        await this.sendDraftForApproval(draft, chatId);
+      } finally {
+        this.clearJobProgress(chatId);
+      }
+      return;
+    }
+
     // Fast in-process answers for schedule/cron status questions (zero latency, zero CLI block!)
     if (
-      /^(xem lich|lich dang|lich hom nay|hom nay may gio dang|may gio dang|xem cron|xem cronjob|cronjob hien tai)$/.test(
+      /^(xem lich|lich dang|lich dang (the nao|sao|ra sao|hom nay).*|lich hom nay|hom nay may gio dang|may gio dang|xem cron|xem cronjob|cronjob hien tai)$/.test(
         norm,
       )
     ) {
@@ -1689,6 +2186,7 @@ export class ZaloApprovalBot implements ApprovalChannel {
           [...this.config.zalo.adminChatIds].join(', ') || '(CHƯA CẤU HÌNH — nhắn /start cho bot trên Zalo để lấy Chat ID)'
         }`,
       );
+      await this.consumePendingRestartNotification();
     } catch (err) {
       console.warn(`[ZaloBot] getMe cảnh báo: ${(err as Error).message}`);
     }
@@ -1696,6 +2194,22 @@ export class ZaloApprovalBot implements ApprovalChannel {
     while (this.running) {
       try {
         const raw = await this.callApi<unknown>('getUpdates', { timeout: 30 });
+        try {
+          const items = Array.isArray(raw) ? raw : raw ? [raw] : [];
+          const hasNonText = items.some((it) => {
+            const ev = String((it as { event_name?: string })?.event_name ?? '');
+            return Boolean(ev && ev !== 'message.text.received');
+          });
+          if (hasNonText) {
+            fs.writeFileSync(
+              path.join(this.config.paths.dataDir, 'last-zalo-media-update.json'),
+              JSON.stringify(raw, null, 2),
+              'utf8',
+            );
+          }
+        } catch {
+          // non-critical diagnostic snapshot
+        }
         const messages = normalizeZaloUpdates(raw);
         for (const m of messages) {
           // Dispatch non-blocking so long FFmpeg Reel renders or AI turns NEVER freeze getUpdates polling!

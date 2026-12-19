@@ -1,0 +1,14 @@
+.git
+.agents
+.cursor
+.env
+.env.*
+!.env.example
+node_modules
+dist
+data
+*.log
+assets/bg-videos
+assets/memes/cache
+artifacts
+runtime

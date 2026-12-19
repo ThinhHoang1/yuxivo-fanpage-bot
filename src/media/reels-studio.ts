@@ -19,6 +19,7 @@ export interface EditReelOptions {
   startSec?: number;
   maxDurationSec?: number;
   normalizeAudio?: boolean;
+  voiceoverPath?: string;
   tmpDir: string;
 }
 
@@ -119,6 +120,7 @@ export class ReelsStudio {
     if (!probe.hasAudio) {
       args.push('-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=44100');
     }
+    if (options.voiceoverPath) args.push('-i', options.voiceoverPath);
 
     args.push(
       '-t',
@@ -129,7 +131,16 @@ export class ReelsStudio {
       '[vout]',
     );
 
-    if (probe.hasAudio) {
+    if (options.voiceoverPath) {
+      const voiceInputIdx = 1 + (hasFrameInput ? 1 : 0) + (probe.hasAudio ? 0 : 1);
+      const originalInputIdx = probe.hasAudio ? 0 : hasFrameInput ? 2 : 1;
+      args.push(
+        '-filter_complex',
+        `[${originalInputIdx}:a:0]volume=0.22[bed];[${voiceInputIdx}:a:0]volume=1.0[vox];[bed][vox]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95[aout]`,
+        '-map',
+        '[aout]',
+      );
+    } else if (probe.hasAudio) {
       args.push('-map', '0:a:0');
       if (options.normalizeAudio !== false) {
         // dynaudnorm normalizes speech cleanly across quiet/loud passages and never produces NaN on silence

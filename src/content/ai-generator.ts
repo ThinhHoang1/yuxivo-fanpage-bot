@@ -12,13 +12,23 @@ import {
 import type {
   BubblePosition,
   GrammarItem,
+  HanziStoryPayload,
   MangaEpisode,
+  NativeVsTextbookScript,
   PostFormat,
   QualityReviewResult,
   QuizPayload,
+  ReflexChallengeScript,
+  SlangTrapPayload,
   VocabItem,
   WeeklyCalendarItem,
 } from '../core/types.js';
+import {
+  generateHanziStoryWithAi,
+  generateNativeVsTextbookWithAi,
+  generateReflexChallengeWithAi,
+  generateSlangTrapWithAi,
+} from './viral-formats-generator.js';
 import type { ComicSpeechBubble } from '../media/comic-strip-renderer.js';
 import type { ListeningReelScript } from '../media/listening-reel-studio.js';
 import type { StoryNarrator, StoryPodcastScript } from '../media/story-podcast-reel-studio.js';
@@ -96,7 +106,7 @@ export class AiContentGenerator {
           config: this.config,
           prompt,
           systemInstruction,
-          timeoutSec: 90,
+          timeoutSec: 45,
         });
         const parsed = safeParseJson<T>(raw);
         if (parsed) return parsed;
@@ -157,41 +167,47 @@ export class AiContentGenerator {
             .join('\n')}\n`
         : '';
 
-    const systemInstruction = `Bạn là biên kịch truyện tranh 3 khung siêu hài hước, mặn mòi chuẩn style truyện tranh Cáo/Vịt Trắng trên Facebook Việt Nam cho Fanpage "Học Tiếng Trung cùng Yuxivo".
-Phong cách: CỰC KỲ HÀI HƯỚC, có cú twist bất ngờ hoặc hiểu nhầm tai hại khi dùng sai từ / nghe nhầm thanh điệu / dịch nghĩa đen thành ngữ tiếng Trung!
+    const systemInstruction = `Bạn là biên kịch truyện tranh 3 khung siêu mặn, hài duyên kiểu truyện tranh Cáo/Vịt Trắng triệu like trên Facebook Việt Nam cho Fanpage "Học Tiếng Trung cùng Yuxivo".
+PHONG CÁCH CỐT LÕI (BẮT BUỘC):
+- Hài ĐỜI THẬT, PHŨ, CÀ KHỊA, BẤT NGỜ như truyện *Sủi cảo (shuǐjiǎo) vs Đi ngủ (shuìjiào)*!
+- TUYỆT ĐỐI CẤM kiểu mở bài giáo án ("Chỉ tao mẹo nhớ...", "Hôm nay học từ...", "Đố mày...").
+- TUYỆT ĐỐI CẤM tự giải thích miếng hài kiểu sượng trân ở khung 3 ("Là X ba ơi, không phải Y!!"). Thay vào đó, khung 3 là cú CÀ KHỊA PHŨ PHÀNG mặt tỉnh bơ của đứa bạn thân (vừa phũ vừa tự nhiên chêm đúng chữ Hán + Pinyin chuẩn).
+- BẮT BUỘC có BỐI CẢNH ĐỜI THẬT cụ thể (quán dimsum/lẩu, quán trà sữa, văn phòng với sếp, quán cà phê hẹn hò crush, siêu thị, tiệm cắt tóc, xe taxi...) và NHÂN VẬT PHỤ (cô chủ quán hiền hậu, anh sếp nghiêm khắc, crush xinh đẹp, chú tài xế...) — TUYỆT ĐỐI KHÔNG vẽ 2 con đứng giữa nền xanh trống trơn!
 Nhân vật cố định:
-- Gấu Trúc (chú gấu trúc chibi trắng-đen tròn vo, ngây thơ hay tự tin thái quá, KHÔNG mặc áo hoodie hay logo quảng cáo!)
-- Vịt Trắng (chú vịt trắng chibi mỏ vàng, cực lầy, mặt tỉnh bơ thích trêu hoặc hiểu theo nghĩa đen cực hài!)
-TUYỆT ĐỐI KHÔNG quảng cáo app, KHÔNG gắn link web/app, KHÔNG biến truyện thành bài giảng đạo lý nhạt nhẽo!`;
+- Vịt Trắng (chú vịt trắng chibi mỏ vàng, tự tin thái quá, hay sĩ diện nói tiếng Trung rồi gây hoạ cười xỉu).
+- Gấu Trúc (chú gấu trúc chibi tròn vo đeo khăn cổ xanh lá, mặt tỉnh bơ cực phũ, thích đứng nhìn bạn gặp nạn rồi cà khịa).
+TUYỆT ĐỐI KHÔNG quảng cáo app, KHÔNG gắn link web/app!`;
 
-    const prompt = `Hãy sáng tác 1 tập truyện tranh ĐÚNG 3 KHUNG DỌC (Khung 1: Mở tình huống -> Khung 2: Hành động hiểu nhầm/chơi chữ bá đạo -> Khung 3: Cú chốt mặt tỉnh bơ hoặc hậu quả cười xỉu) dựa trên 1 pha chơi chữ, nhầm thanh điệu, đồng âm hoặc thành ngữ/từ lóng tiếng Trung CỰC THỰC TẾ & HÀI HƯỚC!
-${params.topicHint ? `Yêu cầu chủ đề từ người dùng: "${params.topicHint}"` : 'Tự chọn 1 từ/cụm tiếng Trung dễ hiểu nhầm siêu hài (VD: 吃醋 ghen tuông vs uống giấm, 拍马屁 nịnh bợ vs vỗ mông ngựa, 炒鱿鱼 bị đuổi việc vs xào mực, 买东西 mua đồ vs mua hướng Đông Tây, 绿帽子 bị cắm sừng vs đội mũ xanh, 打酱油 hóng hớt vs mua nước tương, 吹牛 chém gió vs thổi bò, 加油 cố lên vs đổ xăng, 小心 cẩn thận vs trái tim nhỏ, 戴高帽 tâng bốc vs đội mũ cao, 纸老虎 hổ giấy, 一毛不拔 keo kiệt vs không nhổ 1 sợi lông... — CHỌN TỪ CHƯA CÓ TRONG DANH SÁCH ĐÃ VẼ!).'}${recentBlock}
+    const prompt = `Hãy sáng tác 1 tập truyện tranh ĐÚNG 3 KHUNG DỌC theo công thức hài bùng nổ (GIỐNG MẪU SỦI CẢO VS ĐI NGỦ):
+- KHUNG 1 (1 bóng thoại — Tình huống đời thật + nói nhầm cực tự nhiên): Diễn ra tại 1 địa điểm thật (quán ăn, công sở, hẹn hò crush, siêu thị, tiệm trà sữa, taxi...) có nhân vật phụ. Vịt Trắng (hoặc Gấu Trúc) tự tin nói 1 câu tiếng Trung giao tiếp thật nhưng lỡ đọc nhầm 1 thanh điệu hoặc hiểu sai nghĩa từ lóng/thành ngữ. Đứa bạn đứng cạnh tái mặt đổ mồ hôi.
+- KHUNG 2 (0 BÓNG THOẠI — CÂM HOÀN TOÀN ĐỂ HÌNH ẢNH TẠO CÚ TWIST CƯỜI SẶC!): Nhân vật phụ tin sái cổ và thực hiện ngay hành động hiểu nhầm cực phi lý/sốc (VD: cô chủ quán đặt Vịt lên giường đắp chăn cho đi ngủ ngay giữa quán; crush đỏ mặt tát 1 phát bay mũ; anh bảo vệ bế ra cửa; sếp xách nguyên chảo mực hoặc thùng đồ đuổi ra đường...). Vịt Trắng trợn mắt kinh hoàng, đổ mồ hôi — KHÔNG CÓ BONG BÓNG THOẠI Ở KHUNG 2!
+- KHUNG 3 (1 bóng thoại — Cú chốt CÀ KHỊA PHŨ PHÀNG): Đứa bạn còn lại mặt tỉnh bơ/đểu cáng vừa tận hưởng (ăn phần ngon, uống trà sữa, chụp ảnh dìm...) vừa thả đúng 1 câu cà khịa cực ngắn (<= 11 từ) lồng tự nhiên chữ Hán + Pinyin ĐÚNG (VD: "Ngủ ngon nha! Sủi cảo là 水饺 (shuǐjiǎo)!", "Tát êm không? Xin hỏi là 请问 (qǐngwèn) mà!"), trong khi nạn nhân nằm bẹp/mếu máo ở phía sau!
 
-QUY TẮC BẮT BUỘC CHO 3 KHUNG & BONG BÓNG THOẠI:
-1. Mỗi khung có "panel1SceneEn", "panel2SceneEn", "panel3SceneEn" mô tả chi tiết hành động, đạo cụ hài hước và biểu cảm cực lố của Gấu Trúc & Vịt Trắng bằng tiếng Anh (để vẽ khớp 100% style hoạt hình phẳng pastel nền xanh mint #DCECE2 viền nâu đậm, chừa góc trên thoáng cho bong bóng thoại, KHÔNG có chữ hay bong bóng thoại trong mô tả tranh!).
-2. Mảng "bubbles" gồm ĐÚNG 3 hoặc 4 bong bóng thoại siêu ngắn gọn (mỗi bóng <= 11 từ tiếng Việt, lồng ghép tự nhiên chữ Hán + Pinyin chuẩn 100%, VD: "Sếp vừa bảo 炒鱿鱼 (chǎo yóuyú) tao rồi!!"), đặt "panel" (1 | 2 | 3), "side" ("left" | "right"), "tailDirection" ("down-right" | "down-left"), "maxWidthPercent" (34..42), "fontSizePx" (22..25).
-   - Khung 1: 1 bóng thoại setup (panel: 1, side: "left").
-   - Khung 2: 0 hoặc 1 bóng thoại ngắn cực bất ngờ (panel: 2, side: "right" hoặc "left" — để hình ảnh tự kể chuyện hài là chính!).
-   - Khung 3: 1 bóng thoại chốt hạ cười xỉu (panel: 3, side: "left" hoặc "right").
-3. "caption": Caption Facebook 100% tiếng Việt tự nhiên, mặn mòi (80–150 từ): mở đầu 1 câu hook hài, giải thích nhanh cụm từ tiếng Trung trong truyện (chữ Hán + Pinyin + nghĩa đen vs nghĩa bóng + 1 ví dụ ngắn thực tế), câu hỏi kéo comment + 4–6 hashtag tiếng Việt (#HocTiengTrung #TiengTrungHaiHuoc #Yuxivo ...), TUYỆT ĐỐI KHÔNG gắn link web/app!
-4. "firstComment": 1 comment mở tương tác vui vẻ (KHÔNG link app/web).
+${params.topicHint ? `Yêu cầu chủ đề: "${params.topicHint}"` : 'Tự chọn 1 pha nhầm thanh điệu hoặc tiếng lóng/thành ngữ tiếng Trung ĐỜI THƯỜNG CỰC MẶN (VD: 请问 xin hỏi vs 请吻 xin hôn, 买 mua vs 卖 bán, 汤 canh vs 糖 đường, 熊猫 gấu trúc vs 胸毛 lông ngực, 眼镜 kính mắt vs 眼睛 mắt, 炒鱿鱼 bị đuổi việc vs xào mực, 吃醋 ghen vs uống giấm, 绿帽子 cắm sừng vs mũ xanh, 放鸽子 leo cây vs thả bồ câu, 拍马屁 nịnh sếp vs vỗ mông ngựa, 摸鱼 trốn việc vs bắt cá... — CHỌN TỪ CHƯA CÓ TRONG DANH SÁCH ĐÃ VẼ!).'}${recentBlock}
+
+QUY TẮC KỸ THUẬT BẮT BUỘC:
+1. "panel1SceneEn", "panel2SceneEn", "panel3SceneEn" viết bằng tiếng Anh chi tiết: mô tả rõ BỐI CẢNH ĐỜI THẬT (wooden restaurant counter with steamer baskets, cozy cafe table, office desk with laptop, street milk tea shop...), NHÂN VẬT PHỤ (kindly Chinese auntie shopkeeper, stern boss, blushing girl crush...), biểu cảm cực lố, giữ nét hoạt hình phẳng pastel viền nâu đậm đồng bộ style mẫu, chừa góc trên thoáng cho bong bóng thoại, KHÔNG có chữ hay bong bóng thoại trong tranh!
+2. Mảng "bubbles" gồm ĐÚNG 2 BONG BÓNG THOẠI (chỉ ở panel 1 và panel 3 — TUYỆT ĐỐI KHÔNG đặt bong bóng thoại ở panel 2 để khung 2 im lặng tạo hiệu ứng hài thị giác tối đa!):
+   - Panel 1: 1 bóng thoại ngắn <= 11 từ (side: "left", tailDirection: "down-right").
+   - Panel 3: 1 bóng thoại cà khịa chốt hạ <= 11 từ (side: "left" hoặc "right").
+3. "caption": Caption Facebook 100% tiếng Việt tự nhiên, mặn mòi (70–130 từ): 1 câu mở đầu cười xỉu theo tình huống, giải thích gọn cặp từ/nghĩa đen vs nghĩa thật (chữ Hán + Pinyin + ví dụ ngắn), 1 câu hỏi kéo comment + 4–5 hashtag (#HocTiengTrung #TiengTrungHaiHuoc #Yuxivo ...), KHÔNG link app/web!
+4. "firstComment": 1 comment hài hước mở tương tác (KHÔNG link app/web).
 
 Trả về JSON duy nhất:
 {
-  "titleVi": "Tiêu đề ngắn hài hước <= 55 ký tự",
+  "titleVi": "Tiêu đề ngắn mặn mòi <= 52 ký tự",
   "punWord": {
-    "zh": "炒鱿鱼",
-    "pinyin": "chǎo yóuyú",
-    "literalVi": "xào mực",
-    "realMeaningVi": "bị đuổi việc / sa thải"
+    "zh": "请问 / 请吻",
+    "pinyin": "qǐngwèn / qǐngwěn",
+    "literalVi": "xin hãy hôn (thanh 3)",
+    "realMeaningVi": "xin hỏi (thanh 4)"
   },
-  "panel1SceneEn": "Flat 2D pastel cartoon scene... chubby chibi panda on left looking shocked/crying, cheeky chibi white duck on right listening curiously, soft mint-sage green sky backdrop with light clouds, open space in top-left corner, NO text, NO speech bubbles",
-  "panel2SceneEn": "Flat 2D pastel cartoon scene... white duck eagerly handing panda a sizzling frying pan with stir-fried squid while panda stares in utter disbelief with sweat drops, open space in top-right corner, NO text, NO speech bubbles",
-  "panel3SceneEn": "Flat 2D pastel cartoon scene... white duck giving a smug proud grin holding chopsticks while panda collapses dramatically on the floor in tears holding a cardboard office box, open space in top-left corner, NO text, NO speech bubbles",
+  "panel1SceneEn": "Flat 2D pastel cartoon scene at a cozy street cafe corner with tables and potted plants: enthusiastic chibi white duck waving politely at a cute young woman holding a coffee cup, while chibi panda wearing a green neckerchief sweats nervously in the background, warm pastel tones with soft mint-green sky, open space in top-left corner, NO text, NO speech bubbles",
+  "panel2SceneEn": "Flat 2D pastel cartoon scene at the same street cafe: the young woman blushes bright red and swings her handbag dramatically bonking the shocked white duck who has dizzy stars and sweat drops flying around its head with a tiny ?! reaction vibe, while panda hides behind a menu sweating, NO text, NO speech bubbles",
+  "panel3SceneEn": "Flat 2D pastel cartoon scene: smug chibi panda casually sipping iced bubble tea in the foreground waving cheerfully, while in the background the white duck lies flat on a cafe bench holding an ice pack on its bump crying dramatically, open space in top-left corner, NO text, NO speech bubbles",
   "bubbles": [
-    { "panel": 1, "text": "Sếp vừa bảo 炒鱿鱼 (chǎo yóuyú) tao rồi mày ơi!!", "side": "left", "tailDirection": "down-right", "maxWidthPercent": 42, "fontSizePx": 23 },
-    { "panel": 2, "text": "Ủa sếp rủ đi ăn mực xào hả? Để tao xào luôn!", "side": "right", "tailDirection": "down-left", "maxWidthPercent": 42, "fontSizePx": 23 },
-    { "panel": 3, "text": "Mực xào cái đầu mày! Là BỊ ĐUỔI VIỆC đó!!", "side": "left", "tailDirection": "down-right", "maxWidthPercent": 42, "fontSizePx": 23 }
+    { "panel": 1, "text": "Chị ơi, cho em 请吻 (qǐngwěn) đường chút!", "side": "left", "tailDirection": "down-right", "maxWidthPercent": 42, "fontSizePx": 23 },
+    { "panel": 3, "text": "Êm không? Xin hỏi là 请问 (qǐngwèn) nha!", "side": "left", "tailDirection": "down-right", "maxWidthPercent": 42, "fontSizePx": 23 }
   ],
   "caption": "...",
   "firstComment": "..."
@@ -1235,6 +1251,8 @@ Trả về JSON:
     narrator?: StoryNarrator;
     bgCategory?: BgVideoCategory;
     recentTitles?: string[];
+    usedAngleIds?: string[];
+    recentFormats?: string[];
   } = {}): Promise<StoryPodcastScript> {
     const level = Math.max(1, Math.min(4, options.hskLevel ?? 2));
     const preferredNarrator: StoryNarrator =
@@ -1243,161 +1261,514 @@ Trả về JSON:
     const preferredBg: BgVideoCategory =
       options.bgCategory ?? bgCategories[Math.floor(Math.random() * bgCategories.length)];
 
-    const CURATED_STORIES: StoryPodcastScript[] = [
+    type StoryFormatKind =
+      | 'roleplay'
+      | 'debate'
+      | 'detective'
+      | 'culture-shock'
+      | 'role-reversal'
+      | 'comedy-story'
+      | 'deep-talk';
+
+    interface StoryAngleSpec {
+      id: string;
+      format: StoryFormatKind;
+      keywords: string[];
+      brief: string;
+    }
+
+    const FORMAT_DIRECTOR_NOTES: Record<StoryFormatKind, string> = {
+      roleplay:
+        'CẤU TRÚC ĐÓNG VAI (ROLEPLAY): Hai nhân vật nhập vai trực tiếp vào tình huống thật (ví dụ một người đóng chủ quán/sếp/bác bảo vệ, người kia đóng khách/ứng viên) rồi cuối tập mới thoát vai nhận xét cực duyên — KHÔNG kể lại theo kiểu "hôm nay tớ vừa đi...".',
+      debate:
+        'CẤU TRÚC TRANH LUẬN 2 PHE (DEBATE): Gấu Trúc và Vịt Trắng đứng ở 2 chiến tuyến hoàn toàn trái ngược, tung lý lẽ cà khịa qua lại siêu nhanh, câu sau bẻ câu trước và chốt bằng 1 màn thỏa hiệp bất ngờ.',
+      detective:
+        'CẤU TRÚC PHÁ ÁN / HỎI XOÁY ĐÁP XOAY (DETECTIVE): Một người đóng vai thám tử đặt câu hỏi gài bẫy từng bước để tìm ra sự thật, người kia chối quanh co rồi tự lộ sơ hở gây cười ở cuối tập.',
+      'culture-shock':
+        'CẤU TRÚC GIẢI MÃ CÚ SỐC VĂN HOÁ (CULTURE SHOCK): Bắt đầu bằng 1 điều cực kỳ khó hiểu về đời sống/khẩu ngữ Trung Quốc, 2 nhân vật tung hứng giải mã bất ngờ khiến người nghe "ồ à" ngay.',
+      'role-reversal':
+        'CẤU TRÚC ĐỔI VAI (ROLE REVERSAL): Lần này GẤU TRÚC mới là người gặp tình huống éo le / mất mặt / lỡ miệng, còn VỊT TRẮNG là người tỉnh táo bắt bài và gỡ rối — tuyệt đối đảo ngược mô-típ cũ!',
+      'comedy-story':
+        'CẤU TRÚC TÌNH HUỐNG ĐỜI THỰC BẤT NGỜ: Mở thẳng vào cao trào ngay câu đầu tiên (in medias res), nhịp đối đáp nhanh, có ít nhất 2 cú bẻ lái nhỏ chứ không kể đều đều.',
+      'deep-talk':
+        'CẤU TRÚC TALKSHOW TÂM LÝ SÂU SẮC: Mở bằng 1 câu hỏi chạm đúng tâm trạng người nghe, phân tích góc nhìn mới mẻ kèm 1 ví dụ đời thực cụ thể, chốt bằng 1 câu tiếng Trung đắt giá dễ nhớ.',
+    };
+
+    const COMEDY_STORY_ANGLES: StoryAngleSpec[] = [
       {
-        hskLevel: 2,
-        genreLabelVi: 'Truyện học đường',
-        narrator: 'female',
-        bgCategory: preferredBg,
-        titleVi: 'Cả lớp tưởng nam thần bàn trên ghét tôi, cho đến khi tôi mở vở nháp của cậu ấy...',
-        hookBannerVi: 'Cả lớp tưởng nam thần bàn trên ghét tôi, cho đến khi tôi mở cuốn vở nháp của cậu ấy...',
-        lines: [
-          { zh: '高中三年，全班都以为', pinyin: 'Gāozhōng sān nián, quánbān dōu yǐwéi', vi: 'Suốt ba năm cấp ba, cả lớp đều tưởng rằng', highlight: true },
-          { zh: '前桌的学霸最讨厌我', pinyin: 'qiánzhuō de xuébà zuì tǎoyàn wǒ', vi: 'nam thần học bá ngồi bàn trên ghét tôi nhất.', highlight: true },
-          { zh: '因为每次我问他数学题', pinyin: 'Yīnwèi měi cì wǒ wèn tā shùxué tí', vi: 'Bởi vì mỗi lần tôi hỏi cậu ấy bài toán,' },
-          { zh: '他总是皱着眉头说', pinyin: 'tā zǒngshì zhòu zhe méitóu shuō', vi: 'cậu ấy lúc nào cũng nhíu mày nói:' },
-          { zh: '这么简单都不会吗', pinyin: 'zhème jiǎndān dōu bú huì ma', vi: '"Dễ thế này mà cũng không biết à?"' },
-          { zh: '说完却还是把草稿纸', pinyin: 'Shuō wán què háishì bǎ cǎogǎozhǐ', vi: 'Nói xong thế mà vẫn đẩy tờ giấy nháp' },
-          { zh: '悄悄推到我的桌子边', pinyin: 'qiāoqiāo tuī dào wǒ de zhuōzi biān', vi: 'nhẹ nhàng sang sát mép bàn tôi.' },
-          { zh: '有一次下雨，我忘了带伞', pinyin: 'Yǒu yí cì xiàyǔ, wǒ wàng le dài sǎn', vi: 'Có một hôm trời mưa, tôi quên mang ô,' },
-          { zh: '站在校门口等了很久', pinyin: 'zhàn zài xiàoménkǒu děng le hěn jiǔ', vi: 'đứng chờ ở cổng trường rất lâu.' },
-          { zh: '他路过时冷冷地丢下一把伞', pinyin: 'Tā lùguò shí lěnglěng de diūxià yì bǎ sǎn', vi: 'Lúc đi ngang qua, cậu ấy lạnh lùng để lại một chiếc ô:' },
-          { zh: '说自己顺路去打球，用不着', pinyin: 'shuō zìjǐ shùnlù qù dǎqiú, yòng bu zháo', vi: 'bảo là mình tiện đường đi chơi bóng, không cần dùng.' },
-          { zh: '结果第二天他就感冒发烧了', pinyin: 'Jiéguǒ dì-èr tiān tā jiù gǎnmào fāshāo le', vi: 'Kết quả hôm sau cậu ấy bị cảm sốt luôn.' },
-          { zh: '直到高考结束那一天', pinyin: 'Zhídào gāokǎo jiéshù nà yì tiān', vi: 'Cho đến tận ngày thi đại học kết thúc,' },
-          { zh: '他忘了一本草稿本在教室', pinyin: 'tā wàng le yì běn cǎogǎoběn zài jiàoshì', vi: 'cậu ấy để quên một cuốn vở nháp trong lớp.' },
-          { zh: '我本来想帮他收起来', pinyin: 'Wǒ běnlái xiǎng bāng tā shōu qǐlái', vi: 'Tôi vốn định cất giùm cậu ấy,' },
-          { zh: '却不小心翻到了最后一页', pinyin: 'què bù xiǎoxīn fāndào le zuìhòu yí yè', vi: 'nhưng vô tình lật trúng trang cuối cùng.' },
-          { zh: '上面密密麻麻写满了我的名字', pinyin: 'Shàngmiàn mìmìmámá xiě mǎn le wǒ de míngzi', vi: 'Trên đó viết kín đặc toàn tên của tôi,', highlight: true },
-          { zh: '还有一行很认真的小字', pinyin: 'hái yǒu yì háng hěn rènzhēn de xiǎozì', vi: 'còn có một dòng chữ nhỏ nắn nót:' },
-          { zh: '希望今年夏天，她能考上同一所大学', pinyin: 'Xīwàng jīnnián xiàtiān, tā néng kǎoshàng tóng yì suǒ dàxué', vi: '"Mong mùa hè năm nay, cậu ấy đỗ cùng trường đại học với mình."', highlight: true },
-          { zh: '我抬起头，正好看见他红着耳朵站在门口', pinyin: 'Wǒ táiqǐ tóu, zhènghǎo kànjiàn tā hóng zhe ěrduo zhàn zài ménkǒu', vi: 'Tôi ngẩng đầu lên, vừa hay thấy cậu ấy đỏ bừng tai đứng ở cửa lớp.' },
-          { zh: '他小声问我：笨蛋，现在看懂了吗', pinyin: 'Tā xiǎoshēng wèn wǒ: bèndàn, xiànzài kàndǒng le ma', vi: 'Cậu ấy khẽ hỏi tôi: "Đồ ngốc, giờ thì hiểu rồi chứ?"', highlight: true },
-        ],
-        caption: [
-          `📖 PODCAST TRUYỆN HỌC ĐƯỜNG TRUNG QUỐC (HSK 2) — NGHE MÊ QUÊN LỐI VỀ!`,
-          '',
-          `🎧 Cả lớp đều tưởng nam thần bàn trên ghét nữ chính, cho đến ngày thi đại học xong và cuốn vở nháp bí mật bị mở ra...`,
-          '',
-          `✨ Vừa xem video thư giãn vừa luyện nghe câu chuyện trọn vẹn 1 phút có sẵn Hán – Pinyin – Việt khớp từng câu!`,
-          `💾 Lưu bài lại để nghe lặp lại 2 lần cho quen tai phản xạ bản xứ nha!`,
-          `👇 Bạn muốn tập sau kể thể loại gì: Học đường ngọt, Tổng tài hài, hay Drama ký túc xá? Comment chọn ngay!`,
-          '',
-          `#Yuxivo #TruyenTiengTrung #PodcastTiengTrung #LuyenNgheHSK #NgonTinhHocDuong`,
-        ].join('\n'),
-        firstComment: `🐼 3 từ đắt giá trong truyện hôm nay:\n• 学霸 (xuébà): học bá, cao thủ học giỏi\n• 顺路 (shùnlù): tiện đường\n• 密密麻麻 (mìmìmámá): dày đặc, kín mít\nAi xem tới câu cuối thấy tim tan chảy giơ tay điểm danh coi! 🙋‍♀️`,
+        id: 'haircut-little-bit',
+        format: 'comedy-story',
+        keywords: ['cắt tóc', 'tiệm tóc', 'tóc'],
+        brief: 'Đi cắt tóc ở tiệm Trung Quốc: Vịt Trắng chỉ dặn thợ "cắt ngắn một chút thôi" (剪一点点) và cái kết dở khóc dở cười khi soi gương',
       },
       {
-        hskLevel: 2,
-        genreLabelVi: 'Ngôn tình công sở',
-        narrator: 'male',
-        bgCategory: preferredBg,
-        titleVi: 'Tôi lỡ gửi tin nhắn "Sếp mới khó tính thật" nhầm vào thẳng khung chat của sếp...',
-        hookBannerVi: 'Lỡ nhắn "Sếp mới khó tính quá" thẳng vào nick sếp tổng — và cú quay xe không tưởng...',
-        lines: [
-          { zh: '入职第一周，我就闯了大祸', pinyin: 'Rùzhí dì-yī zhōu, wǒ jiù chuǎng le dàhuò', vi: 'Tuần đầu tiên đi làm, tôi đã gây ra đại họa.', highlight: true },
-          { zh: '那天晚上加班到九点', pinyin: 'Nà tiān wǎnshang jiābān dào jiǔ diǎn', vi: 'Tối hôm đó tăng ca tới chín giờ,' },
-          { zh: '我本来想给好兄弟发微信吐槽', pinyin: 'wǒ běnlái xiǎng gěi hǎo xiōngdì fā Wēixìn tǔcáo', vi: 'tôi vốn định nhắn WeChat than thở với thằng bạn thân:' },
-          { zh: '我们新来的女总监长得是挺好看', pinyin: 'Wǒmen xīn lái de nǚ zǒngjiān zhǎng de shì tǐng hǎokàn', vi: '"Nữ giám đốc mới của tụi tao nhìn cũng xinh thật đấy,"' },
-          { zh: '就是脾气太冷，像一座冰山', pinyin: 'jiùshì píqi tài lěng, xiàng yí zuò bīngshān', vi: '"chỉ là tính lạnh quá, cứ như tảng băng trôi vậy."' },
-          { zh: '发完三秒钟，我突然觉得不对劲', pinyin: 'Fā wán sān miǎozhōng, wǒ tūrán juéde bú duìjìn', vi: 'Gửi xong ba giây, tôi bỗng thấy có gì đó sai sai.' },
-          { zh: '抬头一看聊天框的名字', pinyin: 'Táitóu yí kàn liáotiānkuàng de míngzi', vi: 'Ngước nhìn tên khung chat một cái,' },
-          { zh: '竟然直接发给了女总监本人', pinyin: 'jìngrán zhíjiē fā gěi le nǚ zǒngjiān běnrén', vi: 'hóa ra gửi thẳng cho chính nữ giám đốc luôn rồi!', highlight: true },
-          { zh: '我手忙脚乱想点撤回', pinyin: 'Wǒ shǒumángjiǎoluàn xiǎng diǎn chèhuí', vi: 'Tôi cuống cuồng định bấm thu hồi,' },
-          { zh: '结果屏幕上已经显示对方正在输入', pinyin: 'jiéguǒ píngmù shàng yǐjīng xiǎnshì duìfāng zhèngzài shūrù', vi: 'kết quả màn hình đã hiện "đối phương đang nhập"...' },
-          { zh: '那一刻我连辞职信都想好了', pinyin: 'Nà yí kè wǒ lián cízhíxìn dōu xiǎnghǎo le', vi: 'Khoảnh khắc đó tôi nghĩ sẵn cả đơn xin nghỉ việc rồi.' },
-          { zh: '十秒后，她回了一句话', pinyin: 'Shí miǎo hòu, tā huí le yí jù huà', vi: 'Mười giây sau, chị ấy nhắn lại đúng một câu:' },
-          { zh: '谢谢夸奖，但我只是低血糖没吃饭', pinyin: 'Xièxie kuājiǎng, dàn wǒ zhǐshì dīxuètáng méi chīfàn', vi: '"Cảm ơn đã khen, nhưng tôi chỉ tụt đường huyết vì chưa ăn tối thôi."', highlight: true },
-          { zh: '接着又发来一条消息', pinyin: 'Jiēzhe yòu fālái yì tiáo xiāoxi', vi: 'Tiếp theo lại gửi thêm một tin nhắn nữa:' },
-          { zh: '楼下那家面馆还开着', pinyin: 'Lóuxià nà jiā miànguǎn hái kāi zhe', vi: '"Quán mì dưới lầu vẫn còn mở đấy,"' },
-          { zh: '为了赔罪，今晚你请我吃碗面吧', pinyin: 'wèile péizuì, jīnwǎn nǐ qǐng wǒ chī wǎn miàn ba', vi: '"để chuộc lỗi, tối nay cậu mời tôi một bát mì nhé."', highlight: true },
-          { zh: '那天晚上我们聊了两个小时', pinyin: 'Nà tiān wǎnshang wǒmen liáo le liǎng ge xiǎoshí', vi: 'Tối hôm đó hai đứa tôi trò chuyện suốt hai tiếng đồng hồ,' },
-          { zh: '原来她笑起来的时候特别温柔', pinyin: 'yuánlái tā xiào qǐlái de shíhou tèbié wēnróu', vi: 'hóa ra lúc chị ấy cười lại dịu dàng đến lạ.' },
-          { zh: '现在我们已经在一起一年了', pinyin: 'Xiànzài wǒmen yǐjīng zài yìqǐ yì nián le', vi: 'Bây giờ tụi tôi đã bên nhau tròn một năm rồi,' },
-          { zh: '她还常笑我，幸好当初手滑发错了消息', pinyin: 'tā hái cháng xiào wǒ, xìnghǎo dāngchū shǒuhuá fā cuò le xiāoxi', vi: 'chị ấy vẫn hay trêu tôi: may mà hồi đó trượt tay gửi nhầm tin nhắn!', highlight: true },
-        ],
-        caption: [
-          `📖 PODCAST TRUYỆN NGÔN TÌNH CÔNG SỞ (NAM CHÍNH KỂ • HSK 2–3)`,
-          '',
-          `😱 Tuần đầu đi làm đã lỡ nhắn nói xấu sếp tổng thẳng vào nick của sếp... tưởng mất việc tới nơi ai dè có luôn người yêu!`,
-          '',
-          `🎧 Luyện nghe tiếng Trung qua truyện drama đời sống cực cuốn — phụ đề 3 tầng Hán – Pinyin – Việt khớp 100% từng câu.`,
-          `💾 Lưu lại luyện nghe mỗi tối nhé!`,
-          `👇 Đã bao giờ bạn trượt tay gửi nhầm tin nhắn "chí mạng" như nam chính chưa? Kể nghe đi! 😂`,
-          '',
-          `#Yuxivo #PodcastTiengTrung #TruyenNgonTinh #LuyenNgheTiengTrung #HSK2`,
-        ].join('\n'),
-        firstComment: `🐼 Từ vựng cực chất trong truyện:\n• 吐槽 (tǔcáo): than thở, cà khịa\n• 撤回 (chèhuí): thu hồi tin nhắn\n• 手滑 (shǒuhuá): trượt tay bấm nhầm!`,
+        id: 'fridge-detective',
+        format: 'detective',
+        keywords: ['tủ lạnh', 'ăn vụng', 'thám tử', 'bánh'],
+        brief: 'Thám tử phá án trong nhà: Miếng bánh ngọt cuối cùng trong tủ lạnh bốc hơi không dấu vết, Gấu Trúc tra hỏi Vịt Trắng bằng loạt câu hỏi gài bẫy và lộ dấu vết siêu hài',
+      },
+      {
+        id: 'night-market-bargain',
+        format: 'roleplay',
+        keywords: ['mặc cả', 'chợ đêm', 'trả giá'],
+        brief: 'Đóng vai đi chợ đêm Trung Quốc mặc cả: Gấu Trúc vào vai cô bán hàng cực khéo, Vịt Trắng học thuộc câu trả giá 50% nhưng bị chốt đơn ngược mua luôn 2 món',
+      },
+      {
+        id: 'five-min-cooking-fail',
+        format: 'role-reversal',
+        keywords: ['nấu ăn', 'bếp', 'douyin', 'công thức'],
+        brief: 'Đổi vai: Gấu Trúc tự tin làm theo video dạy nấu ăn "dễ ợt 5 phút xong" trên mạng, tạo ra hiện trường căn bếp đầy khói khiến Vịt Trắng phải ra tay gọi đồ ăn ngoài gấp',
+      },
+      {
+        id: 'karaoke-neighbor',
+        format: 'roleplay',
+        keywords: ['hàng xóm', 'karaoke', 'ồn'],
+        brief: 'Hàng xóm hát karaoke lúc 11 giờ đêm, Gấu & Vịt đóng vai tập dượt trước cách gõ cửa nhắc khéo bằng tiếng Trung sao cho lịch sự mà vẫn hiệu quả',
+      },
+      {
+        id: 'hot-water-culture',
+        format: 'culture-shock',
+        keywords: ['nước nóng', 'văn hoá', 'đồng hồ', 'số 8'],
+        brief: 'Giải mã cú sốc văn hoá hài hước ở Trung Quốc: Vì sao bị cảm cũng bảo 多喝热水 (uống nước nóng), đau bụng cũng uống nước nóng, thất tình cũng uống nước nóng?',
+      },
+      {
+        id: 'ac-temperature-war',
+        format: 'debate',
+        keywords: ['điều hoà', 'máy lạnh', 'nóng', 'lạnh', '20 độ', '27 độ'],
+        brief: 'Cuộc chiến điều hoà trong phòng: Vịt Trắng phe bật 20 độ đắp chăn bông, Gấu Trúc phe 27 độ bảo vệ hóa đơn điện — màn tranh luận cực mặn',
+      },
+      {
+        id: 'cat-is-the-boss',
+        format: 'role-reversal',
+        keywords: ['mèo', 'chó', 'thú cưng', 'boss'],
+        brief: 'Đổi vai: Gấu Trúc khoe nuôi mèo để xả stress, ai ngờ bị Vịt Trắng vạch trần cảnh mới đi làm về đã phải dọn cát và nịnh nọt con mèo như sếp tổng',
+      },
+      {
+        id: 'subway-lost-shanghai',
+        format: 'roleplay',
+        keywords: ['lạc đường', 'du lịch', 'tàu điện', 'thượng hải', 'bắc kinh'],
+        brief: 'Đóng vai lần đầu tự đi tàu điện ngầm ở Bắc Kinh/Thượng Hải: Vịt Trắng nghe nhầm tên trạm nên đi quá 5 bến, Gấu Trúc đóng vai bác bảo vệ chỉ đường cực dễ thương',
+      },
+      {
+        id: 'blindbox-gamble',
+        format: 'detective',
+        keywords: ['blindbox', 'hộp mù', 'bốc thăm', 'nhân phẩm'],
+        brief: 'Phá án hóa đơn ví tiền: Gấu Trúc phát hiện 5 con búp bê giống hệt nhau trên bàn và tra hỏi Vịt Trắng về vụ thử nhân phẩm mở hộp mù (盲盒) tìm mẫu hiếm (隐藏款)',
+      },
+      {
+        id: 'no-phone-bet',
+        format: 'debate',
+        keywords: ['không dùng điện thoại', 'cai điện thoại', 'lướt mạng'],
+        brief: 'Cá cược thử thách 3 tiếng không đụng điện thoại: Ai cầm máy trước phải bao bữa lẩu, và 1001 lý do ngụy biện cãi chày cãi cối của Vịt Trắng sau đúng 15 phút',
+      },
+      {
+        id: 'tone-flirt-accident',
+        format: 'role-reversal',
+        keywords: ['thả thính', 'nhầm từ', 'thanh điệu', 'người yêu'],
+        brief: 'Đổi vai: Gấu Trúc muốn nói câu khen lịch sự bằng tiếng Trung nhưng đọc nhầm thanh điệu thành câu thả thính khiến người đối diện đỏ mặt, phải nhờ Vịt Trắng cứu bồ',
+      },
+      {
+        id: 'polite-debt-reminder',
+        format: 'roleplay',
+        keywords: ['đòi nợ', 'mượn tiền', 'quên trả'],
+        brief: 'Đóng vai tập nghệ thuật nhắc khéo bạn thân trả tiền bằng tiếng Trung sao cho không sứt mẻ tình bạn mà tiền vẫn ting ting ngay trong ngày',
+      },
+      {
+        id: 'weather-forecast-betrayal',
+        format: 'role-reversal',
+        keywords: ['quên ô', 'mưa', 'thang máy', 'kẹt'],
+        brief: 'Đổi vai: Gấu Trúc tự tin xem dự báo thời tiết bảo trời nắng đẹp nên nhất quyết không mang ô, vừa bước ra khỏi quán thì mưa như trút nước và bị Vịt Trắng trêu tới bến',
+      },
+      {
+        id: 'mock-job-interview',
+        format: 'roleplay',
+        keywords: ['phỏng vấn', 'xin việc', 'sếp', 'công ty'],
+        brief: 'Đóng vai phỏng vấn xin việc tiếng Trung tại nhà: Gấu Trúc đóng vai giám đốc khó tính hỏi câu xoáy về mức lương/điểm yếu, Vịt Trắng trả lời thật thà quá mức',
+      },
+      {
+        id: 'morning-jog-checkin',
+        format: 'detective',
+        keywords: ['gym', 'chạy bộ', 'thể thao', 'dậy sớm'],
+        brief: 'Phá án ảnh chạy bộ 6 giờ sáng: Vịt Trắng khoe ảnh check-in công viên siêu năng lượng nhưng Gấu Trúc soi ra chi tiết chứng minh chỉ chụp đúng 1 tấm rồi đi ăn phở',
+      },
+      {
+        id: 'sweet-vs-salty-tofu',
+        format: 'debate',
+        keywords: ['đậu phụ', 'ngọt', 'mặn', 'bắc nam', 'ẩm thực'],
+        brief: 'Tranh luận kinh điển Nam - Bắc Trung Quốc: Tào phớ ăn ngọt hay ăn mặn? Cà chua xào trứng có cho đường không? Hai phe bảo vệ khẩu vị siêu căng nhưng cực vui',
+      },
+      {
+        id: 'lucky-numbers-china',
+        format: 'culture-shock',
+        keywords: ['số 8', 'số 4', 'số 6', '520', 'số đẹp'],
+        brief: 'Giải mã mật mã con số của người Trung Quốc: Vì sao 666 là khen đỉnh, 520 là tỏ tình, 88 là tạm biệt, còn tặng đồng hồ lại là điều tối kỵ?',
+      },
+      {
+        id: 'coffee-vs-milk-tea-office',
+        format: 'debate',
+        keywords: ['cà phê', 'trà sữa', 'văn phòng', 'buồn ngủ'],
+        brief: 'Tranh luận cứu tỉnh buổi chiều công sở: Phe Gấu Trúc tôn thờ cà phê đen không đường vs phe Vịt Trắng bảo trà sữa ít đá mới có sức làm việc',
+      },
+      {
+        id: 'group-photo-posed',
+        format: 'comedy-story',
+        keywords: ['chụp ảnh', 'tạo dáng', 'nhắm mắt', 'bạn thân'],
+        brief: 'Nhờ bạn thân chụp giúp 100 tấm ảnh sống ảo ở điểm du lịch Trung Quốc, mở máy ra xem thì 99 tấm nhắm mắt hoặc bị chụp lệch khung hình',
       },
     ];
 
-    const prompt = `Bạn là tác giả viết kịch bản Podcast truyện ngắn Trung Quốc siêu cuốn (viral Reels/TikTok 60–80 giây, nền video Mukbang/ASMR/Gameplay).
-Hãy sáng tác 1 câu chuyện tiểu thuyết ngắn ngôi thứ nhất ("我...") do ${preferredNarrator === 'male' ? 'NAM CHÍNH' : 'NỮ CHÍNH'} kể, trình độ HSK ${level}–${Math.min(4, level + 1)}.
-${options.topicHint ? `Chủ đề / thể loại yêu cầu: ${options.topicHint}.` : 'Chọn 1 trong các chủ đề cực hút giới trẻ: Tiểu thuyết học đường thanh xuân, Crush thầm kín bạn cùng bàn, Tổng tài / công sở hài hước, Drama ký túc xá có twist ngọt/bất ngờ.'}
-${options.recentTitles?.length ? `TUYỆT ĐỐI tránh trùng ý tưởng các truyện đã làm gần đây: ${options.recentTitles.slice(0, 8).join(' | ')}.` : ''}
+    const MOTIVATION_STORY_ANGLES: StoryAngleSpec[] = [
+      {
+        id: 'mot-social-comparison',
+        format: 'deep-talk',
+        keywords: ['so sánh', 'mạng xã hội', 'giỏi'],
+        brief: 'Bệnh so sánh bản thân khi lướt mạng xã hội buổi tối: Thấy ai cũng giỏi, giàu, nói ngoại ngữ như gió — cách thoát khỏi áp lực đồng trang lứa',
+      },
+      {
+        id: 'mot-fear-of-wrong-tones',
+        format: 'deep-talk',
+        keywords: ['nói sai', 'xấu hổ', 'mở miệng', 'sợ sai'],
+        brief: 'Nỗi sợ bị cười khi mở miệng nói tiếng Trung sai thanh điệu: Tại sao người bản xứ thật sự lại rất quý người dám nói dù còn ngọng?',
+      },
+      {
+        id: 'mot-late-night-procrastination',
+        format: 'role-reversal',
+        keywords: ['trì hoãn', '2 giờ sáng', 'lướt điện thoại', 'thức khuya'],
+        brief: 'Đổi vai: Gấu Trúc thừa nhận hội chứng trì hoãn buổi tối định học 15 phút rồi ngủ sớm nhưng cứ lướt điện thoại tới 1h sáng — Vịt Trắng chia sẻ mẹo nhỏ phá vỡ vòng lặp này',
+      },
+      {
+        id: 'mot-saying-no-politely',
+        format: 'roleplay',
+        keywords: ['từ chối', 'làm hài lòng', 'cả nể'],
+        brief: 'Tập nói lời từ chối nhẹ nhàng bằng tiếng Trung để không tự làm mình kiệt sức vì lúc nào cũng sợ mất lòng đồng nghiệp và bạn bè',
+      },
+      {
+        id: 'mot-ten-minute-rule',
+        format: 'debate',
+        keywords: ['10 phút', 'thói quen', 'im lặng', 'tích lũy'],
+        brief: 'Tranh luận nhẹ buổi tối: Học dồn 3 tiếng cuối tuần hay chỉ 10 phút mỗi ngày hiệu quả hơn? Bí mật của sự tích lũy âm thầm sau 3 tháng',
+      },
+      {
+        id: 'mot-close-a-bad-day',
+        format: 'deep-talk',
+        keywords: ['buông bỏ', 'ngày tệ', 'ngủ ngon', 'lo âu'],
+        brief: 'Nghệ thuật khép lại một ngày không như ý: Khi công việc/học hành hôm nay rối tung, làm sao để tắt suy nghĩ tiêu cực và ngủ một giấc thật sâu',
+      },
+      {
+        id: 'mot-first-no-sub-moment',
+        format: 'comedy-story',
+        keywords: ['nghe hiểu', 'lần đầu', 'kỷ niệm', 'không cần sub'],
+        brief: 'Kỷ niệm cực đã của người học ngoại ngữ: Khoảnh khắc bất ngờ nghe hiểu trọn vẹn 1 câu trong phim Trung Quốc mà không cần nhìn phụ đề',
+      },
+      {
+        id: 'mot-solitude-in-big-city',
+        format: 'deep-talk',
+        keywords: ['cô đơn', 'một mình', 'trưởng thành'],
+        brief: 'Tâm sự về những tối ở một mình nơi thành phố lớn: Học cách biến thời gian một mình thành khoảng lặng nạp năng lượng và yêu bản thân hơn',
+      },
+      {
+        id: 'mot-imperfect-start',
+        format: 'culture-shock',
+        keywords: ['hoàn hảo', 'bắt đầu', 'chậm mà chắc', 'thành ngữ'],
+        brief: 'Giải mã 1 câu tục ngữ Trung Quốc cực thấm về việc bắt đầu từ những bước nhỏ (千里之行，始于足下) — vì sao đợi hoàn hảo mới làm sẽ chẳng bao giờ bắt đầu',
+      },
+      {
+        id: 'mot-energy-vampires',
+        format: 'role-reversal',
+        keywords: ['năng lượng', 'bạn bè', 'tích cực', 'mệt mỏi'],
+        brief: 'Đổi vai: Gấu Trúc tâm sự về cảm giác cạn pin sau khi ở cạnh người hay than vãn, hai bạn bàn cách bảo vệ năng lượng tích cực mỗi ngày',
+      },
+    ];
+
+    const CURATED_STORIES: StoryPodcastScript[] = [
+      {
+        hskLevel: 2,
+        genreLabelVi: 'Podcast Gấu & Vịt',
+        narrator: 'female',
+        bgCategory: preferredBg,
+        angleId: 'haircut-little-bit',
+        storyFormat: 'comedy-story',
+        titleVi: 'Vịt Trắng đi cắt tóc dặn "tỉa chút thôi" và cái kết không dám soi gương!',
+        hookBannerVi: 'Dặn thợ cắt tóc Trung Quốc "tỉa một chút thôi" — ai ngờ ra khỏi tiệm thành người khác!',
+        lines: [
+          { speaker: 'duck', zh: '熊猫，千万别看我的头发！', pinyin: 'Xióngmāo, qiānwàn bié kàn wǒ de tóufa!', vi: 'Gấu Trúc ơi, tuyệt đối đừng nhìn tóc của tớ nhé!', highlight: true },
+          { speaker: 'panda', zh: '哇，你剪短发啦？挺精神的呀！', pinyin: 'Wā, nǐ jiǎn duǎnfà la? Tǐng jīngshén de ya!', vi: 'Oa, cậu cắt tóc ngắn rồi à? Trông cũng gọn gàng tươi tỉnh đấy chứ!' },
+          { speaker: 'duck', zh: '我跟理发师说只剪一点点！', pinyin: 'Wǒ gēn lǐfàshī shuō zhǐ jiǎn yìdiǎndiǎn!', vi: 'Tớ đã dặn anh thợ cắt tóc là chỉ tỉa một chút xíu thôi mà!' },
+          { speaker: 'panda', zh: '哈哈，理发师的“一点点”不能信！', pinyin: 'Hāhā, lǐfàshī de "yìdiǎndiǎn" bù néng xìn!', vi: 'Haha, chữ "một chút xíu" của thợ cắt tóc không tin được đâu!', highlight: true },
+          { speaker: 'duck', zh: '剪的时候我没戴眼镜，什么都没看见。', pinyin: 'Jiǎn de shíhou wǒ méi dài yǎnjìng, shénme dōu méi kànjiàn.', vi: 'Lúc cắt tớ không đeo kính, chẳng nhìn thấy gì hết trơn.' },
+          { speaker: 'panda', zh: '等你戴上眼镜，是不是吓一跳？', pinyin: 'Děng nǐ dài shàng yǎnjìng, shì bú shì xià yí tiào?', vi: 'Lúc cậu đeo kính vào có phải giật bắn mình luôn không?' },
+          { speaker: 'duck', zh: '对！我差点问他镜子里是谁！', pinyin: 'Duì! Wǒ chàdiǎn wèn tā jìngzi lǐ shì shéi!', vi: 'Đúng luôn! Tớ suýt nữa hỏi ảnh người trong gương là ai đấy!', highlight: true },
+          { speaker: 'panda', zh: '那你最后怎么跟理发师说的？', pinyin: 'Nà nǐ zuìhòu zěnme gēn lǐfàshī shuō de?', vi: 'Thế cuối cùng cậu nói gì với anh thợ cắt tóc?' },
+          { speaker: 'duck', zh: '我笑着说“很好看”，然后付钱跑了！', pinyin: 'Wǒ xiàozhe shuō "hěn hǎokàn", ránhòu fùqián pǎo le!', vi: 'Tớ cười tươi bảo "đẹp lắm ạ", xong trả tiền chạy mất dép!', highlight: true },
+          { speaker: 'panda', zh: '哈哈，你也太社恐了吧！', pinyin: 'Hāhā, nǐ yě tài shèkǒng le ba!', vi: 'Haha, cậu đúng là hướng nội hết thuốc chữa luôn rồi!' },
+          { speaker: 'duck', zh: '这周我打算天天戴帽子出门。', pinyin: 'Zhè zhōu wǒ dǎsuàn tiāntiān dài màozi chūmén.', vi: 'Tuần này tớ tính ngày nào ra đường cũng đội mũ thôi.' },
+          { speaker: 'panda', zh: '别怕，其实看起来年轻了五岁！', pinyin: 'Bié pà, qíshí kàn qǐlái niánqīng le wǔ suì!', vi: 'Đừng lo, thật ra trông cậu trẻ ra hẳn năm tuổi đấy!' },
+          { speaker: 'duck', zh: '真的吗？你不是在安慰我吧？', pinyin: 'Zhēn de ma? Nǐ bú shì zài ānwèi wǒ ba?', vi: 'Thật không đấy? Không phải cậu đang an ủi tớ chứ?' },
+          { speaker: 'panda', zh: '真的，而且洗头吹干只要两分钟！', pinyin: 'Zhēn de, érqiě xǐtóu chuīgān zhǐ yào liǎng fēnzhōng!', vi: 'Thật mà, với lại gội đầu sấy khô giờ chỉ tốn đúng hai phút thôi!', highlight: true },
+        ],
+        caption: [
+          `🎙️ PODCAST LUYỆN NGHE GẤU TRÚC & VỊT TRẮNG (HSK 2) — CẮT TÓC "TỈA CHÚT THÔI"!`,
+          '',
+          `🎧 Nghe thử 1 lượt xem bạn bắt được bao nhiêu % câu chuyện đi tiệm tóc dở khóc dở cười này nha!`,
+          `📖 Có phụ đề 3 tầng Hán – Pinyin – Việt khớp từng chữ để luyện tai siêu tự nhiên.`,
+          '',
+          `👇 Ai từng cười gượng bảo "đẹp lắm ạ" với thợ cắt tóc rồi về nhà ôm gối giống Vịt Trắng? Comment điểm danh nha! 😂`,
+          '',
+          `#Yuxivo #PodcastTiengTrung #LuyenNgheTiengTrung #HocTiengTrung #HSK2`,
+        ].join('\n'),
+        firstComment: `🐼 3 cụm từ siêu thực tế trong tập Podcast hôm nay:\n• 理发师 (lǐfàshī): thợ cắt tóc\n• 吓一跳 (xià yí tiào): giật mình, hết hồn\n• 社恐 (shèkǒng): hướng nội / ngại giao tiếp xã hội (tiếng lóng cực phổ biến!)\nBạn nghe hiểu được bao nhiêu % tập này? Bình luận nha!`,
+      },
+      {
+        hskLevel: 2,
+        genreLabelVi: 'Podcast Gấu & Vịt',
+        narrator: 'male',
+        bgCategory: preferredBg,
+        angleId: 'fridge-detective',
+        storyFormat: 'detective',
+        titleVi: 'Thám tử Gấu Trúc phá án miếng bánh ngọt bốc hơi trong tủ lạnh!',
+        hookBannerVi: 'Miếng bánh cuối cùng trong tủ lạnh biến mất — màn hỏi cung của Gấu Trúc khiến Vịt lộ tẩy!',
+        lines: [
+          { speaker: 'panda', zh: '小鸭，冰箱里的蛋糕不见了！', pinyin: 'Xiǎoyā, bīngxiāng lǐ de dàngāo bújiàn le!', vi: 'Vịt ơi, miếng bánh kem trong tủ lạnh biến mất rồi!', highlight: true },
+          { speaker: 'duck', zh: '啊？我一直都在客厅看书呀！', pinyin: 'A? Wǒ yìzhí dōu zài kètīng kànshū ya!', vi: 'Hả? Tớ ngồi đọc sách ở phòng khách nãy giờ mà!' },
+          { speaker: 'panda', zh: '那你刚才去厨房干嘛了？', pinyin: 'Nà nǐ gāngcái qù chúfáng gànmá le?', vi: 'Thế vừa nãy cậu vào bếp làm gì?' },
+          { speaker: 'duck', zh: '我只是口渴，进去倒杯水。', pinyin: 'Wǒ zhǐshì kǒukě, jìnqù dào bēi shuǐ.', vi: 'Tớ chỉ khát nước nên vào rót cốc nước thôi.' },
+          { speaker: 'panda', zh: '奇怪，垃圾桶里有蛋糕盒子。', pinyin: 'Qíguài, lājītǒng lǐ yǒu dàngāo hézi.', vi: 'Lạ ghê, trong thùng rác có vỏ hộp bánh kem kìa.', highlight: true },
+          { speaker: 'duck', zh: '说不定是小猫偷吃的呢！', pinyin: 'Shuōbudìng shì xiǎomāo tōuchī de ne!', vi: 'Biết đâu là con mèo ăn vụng thì sao!' },
+          { speaker: 'panda', zh: '哈哈，我们家根本没养猫！', pinyin: 'Hāhā, wǒmen jiā gēnběn méi yǎng māo!', vi: 'Haha, nhà mình làm gì có nuôi con mèo nào!', highlight: true },
+          { speaker: 'duck', zh: '呃……可能是邻居家跑进来的！', pinyin: 'È…… kěnéng shì línjū jiā pǎo jìnlái de!', vi: 'Ờ... chắc là mèo nhà hàng xóm chạy sang đấy!' },
+          { speaker: 'panda', zh: '那你嘴角上的奶油怎么解释？', pinyin: 'Nà nǐ zuǐjiǎo shàng de nǎiyóu zěnme jiěshì?', vi: 'Thế vết kem dính ở khóe miệng cậu giải thích sao đây?', highlight: true },
+          { speaker: 'duck', zh: '哎呀！我忘了擦嘴巴了！', pinyin: 'Āiyā! Wǒ wàng le cā zuǐba le!', vi: 'Ái chà! Tớ quên mất chưa lau miệng!' },
+          { speaker: 'panda', zh: '老实交代，是不是全吃光了？', pinyin: 'Lǎoshí jiāodài, shì bú shì quán chīguāng le?', vi: 'Khai thật mau, có phải ăn sạch không còn một mẩu rồi không?' },
+          { speaker: 'duck', zh: '本来只想尝一口，结果太好吃了！', pinyin: 'Běnlái zhǐ xiǎng cháng yì kǒu, jiéguǒ tài hǎochī le!', vi: 'Ban đầu chỉ định nếm một miếng thôi, ai ngờ ngon quá trời!' },
+          { speaker: 'panda', zh: '行吧，明天你请我吃两块！', pinyin: 'Xíng ba, míngtiān nǐ qǐng wǒ chī liǎng kuài!', vi: 'Được rồi, ngày mai cậu mời lại tớ hai miếng đấy nhé!' },
+          { speaker: 'duck', zh: '成交！不过这次我自己藏好！', pinyin: 'Chéngjiāo! Búguò zhè cì wǒ zìjǐ cáng hǎo!', vi: 'Chốt kèo! Nhưng lần này tớ sẽ tự giấu kỹ phần của tớ!', highlight: true },
+        ],
+        caption: [
+          `🕵️ PODCAST PHÁ ÁN GẤU & VỊT (HSK 2) — AI ĂN VỤNG MIẾNG BÁNH TRONG TỦ LẠNH?`,
+          '',
+          `🎧 Tập hôm nay đổi gió sang kịch bản hỏi cung siêu hài! Nghe thử xem Gấu Trúc bắt bài Vịt Trắng bằng câu tiếng Trung nào nha!`,
+          `📖 Phụ đề 3 tầng Hán – Pinyin – Việt khớp từng nhịp cho bạn luyện nghe cực đã.`,
+          '',
+          `👇 Ở nhà bạn ai là "thủ phạm" chuyên làm đồ ăn trong tủ lạnh bốc hơi? Tag ngay vào đây! 😂`,
+          '',
+          `#Yuxivo #PodcastTiengTrung #LuyenNgheTiengTrung #HocTiengTrung #HSK2`,
+        ].join('\n'),
+        firstComment: `🐼 3 cụm từ cực hay trong tập phá án hôm nay:\n• 不见了 (bújiàn le): biến mất rồi\n• 偷吃 (tōuchī): ăn vụng\n• 吃光 (chīguāng): ăn sạch không còn gì\nBạn nghe hiểu được bao nhiêu % tập này? Comment cho Yuxivo biết nhé!`,
+      },
+      {
+        hskLevel: 2,
+        genreLabelVi: 'Podcast Gấu & Vịt',
+        narrator: 'female',
+        bgCategory: preferredBg,
+        angleId: 'ac-temperature-war',
+        storyFormat: 'debate',
+        titleVi: 'Cuộc chiến điều hoà 20°C vs 27°C: Màn tranh luận cực mặn của Gấu & Vịt!',
+        hookBannerVi: 'Bật điều hoà 20 độ đắp chăn hay 27 độ tiết kiệm điện? Gấu & Vịt cãi nhau tung nóc!',
+        lines: [
+          { speaker: 'panda', zh: '阿嚏！谁把空调调到二十度了？', pinyin: 'Ātì! Shéi bǎ kōngtiáo tiáo dào èrshí dù le?', vi: 'Hắt xì! Ai chỉnh điều hoà xuống 20 độ thế này?!', highlight: true },
+          { speaker: 'duck', zh: '是我呀，盖着厚被子吹冷气最爽了！', pinyin: 'Shì wǒ ya, gàizhe hòu bèizi chuī lěngqì zuì shuǎng le!', vi: 'Tớ chứ ai, bật lạnh rồi đắp chăn dày mới là chân ái!' },
+          { speaker: 'panda', zh: '我都快变成冰冻熊猫了！', pinyin: 'Wǒ dōu kuài biànchéng bīngdòng xióngmāo le!', vi: 'Tớ sắp biến thành gấu trúc đông lạnh luôn rồi đây này!', highlight: true },
+          { speaker: 'duck', zh: '你毛那么厚，怎么还会怕冷？', pinyin: 'Nǐ máo nàme hòu, zěnme hái huì pàlěng?', vi: 'Lông cậu dày thế kia sao vẫn sợ lạnh được hay vậy?' },
+          { speaker: 'panda', zh: '二十七度又舒服又省电，多好啊！', pinyin: 'Èrshíqī dù yòu shūfu yòu shěngdiàn, duō hǎo a!', vi: '27 độ vừa mát dễ chịu vừa tiết kiệm điện, quá đẹp còn gì!' },
+          { speaker: 'duck', zh: '二十七度跟没开有什么区别？', pinyin: 'Èrshíqī dù gēn méi kāi yǒu shénme qūbié?', vi: '27 độ thì khác gì không bật đâu trời?' },
+          { speaker: 'panda', zh: '你看看上个月的电费账单！', pinyin: 'Nǐ kànkan shàng ge yuè de diànfèi zhàngdān!', vi: 'Cậu nhìn lại hóa đơn tiền điện tháng trước đi!', highlight: true },
+          { speaker: 'duck', zh: '咳咳，那个……夏天嘛，正常正常！', pinyin: 'Kéké, nàge…… xiàtiān ma, zhèngcháng zhèngcháng!', vi: 'Khụ khụ, cái đó... mùa hè mà, bình thường thôi!' },
+          { speaker: 'panda', zh: '把遥控器交出来，我要调高！', pinyin: 'Bǎ yáokòngqì jiāo chūlái, wǒ yào tiáogāo!', vi: 'Nộp cái điều khiển ra đây, tớ phải tăng nhiệt độ lên!' },
+          { speaker: 'duck', zh: '不行，遥控器已经被我藏起来了！', pinyin: 'Bùxíng, yáokòngqì yǐjīng bèi wǒ cáng qǐlái le!', vi: 'Không đời nào, tớ giấu tiệt cái điều khiển rồi!' },
+          { speaker: 'panda', zh: '哈哈，我可以拿手机直接控制！', pinyin: 'Hāhā, wǒ kěyǐ ná shǒujī zhíjiē kòngzhì!', vi: 'Haha, tớ dùng điện thoại điều khiển thẳng luôn được mà!', highlight: true },
+          { speaker: 'duck', zh: '哇，这也太犯规了吧！', pinyin: 'Wā, zhè yě tài fànguī le ba!', vi: 'Trời ơi, chơi thế là ăn gian quá đáng rồi nha!' },
+          { speaker: 'panda', zh: '折中一下，二十五度怎么样？', pinyin: 'Zhézhōng yíxià, èrshíwǔ dù zěnmeyàng?', vi: 'Thỏa hiệp nhé, để đúng 25 độ thấy sao?' },
+          { speaker: 'duck', zh: '好吧，二十五度加一杯冰西瓜汁！', pinyin: 'Hǎo ba, èrshíwǔ dù jiā yì bēi bīng xīguāzhī!', vi: 'Chốt luôn, 25 độ kèm thêm một ly nước ép dưa hấu đá!', highlight: true },
+        ],
+        caption: [
+          `❄️ PODCAST TRANH LUẬN GẤU & VỊT (HSK 2) — PHE 20 ĐỘ ĐẮP CHĂN VS PHE 27 ĐỘ TIẾT KIỆM ĐIỆN!`,
+          '',
+          `🎧 Màn đấu khẩu quen thuộc ở mọi căn phòng! Nghe xem Gấu Trúc chốt hạ Vịt Trắng bằng chiêu gì nhé!`,
+          `📖 Có phụ đề 3 tầng Hán – Pinyin – Việt khớp từng chữ để luyện nghe phản xạ tự nhiên.`,
+          '',
+          `👇 Bạn thuộc team Vịt Trắng (20°C đắp chăn) hay team Gấu Trúc (27°C tiết kiệm điện)? Comment chọn phe nha! 😂`,
+          '',
+          `#Yuxivo #PodcastTiengTrung #LuyenNgheTiengTrung #HocTiengTrung #HSK2`,
+        ].join('\n'),
+        firstComment: `🦆 3 cụm từ dùng mỗi ngày trong tập hôm nay:\n• 空调 (kōngtiáo): máy điều hoà\n• 省电 (shěngdiàn): tiết kiệm điện\n• 遥控器 (yáokòngqì): điều khiển từ xa\nBạn thuộc phe nhiệt độ bao nhiêu độ? Bình luận nhé!`,
+      },
+      {
+        hskLevel: 2,
+        genreLabelVi: 'Talkshow Motivation',
+        narrator: 'male',
+        bgCategory: preferredBg,
+        angleId: 'mot-fear-of-wrong-tones',
+        storyFormat: 'deep-talk',
+        titleVi: 'Sợ nói tiếng Trung sai thanh điệu bị cười? Nghe Gấu Trúc nói 1 câu là hết ngại!',
+        hookBannerVi: 'Sợ nói tiếng Trung sai thanh điệu bị người ta cười? Nghe Gấu & Vịt nói 1 phút là hết ngại!',
+        lines: [
+          { speaker: 'duck', zh: '熊猫，今天我又不敢开口说中文了。', pinyin: 'Xióngmāo, jīntiān wǒ yòu bù gǎn kāikǒu shuō Zhōngwén le.', vi: 'Gấu Trúc ơi, hôm nay tớ lại không dám mở miệng nói tiếng Trung nữa rồi.', highlight: true },
+          { speaker: 'panda', zh: '怎么啦？你平时背句子很厉害呀。', pinyin: 'Zěnme la? Nǐ píngshí bèi jùzi hěn lìhai ya.', vi: 'Sao thế? Bình thường cậu học thuộc câu giỏi lắm mà.' },
+          { speaker: 'duck', zh: '我总怕声调说错，别人会笑我。', pinyin: 'Wǒ zǒng pà shēngdiào shuō cuò, biérén huì xiào wǒ.', vi: 'Tớ cứ sợ đọc sai thanh điệu rồi người ta cười mình.' },
+          { speaker: 'panda', zh: '哈哈，你想想外国人说越南语的时候！', pinyin: 'Hāhā, nǐ xiǎngxiang wàiguórén shuō Yuènányǔ de shíhou!', vi: 'Haha, cậu thử nghĩ lúc người nước ngoài nói tiếng Việt xem!', highlight: true },
+          { speaker: 'duck', zh: '哦，他们说得不标准，但我觉得很可爱！', pinyin: 'Ó, tāmen shuō de bù biāozhǔn, dàn wǒ juéde hěn kě’ài!', vi: 'Ờ ha, họ nói chưa chuẩn nhưng tớ lại thấy cực kỳ dễ thương!' },
+          { speaker: 'panda', zh: '对呀，中国人听你说中文也是这样！', pinyin: 'Duì ya, Zhōngguórén tīng nǐ shuō Zhōngwén yě shì zhèyàng!', vi: 'Đúng rồi đấy, người Trung nghe cậu nói tiếng Trung cũng nghĩ y chang vậy!', highlight: true },
+          { speaker: 'duck', zh: '真的吗？他们不会觉得我很笨吗？', pinyin: 'Zhēn de ma? Tāmen bú huì juéde wǒ hěn bèn ma?', vi: 'Thật không? Họ không thấy tớ ngố à?' },
+          { speaker: 'panda', zh: '完全不会，反而会觉得你很用心！', pinyin: 'Wánquán bú huì, fǎn’ér huì juéde nǐ hěn yòngxīn!', vi: 'Hoàn toàn không, ngược lại còn thấy cậu rất có tâm đấy!' },
+          { speaker: 'duck', zh: '可是把“水饺”说成“睡觉”好尴尬呀。', pinyin: 'Kěshì bǎ "shuǐjiǎo" shuō chéng "shuìjiào" hǎo gāngà ya.', vi: 'Nhưng lỡ nói "sủi cảo" thành "đi ngủ" thì ngại chết đi được.' },
+          { speaker: 'panda', zh: '哈哈，说错一次，你一辈子都不会忘！', pinyin: 'Hāhā, shuō cuò yí cì, nǐ yíbèizi dōu bú huì wàng!', vi: 'Haha, nói nhầm một lần là cả đời cậu không bao giờ quên từ đó luôn!', highlight: true },
+          { speaker: 'duck', zh: '好像很有道理，越怕错越不敢说。', pinyin: 'Hǎoxiàng hěn yǒu dàolǐ, yuè pà cuò yuè bù gǎn shuō.', vi: 'Nghe có lý phết, càng sợ sai lại càng không dám mở miệng.' },
+          { speaker: 'panda', zh: '语言是用来交流的，不是用来考试的。', pinyin: 'Yǔyán shì yòng lái jiāoliú de, bú shì yòng lái kǎoshì de.', vi: 'Ngôn ngữ sinh ra là để giao tiếp, không phải chỉ để đi thi đâu.', highlight: true },
+          { speaker: 'duck', zh: '好，明天我就大声练习开口说！', pinyin: 'Hǎo, míngtiān wǒ jiù dàshēng liànxí kāikǒu shuō!', vi: 'Chốt luôn, từ mai tớ sẽ mạnh dạn mở miệng luyện nói to!' },
+          { speaker: 'panda', zh: '加油，大胆说出来你就赢了一半！', pinyin: 'Jiāyóu, dàdǎn shuō chūlái nǐ jiù yíng le yíbàn!', vi: 'Cố lên, dám mở miệng nói ra là cậu đã thắng một nửa rồi!', highlight: true },
+        ],
+        caption: [
+          `✨ TALKSHOW BUỔI TỐI — GẤU TRÚC & VỊT TRẮNG (HSK 2)`,
+          '',
+          `🎧 "语言是用来交流的，不是用来考试的" — Ngôn ngữ dùng để giao tiếp, không phải để sợ sai.`,
+          `Đeo tai nghe 1 phút nghe Gấu & Vịt gỡ rối nỗi sợ nói nhầm thanh điệu khi giao tiếp tiếng Trung nhé!`,
+          '',
+          `👇 Bạn từng nói nhầm từ tiếng Trung nào siêu hài chưa? Kể bên dưới cho mọi người cười chung với nha! 😄`,
+          '',
+          `#Yuxivo #TalkshowTiengTrung #PodcastChuaLanh #LuyenNgheTiengTrung #HSK2`,
+        ].join('\n'),
+        firstComment: `🐼 3 cụm từ cực hay trong tập tối nay:\n• 开口 (kāikǒu): mở miệng (nói chuyện)\n• 声调 (shēngdiào): thanh điệu\n• 交流 (jiāoliú): giao lưu, giao tiếp\nChúc bạn ngủ ngon và ngày mai tự tin mở miệng nói tiếng Trung nha!`,
+      },
+    ];
+
+    const recentText = (options.recentTitles ?? []).join(' ').toLowerCase();
+    const usedAngleSet = new Set((options.usedAngleIds ?? []).map((id) => id.toLowerCase()));
+    const lastFormat = (options.recentFormats?.[0] ?? '').toLowerCase();
+    const wantsMotivation = /motivation|động lực|chữa lành|truyền cảm hứng|talkshow buổi tối/i.test(
+      options.topicHint ?? '',
+    );
+    const hasCustomTopic =
+      Boolean(options.topicHint?.trim()) &&
+      !/^motivation$/i.test(options.topicHint!.trim()) &&
+      !wantsMotivation;
+
+    const anglePool = wantsMotivation ? MOTIVATION_STORY_ANGLES : COMEDY_STORY_ANGLES;
+    const unusedAngles = anglePool.filter(
+      (a) =>
+        !usedAngleSet.has(a.id.toLowerCase()) &&
+        !a.keywords.some((kw) => recentText.includes(kw.toLowerCase())),
+    );
+    const freshFormatAngles = unusedAngles.filter((a) => a.format !== lastFormat);
+    const candidateAngles =
+      freshFormatAngles.length > 0
+        ? freshFormatAngles
+        : unusedAngles.length > 0
+          ? unusedAngles
+          : anglePool.filter((a) => a.format !== lastFormat).length > 0
+            ? anglePool.filter((a) => a.format !== lastFormat)
+            : anglePool;
+    const chosenAngle =
+      candidateAngles[Math.floor(Math.random() * candidateAngles.length)];
+
+    const topicInstruction = hasCustomTopic
+      ? `Chủ đề yêu cầu CỤ THỂ: ${options.topicHint}.`
+      : `BẮT BUỘC viết kịch bản xoay quanh ĐÚNG tình huống hoàn toàn mới này (KHÔNG đổi sang chủ đề khác): ${chosenAngle.brief}.\n${FORMAT_DIRECTOR_NOTES[chosenAngle.format]}`;
+
+    const forbiddenMotifs = wantsMotivation
+      ? 'TUYỆT ĐỐI CẤM lặp lại kịch bản "hôm nay mệt quá muốn bỏ cuộc -> uống trà nóng -> ngày mai cố gắng" hay chủ đề giảm cân/săn sale.'
+      : 'TUYỆT ĐỐI CẤM lặp lại các chủ đề đã quá cũ như: thề giảm cân/uống trà sữa, săn sale mua áo online khác ảnh mẫu, hay mệt mỏi muốn bỏ cuộc!';
+
+    const buildPrompt = (extraStrict?: string) => `Bạn là biên kịch talkshow & giáo viên tiếng Trung cực có duyên cho chuỗi **Podcast Luyện Nghe Gấu Trúc 🐼 & Vịt Trắng 🦆** (2 người bạn thân ngồi phòng thu nói chuyện tung hứng tự nhiên — 100% nguyên bản, KHÔNG dùng nền mukbang/ASMR/gameplay hay lồng tiếng clip ngoài).
+
+HAI NHÂN VẬT CỐ ĐỊNH:
+- "panda" (Gấu Trúc — giọng Nam bản xứ): bình tĩnh, thông minh, hay quăng mảng miếng bất ngờ hoặc chốt câu cực duyên (có tập Gấu cũng có thể là người gặp rắc rối để Vịt gỡ rối).
+- "duck" (Vịt Trắng — giọng Nữ bản xứ): lanh lợi, biểu cảm sinh động, hay kể chuyện dở khóc dở cười, bắt bài nhanh hoặc đặt câu hỏi gần gũi.
+
+${topicInstruction}
+${forbiddenMotifs}
+${options.recentTitles?.length ? `CÁC TẬP GẦN ĐÂY ĐÃ ĐĂNG (TUYỆT ĐỐI KHÔNG TRÙNG Ý TƯỞNG HAY TIÊU ĐỀ): ${options.recentTitles.slice(0, 12).join(' | ')}.` : ''}
+${extraStrict ? `\nLƯU Ý ĐẶC BIỆT: ${extraStrict}` : ''}
 
 Yêu cầu BẮT BUỘC:
-1. Mở đầu bằng HOOK gây tò mò ngay 2 câu đầu (giữ chân 3 giây đầu!), có diễn biến cao trào rõ ràng và 1 cú PLOT TWIST bất ngờ/ngọt/hài ở cuối!
-2. Chia truyện thành ĐÚNG 18–22 câu ngắn (mỗi câu 6–15 chữ Hán, để đọc tổng cộng khoảng 55–75 giây — vừa đủ dài trọn vẹn câu chuyện mà không vượt quá 90 giây Reels!).
-3. Đánh dấu "highlight": true cho 3–5 câu đắt giá nhất (câu hook mở đầu + câu plot twist cuối).
-4. Pinyin có dấu thanh chuẩn xác 100%, dịch tiếng Việt theo giọng kể tiểu thuyết tự nhiên, mượt mà, cuốn hút.
-5. KHÔNG gắn link web/app vào caption hay firstComment.
+1. Trình độ HSK ${level}–${Math.min(3, level + 1)} dễ nghe, tự nhiên như hội thoại thật ngoài đời.
+2. Mở đầu bằng 2 câu HOOK gây tò mò / bật cười hoặc chạm đúng tâm lý ngay trong 3 giây đầu!
+3. Chia thành ĐÚNG 14–16 lượt thoại ngắn xen kẽ "panda" và "duck" (mỗi câu 5–13 chữ Hán để tổng thời lượng khoảng 45–65 giây — nhịp nhanh cuốn hút, có tình tiết rõ ràng và cái kết bất ngờ/đọng lại).
+4. Phải có 3–4 lượt thoại "highlight": true ở những pha trêu nhau / cú twist / câu chốt đắt giá.
+5. Pinyin có dấu thanh điệu chuẩn xác 100%, dịch tiếng Việt tự nhiên, dí dỏm, có duyên.
+6. TUYỆT ĐỐI KHÔNG nhắc "mukbang", "ASMR", "gameplay", "lồng tiếng", và KHÔNG gắn link web/app vào caption hay firstComment.
 
-Trả về JSON:
+Trả về JSON hợp lệ duy nhất (không kèm markdown thừa):
 {
   "hskLevel": ${level},
-  "genreLabelVi": "Truyện học đường | Ngôn tình công sở | Thanh xuân vườn trường | Drama ký túc xá",
+  "genreLabelVi": "${wantsMotivation ? 'Talkshow Motivation' : 'Podcast Gấu & Vịt'}",
   "narrator": "${preferredNarrator}",
   "bgCategory": "${preferredBg}",
-  "titleVi": "Tiêu đề ngắn gây tò mò <= 75 ký tự",
-  "hookBannerVi": "Câu hook ngắn 1-2 dòng in trên đỉnh video <= 88 ký tự",
+  "titleVi": "Tiêu đề ngắn mới lạ, hấp dẫn <= 75 ký tự",
+  "hookBannerVi": "Câu hook ngắn 1-2 dòng in trên đỉnh Podcast <= 86 ký tự",
   "lines": [
     {
-      "zh": "6-15 chữ Hán tự nhiên",
+      "speaker": "duck",
+      "zh": "5-13 chữ Hán hội thoại tự nhiên",
       "pinyin": "Pinyin chuẩn có dấu thanh",
-      "vi": "Câu kể tiếng Việt mượt mà",
+      "vi": "Lời dịch tiếng Việt tự nhiên, có duyên",
       "highlight": false
     }
   ],
-  "caption": "Caption Facebook dẫn truyện cuốn + CTA bình luận thể loại tập tiếp theo (KHÔNG link app)",
-  "firstComment": "Comment đầu tiên giải thích 3 từ vựng đắt giá trong truyện (KHÔNG link app)"
+  "caption": "Caption Facebook giới thiệu tập Podcast Gấu Trúc & Vịt Trắng + câu hỏi tương tác bình luận + hashtag #Yuxivo #PodcastTiengTrung #LuyenNgheTiengTrung (KHÔNG link app)",
+  "firstComment": "Comment đầu tiên giải thích 3 từ/cụm tiếng Trung đắt giá nhất trong tập hôm nay (KHÔNG link app)"
 }`;
 
-    const aiResult = await this.askJson<StoryPodcastScript>(
-      prompt,
-      'Bạn là nhà văn tiểu thuyết mạng Trung Quốc & giáo viên HSK cực giỏi kể chuyện giữ chân người nghe.',
-    );
+    const isTooSimilarToRecent = (titleVi: string): boolean => {
+      const lower = titleVi.toLowerCase();
+      if (/giảm cân|săn sale|muốn bỏ cuộc/i.test(lower) && /giảm cân|săn sale|muốn bỏ cuộc/i.test(recentText)) {
+        return true;
+      }
+      return (options.recentTitles ?? []).some((rt) => rt.toLowerCase().trim() === lower.trim());
+    };
 
-    if (
-      aiResult &&
-      Array.isArray(aiResult.lines) &&
-      aiResult.lines.length >= 12 &&
-      aiResult.lines.every((l) => l.zh && l.pinyin && l.vi)
-    ) {
-      return {
-        ...aiResult,
-        hskLevel: Number(aiResult.hskLevel) || level,
-        narrator:
-          options.narrator ??
-          (aiResult.narrator === 'male'
-            ? 'male'
-            : aiResult.narrator === 'female'
-              ? 'female'
-              : preferredNarrator),
-        // Strictly honor caller's rotated bgCategory so every episode alternates Mukbang -> ASMR -> Gameplay!
-        bgCategory:
-          options.bgCategory ??
-          (aiResult.bgCategory === 'mukbang' ||
-          aiResult.bgCategory === 'asmr' ||
-          aiResult.bgCategory === 'gameplay'
-            ? aiResult.bgCategory
-            : preferredBg),
-        lines: aiResult.lines.slice(0, 26),
-      };
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const aiResult = await this.askJson<StoryPodcastScript>(
+        buildPrompt(
+          attempt === 1
+            ? 'Lần trước bị thiếu câu hoặc trùng ý tưởng cũ. Bắt buộc trả về đúng JSON với ít nhất 14 phần tử trong mảng lines, mỗi phần tử có đủ speaker, zh, pinyin, vi.'
+            : undefined,
+        ),
+        'Bạn là biên kịch hài tình huống & giáo viên tiếng Trung HSK cực kỳ sáng tạo, mỗi tập viết 1 kịch bản hoàn toàn mới mẻ, đổi cả cấu trúc kể chuyện và vai trò nhân vật, không bao giờ lặp mô-típ cũ.',
+      );
+
+      if (
+        aiResult &&
+        Array.isArray(aiResult.lines) &&
+        aiResult.lines.length >= 12 &&
+        aiResult.lines.every((l) => l.zh && l.pinyin && l.vi) &&
+        (!isTooSimilarToRecent(aiResult.titleVi || '') || attempt === 1)
+      ) {
+        return {
+          ...aiResult,
+          hskLevel: Number(aiResult.hskLevel) || level,
+          narrator:
+            options.narrator ??
+            (aiResult.narrator === 'male'
+              ? 'male'
+              : aiResult.narrator === 'female'
+                ? 'female'
+                : preferredNarrator),
+          bgCategory:
+            options.bgCategory ??
+            (aiResult.bgCategory === 'mukbang' ||
+            aiResult.bgCategory === 'asmr' ||
+            aiResult.bgCategory === 'gameplay'
+              ? aiResult.bgCategory
+              : preferredBg),
+          lines: aiResult.lines.slice(0, 26),
+          angleId: hasCustomTopic ? `custom-${Date.now()}` : chosenAngle.id,
+          storyFormat: hasCustomTopic ? 'comedy-story' : chosenAngle.format,
+        };
+      }
     }
 
     const recent = new Set((options.recentTitles ?? []).map((t) => t.toLowerCase()));
     const picked =
+      (wantsMotivation
+        ? CURATED_STORIES.find((s) => /motivation/i.test(s.genreLabelVi))
+        : undefined) ??
+      CURATED_STORIES.find(
+        (s) =>
+          !wantsMotivation &&
+          !/motivation/i.test(s.genreLabelVi) &&
+          (!s.angleId || !usedAngleSet.has(s.angleId.toLowerCase())) &&
+          !recent.has(s.titleVi.toLowerCase()),
+      ) ??
       CURATED_STORIES.find(
         (s) =>
           (!options.narrator || s.narrator === options.narrator) &&
@@ -1409,5 +1780,241 @@ Trả về JSON:
       ...picked,
       bgCategory: options.bgCategory ?? picked.bgCategory,
     };
+  }
+
+  /**
+   * Generates an 8-word concrete, highly visual Chinese vocabulary reel script
+   * where EVERY word depicts a tangible object, food, animal, place, or clear daily action
+   * that can be unambiguously photographed (never abstract words like 大部分/大大/大量).
+   */
+  async generateVisualVocabReelScript(options: {
+    rootChar?: string;
+    hskLevel?: number;
+    excludeRoots?: string[];
+    excludeWords?: string[];
+    recentTitles?: string[];
+  } = {}): Promise<VocabMemeReelScript | null> {
+    if (!isAntigravityDirectEnabled(this.config) && !this.ai) return null;
+
+    const level = options.hskLevel ?? 2;
+    const excludedRoots = (options.excludeRoots ?? []).slice(0, 30);
+    const excludedWords = (options.excludeWords ?? []).slice(0, 80);
+    const recentTitles = (options.recentTitles ?? []).slice(0, 20);
+    const rootInstruction = options.rootChar
+      ? `Chủ đề bắt buộc: 8 từ ghép CỤ THỂ, DỄ CHỤP ẢNH có chứa chữ "${options.rootChar}".`
+      : `Chọn 1 chủ đề đời sống CỤ THỂ, RẤT DỄ CHỤP ẢNH THẬT (ví dụ: Trái cây 水果, Động vật 动物, Đồ uống 饮料, Phương tiện giao thông 交通, Thể thao 运动, Đồ dùng nhà bếp 厨房, Du lịch 旅行, Quần áo 服装, Trường học 校园, Thiên nhiên 自然, Nhạc cụ 乐器, Hoa cỏ 花草, Đồ nội thất 家具, Nghề nghiệp 职业...) — TUYỆT ĐỐI không trùng với các chủ đề đã đăng.`;
+
+    const prompt = `Tạo kịch bản Reels 18s dạy ĐÚNG 8 từ vựng tiếng Trung HSK ${Math.max(1, level - 1)}–${Math.min(3, level + 1)} siêu trực quan cho Fanpage "Học Tiếng Trung cùng Yuxivo".
+
+${rootInstruction}
+
+TRÁNH TRÙNG:
+- Chủ đề / chữ gốc đã dùng: ${excludedRoots.join(', ') || 'chưa có'}
+- Tiêu đề đã đăng gần đây: ${recentTitles.join(' | ') || 'chưa có'}
+- Từ vựng đã dùng (tuyệt đối không lặp): ${excludedWords.join(', ') || 'chưa có'}
+
+QUY TẮC BẮT BUỘC VỀ ĐỘ TRỰC QUAN & TỪ KHOÁ TÌM ẢNH:
+1. Cả 8 từ PHẢI là danh từ/động từ CỤ THỂ nhìn vào ảnh chụp thật là nhận ra ngay lập tức (CẤM tuyệt đối từ trừu tượng như 大部分, 大多数, 大量, 大大, 情况, 一定, 应该...).
+2. Mỗi từ có "memeQueryEn" dài 3–6 từ tiếng Anh mô tả ĐÚNG VẬT THỂ / CẢNH CHỤP THẬT (ví dụ: "fresh sliced red watermelon fruit", "steaming hot noodle soup bowl", "giant panda eating bamboo leaves", "high speed passenger train station", "wooden traditional entrance gate").
+3. CẤM tuyệt đối các từ "meme", "reaction", "funny", "gif", "text", "flashcard", "diagram", "logo" trong "memeQueryEn".
+4. KHÔNG gắn link app/website trong caption hay firstComment.
+5. Pinyin có dấu thanh điệu chuẩn xác 100%, nghĩa tiếng Việt ngắn gọn tự nhiên (2–5 từ).
+
+Trả về JSON duy nhất:
+{
+  "rootChar": "Tên chủ đề ngắn tiếng Trung (2-4 chữ, vd: 水果) hoặc 1 chữ gốc",
+  "rootPinyin": "Pinyin của rootChar",
+  "rootMeaningVi": "Nghĩa chủ đề tiếng Việt ngắn",
+  "hskLevel": ${level},
+  "hskLabelVi": "Từ vựng <chủ đề> • HSK ${level}",
+  "titleVi": "8 từ tiếng Trung về <chủ đề> cực quen thuộc",
+  "headerLabelVi": "Tiêu đề ngắn <= 32 ký tự in trên đầu video",
+  "paletteId": "tangerine",
+  "items": [
+    {
+      "zh": "西瓜",
+      "pinyin": "xīguā",
+      "meaningVi": "dưa hấu",
+      "memeQueryEn": "fresh sliced red watermelon fruit",
+      "fallbackEmoji": "🍉"
+    }
+  ],
+  "caption": "Caption Facebook liệt kê đủ 8 từ (chữ Hán + pinyin + nghĩa Việt) + 1 câu hỏi CTA kéo bình luận + hashtag #Yuxivo #HocTiengTrung #TuVungTiengTrung (KHÔNG link app)",
+  "firstComment": "Comment đầu tiên gợi ý đặt 1 câu ngắn với từ trong bài (KHÔNG link app)"
+}`;
+
+    const aiResult = await this.askJson<VocabMemeReelScript>(
+      prompt,
+      'Bạn là giáo viên tiếng Trung HSK giỏi sư phạm và biên tập viên hình ảnh cực kỳ tỉ mỉ, chỉ chọn từ vựng trực quan dễ minh hoạ bằng ảnh chụp thật.',
+    );
+
+    if (
+      !aiResult ||
+      !Array.isArray(aiResult.items) ||
+      aiResult.items.length < 8
+    ) {
+      return null;
+    }
+
+    const cleanItems = aiResult.items
+      .slice(0, 8)
+      .filter((it) => it && it.zh && it.pinyin && it.meaningVi && it.memeQueryEn)
+      .map((it) => ({
+        zh: String(it.zh).trim(),
+        pinyin: String(it.pinyin).trim(),
+        meaningVi: String(it.meaningVi).trim(),
+        memeQueryEn: String(it.memeQueryEn)
+          .replace(/\b(meme|memes|reaction|funny|gif|flashcard|diagram)\b/gi, ' ')
+          .replace(/\s+/g, ' ')
+          .trim(),
+        fallbackEmoji: String(it.fallbackEmoji || '✨').trim(),
+      }));
+
+    if (cleanItems.length !== 8 || new Set(cleanItems.map((i) => i.zh)).size !== 8) {
+      return null;
+    }
+
+    return {
+      rootChar: String(aiResult.rootChar || '词汇').trim(),
+      rootPinyin: String(aiResult.rootPinyin || 'cíhuì').trim(),
+      rootMeaningVi: String(aiResult.rootMeaningVi || 'từ vựng').trim(),
+      hskLevel: Number(aiResult.hskLevel) || level,
+      hskLabelVi: String(aiResult.hskLabelVi || `Từ vựng HSK ${level}`).trim(),
+      titleVi: String(aiResult.titleVi || '8 từ tiếng Trung thông dụng').trim(),
+      headerLabelVi: String(aiResult.headerLabelVi || 'Học nhanh 8 từ tiếng Trung').trim(),
+      paletteId: aiResult.paletteId || 'tangerine',
+      items: cleanItems,
+      caption: String(aiResult.caption || '').trim(),
+      firstComment: String(aiResult.firstComment || '').trim(),
+    };
+  }
+
+  /**
+   * Batch Vision QC: inspects 2x2 candidate contact sheets (labeled 1..4) for multiple vocabulary words
+   * in a single multimodal Antigravity Vision call, picking the single cleanest, most accurate photo
+   * per word or returning `bestIndex: 0` + a better `retryQueryEn` if all candidates are off-topic/noisy.
+   */
+  async reviewVocabImageSheetsWithVision(
+    items: Array<{
+      zh: string;
+      pinyin: string;
+      meaningVi: string;
+      queryEn: string;
+      sheetPath: string;
+      candidateCount: number;
+    }>,
+  ): Promise<
+    Array<{ zh: string; bestIndex: number; reason: string; retryQueryEn?: string }> | null
+  > {
+    if (items.length === 0 || !isAntigravityDirectEnabled(this.config)) return null;
+
+    const sheetList = items
+      .map(
+        (it, idx) =>
+          `${idx + 1}. File #${idx + 1} -> Word: ${it.zh} (${it.pinyin}) = "${it.meaningVi}" | Search query: "${it.queryEn}" | Valid cell numbers: 1..${it.candidateCount}`,
+      )
+      .join('\n');
+
+    const prompt = `You are a STRICT visual quality-control editor for a Mandarin Chinese vocabulary video.
+Each attached image is a 2x2 contact sheet for one vocabulary word, containing 1 to 4 candidate photos labeled with bold badges 1, 2, 3, 4 in the top-left corner of each cell.
+
+Inspect EVERY attached contact sheet carefully in exact order:
+${sheetList}
+
+STRICT ACCEPTANCE RULES for picking a cell (1..4):
+- The photo MUST unmistakably and literally depict the exact meaning of the Chinese word (for example: 大门 must show a real entrance gate/doorway, NOT a rock band; 西瓜 must show a real watermelon; 火车 must show a real train).
+- REJECT any cell that is:
+  * Off-topic, ambiguous, or unrelated to the meaning
+  * A language-learning slide, English grammar chart, infographic, poster with big overlaid text, or screenshot with text blocks
+  * A reaction meme or cartoon with caption text
+  * Covered by visible stock watermarks (Shutterstock/Getty/iStock/Freepik grids)
+  * Blurry, broken, or mostly blank/black
+- If one or more cells pass ALL rules, pick the single cleanest, sharpest, most visually appealing photo as "bestIndex" (1..candidateCount).
+- If ALL cells in a sheet fail the rules, set "bestIndex": 0 and provide a clearer, unambiguous 3-6 word English photography query in "retryQueryEn" (no "meme"/"text"/"diagram").
+
+Return ONLY this raw JSON object:
+{
+  "decisions": [
+    {
+      "zh": "exact Chinese word",
+      "bestIndex": 1,
+      "reason": "short Vietnamese or English reason",
+      "retryQueryEn": "only needed if bestIndex is 0"
+    }
+  ]
+}`;
+
+    try {
+      const raw = await runAntigravityJsonPrompt({
+        config: this.config,
+        prompt,
+        systemInstruction:
+          'You are a strict multimodal image quality-control judge. Reject off-topic photos, text slides, and memes ruthlessly.',
+        mediaFiles: items.map((i) => i.sheetPath),
+        timeoutSec: 120,
+      });
+      const parsed = safeParseJson<{
+        decisions?: Array<{
+          zh?: string;
+          bestIndex?: number;
+          reason?: string;
+          retryQueryEn?: string;
+        }>;
+      }>(raw);
+      if (!parsed || !Array.isArray(parsed.decisions)) return null;
+      return parsed.decisions
+        .filter((d) => d && typeof d.zh === 'string')
+        .map((d) => ({
+          zh: String(d.zh).trim(),
+          bestIndex: Number.isFinite(Number(d.bestIndex)) ? Math.floor(Number(d.bestIndex)) : 0,
+          reason: String(d.reason || '').trim(),
+          retryQueryEn: d.retryQueryEn ? String(d.retryQueryEn).trim() : undefined,
+        }));
+    } catch (err) {
+      console.warn(
+        `[AiContentGenerator] Vision QC duyệt ảnh thất bại: ${(err as Error).message.slice(0, 160)}`,
+      );
+      return null;
+    }
+  }
+
+  async generateSlangTrapPost(options: {
+    recentTitles?: string[];
+    preferMode?: 'tone-trap' | 'douyin-slang';
+  } = {}): Promise<SlangTrapPayload> {
+    return generateSlangTrapWithAi(
+      (p, sys) => this.askJson(p, sys),
+      options,
+    );
+  }
+
+  async generateHanziStoryPost(options: {
+    recentTitles?: string[];
+    hskLevel?: number;
+  } = {}): Promise<HanziStoryPayload> {
+    return generateHanziStoryWithAi(
+      (p, sys) => this.askJson(p, sys),
+      options,
+    );
+  }
+
+  async generateNativeVsTextbookScript(options: {
+    recentTitles?: string[];
+    hskLevel?: number;
+  } = {}): Promise<NativeVsTextbookScript> {
+    return generateNativeVsTextbookWithAi(
+      (p, sys) => this.askJson(p, sys),
+      options,
+    );
+  }
+
+  async generateReflexChallengeScript(options: {
+    recentTitles?: string[];
+    hskLevel?: number;
+  } = {}): Promise<ReflexChallengeScript> {
+    return generateReflexChallengeWithAi(
+      (p, sys) => this.askJson(p, sys),
+      options,
+    );
   }
 }

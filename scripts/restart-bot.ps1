@@ -12,7 +12,7 @@ Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
 
 Write-Host "2/4 Terminating old bot node processes..." -ForegroundColor Cyan
 Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
-  Where-Object { ($_.CommandLine -match 'Yuxivo-Fanpage-Bot|fanpage-bot') -and $_.CommandLine -match '\bbot\b' } |
+  Where-Object { ($_.CommandLine -match 'Yuxivo-Fanpage-Bot|fanpage-bot|dist[\\/]cli\.js|src[\\/]cli\.ts') -and $_.CommandLine -match '\bbot\b' } |
   ForEach-Object {
     Write-Host "    Stopping PID $($_.ProcessId)"
     Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue

@@ -15,6 +15,7 @@ import { loadConfig, parseDailySlots, type BotConfig } from './config/env.js';
 import { HskRepository } from './content/hsk-repository.js';
 import {
   buildAntigravityDirectPrompt,
+  clearAgyQuotaCooldown,
   runAntigravityJsonPrompt,
 } from './core/antigravity-llm.js';
 import {
@@ -35,12 +36,23 @@ import {
 } from './core/security.js';
 import { StateStore } from './core/state-store.js';
 import { FacebookGraphClient } from './facebook/graph-client.js';
+import { computeTikTokChunkPlan, TikTokClient } from './tiktok/tiktok-client.js';
+import { TikTokStudioBridgeServer } from './tiktok/tiktok-studio-server.js';
 import { buildReelFilterComplex, ReelsStudio } from './media/reels-studio.js';
 import { MemeSource } from './media/meme-source.js';
 import { VocabMemeReelStudio } from './media/vocab-meme-reel-studio.js';
-import { ListeningReelStudio } from './media/listening-reel-studio.js';
+import {
+  buildListeningReelAss,
+  buildMascotAnimationExprs,
+  ListeningReelStudio,
+} from './media/listening-reel-studio.js';
 import { BackgroundVideoSource } from './media/background-video-source.js';
-import { StoryPodcastReelStudio } from './media/story-podcast-reel-studio.js';
+import {
+  buildBeatBounceYExpr,
+  buildKaraokeHanziAss,
+  buildStoryPodcastAss,
+  StoryPodcastReelStudio,
+} from './media/story-podcast-reel-studio.js';
 import { buildBilingualReelsAss, formatAssTime, wrapSubtitleLine } from './media/subtitle-ass.js';
 import {
   checkBinaryAvailable,
@@ -406,6 +418,41 @@ describe('StateStore & Meta Graph API Client', () => {
     expect(reelRes.permalink).toBe('https://www.facebook.com/reel/reel_999');
     expect(calls.some((c) => c.url.includes('rupload.facebook.com'))).toBe(true);
 
+    // Verify transient rupload.facebook.com ProcessingFailedError automatically retries a fresh session & succeeds
+    let ruploadAttempts = 0;
+    const retryClient = new FacebookGraphClient(cfg, async (input, init) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/video_reels')) {
+        const bodyStr = String(init?.body ?? '');
+        if (bodyStr.includes('upload_phase=start')) {
+          return new Response(
+            JSON.stringify({
+              video_id: `reel_retry_${ruploadAttempts + 1}`,
+              upload_url: `https://rupload.facebook.com/video-upload/v22.0/reel_retry_${ruploadAttempts + 1}`,
+            }),
+            { status: 200 },
+          );
+        }
+        return new Response(JSON.stringify({ success: true }), { status: 200 });
+      }
+      if (url.includes('rupload.facebook.com')) {
+        ruploadAttempts += 1;
+        if (ruploadAttempts === 1) {
+          return new Response(
+            JSON.stringify({
+              debug_info: { retriable: false, type: 'ProcessingFailedError', message: 'Request processing failed' },
+            }),
+            { status: 500 },
+          );
+        }
+        return new Response(JSON.stringify({ success: true }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ id: 'ok' }), { status: 200 });
+    });
+    const retriedReel = await retryClient.publishReel(dummyMp4, 'Retry test');
+    expect(ruploadAttempts).toBe(2);
+    expect(retriedReel.postId).toBe('reel_retry_2');
+
     // Verify >90s Page Video publishing route (graph-video.facebook.com/{pageId}/videos)
     const videoMockFetch: typeof fetch = async (input) => {
       const url = typeof input === 'string' ? input : input.toString();
@@ -454,6 +501,127 @@ describe('StateStore & Meta Graph API Client', () => {
       shortLivedUserToken: 'short_tok',
     });
     expect(exchanged.pages[0].accessToken).toBe('never_expiring_page_tok');
+  });
+
+  it('executes TikTok OAuth2 token exchange, creator info query, and chunked FILE_UPLOAD in draft & direct modes', async () => {
+    const dummyMp4 = path.join(tmpDir, 'tiktok-sample.mp4');
+    fs.writeFileSync(dummyMp4, Buffer.alloc(1024, 0x42));
+
+    expect(computeTikTokChunkPlan(1024)).toEqual({ chunkSize: 1024, totalChunkCount: 1 });
+    expect(computeTikTokChunkPlan(75 * 1024 * 1024)).toEqual({
+      chunkSize: 10 * 1024 * 1024,
+      totalChunkCount: 7,
+    });
+
+    const ttCalls: Array<{ url: string; method?: string }> = [];
+    const ttFetch: typeof fetch = async (input, init) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      ttCalls.push({ url, method: init?.method });
+
+      if (url.includes('/v2/oauth/token/')) {
+        return new Response(
+          JSON.stringify({
+            access_token: 'tt_access_tok_123456',
+            refresh_token: 'tt_refresh_tok_123456',
+            expires_in: 86400,
+            open_id: 'tt_open_999',
+            scope: 'user.info.basic,video.upload,video.publish',
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('/v2/user/info/')) {
+        return new Response(
+          JSON.stringify({
+            data: { user: { open_id: 'tt_open_999', display_name: 'Yuxivo Official', avatar_url: 'https://example.com/a.jpg' } },
+            error: { code: 'ok', message: '' },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('/creator_info/query/')) {
+        return new Response(
+          JSON.stringify({
+            data: {
+              creator_nickname: 'Yuxivo Official',
+              creator_username: 'yuxivo',
+              privacy_level_options: ['SELF_ONLY', 'PUBLIC_TO_EVERYONE'],
+              max_video_post_duration_sec: 600,
+            },
+            error: { code: 'ok', message: '' },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('/inbox/video/init/') || url.includes('/publish/video/init/')) {
+        return new Response(
+          JSON.stringify({
+            data: {
+              publish_id: 'pub_tt_123',
+              upload_url: 'https://open-upload.tiktokapis.com/video/?upload_id=u1',
+            },
+            error: { code: 'ok', message: '' },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('open-upload.tiktokapis.com')) {
+        return new Response('', { status: 201 });
+      }
+      if (url.includes('/status/fetch/')) {
+        return new Response(
+          JSON.stringify({
+            data: { status: 'PUBLISH_COMPLETE' },
+            error: { code: 'ok', message: '' },
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response('{}', { status: 200 });
+    };
+
+    const ttCfg = loadConfig({
+      TIKTOK_CLIENT_KEY: 'sbaw_test_key_123',
+      TIKTOK_CLIENT_SECRET: 'secret_test_123',
+      TIKTOK_REDIRECT_URI: 'https://thinhhoang1.github.io/yuxivo-studio/callback.html',
+      FANPAGE_DATA_DIR: tmpDir,
+    });
+    ttCfg.paths.repoRoot = tmpDir; // Prevent mutating real .env during test
+    const ttClient = new TikTokClient(ttCfg, ttFetch);
+
+    const { url: authUrl, state } = ttClient.buildAuthorizeUrl();
+    expect(authUrl).toContain('client_key=sbaw_test_key_123');
+    expect(authUrl).toContain('video.publish');
+    expect(state.length).toBeGreaterThanOrEqual(16);
+
+    const toks = await ttClient.exchangeCodeForTokens('auth_code_xyz');
+    expect(toks.accessToken).toBe('tt_access_tok_123456');
+
+    const profile = await ttClient.getUserProfile();
+    expect(profile.displayName).toBe('Yuxivo Official');
+
+    const creator = await ttClient.queryCreatorInfo();
+    expect(creator.privacyLevelOptions).toContain('PUBLIC_TO_EVERYONE');
+
+    const directRes = await ttClient.uploadVideo({
+      videoPath: dummyMp4,
+      caption: 'Luyện nghe tiếng Trung cùng Yuxivo #HSK',
+      mode: 'direct',
+      privacyLevel: 'SELF_ONLY',
+      pollStatus: false,
+    });
+    expect(directRes.publishId).toBe('pub_tt_123');
+    expect(ttCalls.some((c) => c.url.includes('/publish/video/init/'))).toBe(true);
+    expect(ttCalls.some((c) => c.method === 'PUT' && c.url.includes('open-upload.tiktokapis.com'))).toBe(true);
+
+    const draftRes = await ttClient.uploadVideo({
+      videoPath: dummyMp4,
+      caption: 'Draft test',
+      mode: 'draft',
+      pollStatus: false,
+    });
+    expect(draftRes.mode).toBe('draft');
+    expect(ttCalls.some((c) => c.url.includes('/inbox/video/init/'))).toBe(true);
   });
 });
 
@@ -601,6 +769,66 @@ describe('Zalo Bot Platform Approval Channel', () => {
       chatId: 'chat_xyz',
       senderId: 'user_abc',
       text: '/manga trà sữa',
+      isImageAttachment: false,
+      isVideoAttachment: false,
+    });
+
+    const imageMsgs = normalizeZaloUpdates([
+      {
+        event_name: 'message.image.received',
+        message: {
+          message_id: 'm_img_1',
+          photo: 'https://f1-zpg-r.zdn.vn/abcdef123456',
+          caption: 'Xem ảnh này đi',
+        },
+        sender: { id: 'user_abc', is_bot: false },
+        chat: { id: 'chat_xyz', type: 'private' },
+      },
+      {
+        event_name: 'message.photo.received',
+        message: {
+          message_id: 'm_img_2',
+          attachments: [{ type: 'image', payload: { url: 'https://cdn.zdn.vn/pic.png' } }],
+        },
+        sender: { id: 'user_abc', is_bot: false },
+        chat: { id: 'chat_xyz', type: 'private' },
+      },
+      {
+        event_name: 'message.image.received',
+        message: {
+          message_id: 'm_img_3',
+          chat: { chat_id: 'chat_nested_99', chat_type: 'PRIVATE' },
+          sender: { id: 'user_99', display_name: 'Hoang' },
+          image: {
+            file_id: 'f123',
+            photo_url: 'https://f2-zpg-r.zdn.vn/nested-photo-99',
+            caption: 'Check anh nay',
+          },
+        },
+      },
+    ]);
+    expect(imageMsgs).toHaveLength(3);
+    expect(imageMsgs[0]).toMatchObject({
+      messageId: 'm_img_1',
+      text: 'Xem ảnh này đi',
+      attachmentUrl: 'https://f1-zpg-r.zdn.vn/abcdef123456',
+      isImageAttachment: true,
+      isVideoAttachment: false,
+    });
+    expect(imageMsgs[1]).toMatchObject({
+      messageId: 'm_img_2',
+      text: '',
+      attachmentUrl: 'https://cdn.zdn.vn/pic.png',
+      isImageAttachment: true,
+      isVideoAttachment: false,
+    });
+    expect(imageMsgs[2]).toMatchObject({
+      messageId: 'm_img_3',
+      chatId: 'chat_nested_99',
+      text: 'Check anh nay',
+      attachmentUrl: 'https://f2-zpg-r.zdn.vn/nested-photo-99',
+      isImageAttachment: true,
+      isVideoAttachment: false,
     });
 
     const cleaned = stripMarkdownForZalo(
@@ -957,8 +1185,66 @@ describe('Zalo Bot Platform Approval Channel', () => {
         };
       },
     );
-    expect(triedModels).toEqual(['gemini-4-neon-medium', 'gemini-4-neon-low']);
+    expect(triedModels).toEqual(['gemini-4-hydrogen-medium', 'gemini-4-hydrogen-low']);
     expect(JSON.parse(reply)).toEqual({ ok: true, source: 'antigravity-direct' });
+
+    // Cross-pool quota failover: when Gemini pool hits 429 RESOURCE_EXHAUSTED, skip remaining Gemini models and jump straight to Claude pool!
+    clearAgyQuotaCooldown();
+    const quotaTried: string[] = [];
+    const quotaReply = await runAntigravityJsonPrompt(
+      {
+        config: cfg,
+        prompt: 'Return JSON',
+        timeoutSec: 45,
+      },
+      async (_cli, args) => {
+        const mIdx = args.indexOf('--model');
+        const model = mIdx >= 0 ? args[mIdx + 1] : '';
+        quotaTried.push(model);
+        if (model.startsWith('gemini')) {
+          throw new Error('RESOURCE_EXHAUSTED (code 429): Individual quota reached.');
+        }
+        return {
+          stdout: JSON.stringify({ status: 'SUCCESS', response: '{"ok":true,"pool":"claude"}' }),
+          stderr: '',
+        };
+      },
+    );
+    expect(quotaTried).toEqual(['gemini-4-hydrogen-medium', 'claude-sonnet-5-5-medium']);
+    expect(JSON.parse(quotaReply)).toEqual({ ok: true, pool: 'claude' });
+    clearAgyQuotaCooldown();
+
+    // Bridge failover: if configured ANTIGRAVITY_MODEL is unrecognized, AntigravityHarnessBridge automatically falls back to gemini-4-hydrogen-medium without wiping conversation_id
+    const cfgBadModel = loadConfig({
+      GEMINI_API_KEY: '',
+      FANPAGE_AGENT_BACKEND: 'antigravity',
+      ANTIGRAVITY_MODEL: 'gemini-4-neon-medium',
+      FANPAGE_DATA_DIR: tmpDir,
+    });
+    const orchBad = new FanpageOrchestrator(cfgBadModel);
+    await orchBad.store.setAntigravityConversationId('zalo_admin_failover', 'conv_keep_123');
+    const bridgeTried: string[] = [];
+    const bridgeFailover = new AntigravityHarnessBridge(cfgBadModel, orchBad.store, async (_cli, args) => {
+      const mIdx = args.indexOf('--model');
+      const model = mIdx >= 0 ? args[mIdx + 1] : '';
+      bridgeTried.push(model);
+      if (model === 'gemini-4-neon-medium') {
+        throw new Error('error: invalid model selection (--model "gemini-4-neon-medium"): model gemini-4-neon-medium is not recognized as a known model');
+      }
+      return {
+        stdout: JSON.stringify({
+          conversation_id: 'conv_keep_123',
+          status: 'SUCCESS',
+          response: 'Chào ông, Hydrogen online rồi nha!',
+        }),
+        stderr: '',
+      };
+    });
+    const turn = await bridgeFailover.sendTurn('zalo_admin_failover', 'lô');
+    expect(bridgeTried).toEqual(['gemini-4-neon-medium', 'gemini-4-hydrogen-medium']);
+    expect(turn.replyText).toBe('Chào ông, Hydrogen online rồi nha!');
+    expect(orchBad.store.getAntigravityConversationId('zalo_admin_failover')).toBe('conv_keep_123');
+    await orchBad.close();
   });
 
   it('parses new meme-reel & listening-reel cron aliases, directives, and delivers Zalo text fallback when sendPhoto fails', async () => {
@@ -1097,6 +1383,42 @@ describe('Zalo Bot Platform Approval Channel', () => {
           expect(memeProbe.hasAudio).toBe(true);
           expect(memeProbe.durationSec).toBeGreaterThan(5);
 
+          const mascotAnim = buildMascotAnimationExprs([
+            { index: 0, text: '很多人觉得', startSec: 0.35, endSec: 1.85, durationSec: 1.5, audioPath: '' },
+            { index: 1, text: '汉语很难', startSec: 2.13, endSec: 3.43, durationSec: 1.3, audioPath: '' },
+          ]);
+          expect(mascotAnim.speakExpr).toContain('between(t,0.350,1.850)');
+          expect(mascotAnim.enTalk1).toContain('floor(mod(t*6.8,4))');
+          expect(mascotAnim.enBlink).toContain('mod(t,2.9)');
+          expect(mascotAnim.mascotYExpr).toContain('-10*abs(sin(t*7.4))');
+
+          const listenAss = buildListeningReelAss({
+            hskLevel: 1,
+            totalDurationSec: 6.2,
+            palette: {
+              bandBg: '#1F4432',
+              bandAccent: '#163325',
+              karaokePrimaryAss: '&H00487206&',
+              karaokeSecondaryAss: '&H00A2A8B2&',
+              pinyinAss: '&H000953B4&',
+              viAss: '&H0017191C&',
+              accentGradCss: 'linear-gradient(90deg, #047857 0%, #10B981 52%, #F59E0B 100%)',
+              sweaterHex: '#10B981',
+            },
+            phrases: [
+              { zh: '很多人觉得', pinyin: 'Hěnduō rén juéde', vi: 'Nhiều người nghĩ rằng' },
+              { zh: '汉语很难', pinyin: 'Hànyǔ hěn nán', vi: 'Tiếng Trung rất khó' },
+            ],
+            timings: [
+              { index: 0, text: '很多人觉得', startSec: 0.35, endSec: 1.85, durationSec: 1.5, audioPath: '' },
+              { index: 1, text: '汉语很难', startSec: 2.13, endSec: 3.43, durationSec: 1.3, audioPath: '' },
+            ],
+          });
+          expect(listenAss).toContain('Style: ListenHanzi,');
+          expect(listenAss).toContain('\\kf');
+          expect(listenAss).toContain('ĐANG PHÁT • HSK 1');
+          expect(listenAss).toContain('Câu 01/02');
+
           const listenOut = path.join(tmp, 'listen-test.mp4');
           const listenRes = await listenStudio.renderReel({
             script: {
@@ -1122,6 +1444,32 @@ describe('Zalo Bot Platform Approval Channel', () => {
           expect(listenProbe.height).toBe(1920);
           expect(listenProbe.hasAudio).toBe(true);
           expect(listenProbe.durationSec).toBeGreaterThan(2);
+
+          const karaoke = buildKaraokeHanziAss('高中三年，全班都以为', 2.4);
+          expect(karaoke).toContain('\\kf');
+          expect(karaoke).toContain('高');
+          expect(karaoke).toContain('为');
+
+          const bounceExpr = buildBeatBounceYExpr(620, [0, 2.5, 5.1], 18, 0.2);
+          expect(bounceExpr).toContain('between(t,0.000,0.200)');
+          expect(bounceExpr).toContain('between(t,2.500,2.700)');
+
+          const storyAss = buildStoryPodcastAss({
+            narrator: 'female',
+            totalDurationSec: 8.5,
+            lines: [
+              { zh: '高中三年全班都以为', pinyin: 'Gāozhōng sān nián', vi: 'Suốt 3 năm cấp 3', highlight: true },
+              { zh: '前桌的学霸最讨厌我', pinyin: 'qiánzhuō de xuébà', vi: 'học bá bàn trên ghét tôi' },
+            ],
+            timings: [
+              { index: 0, text: '高中三年全班都以为', startSec: 0.25, endSec: 2.55, durationSec: 2.3, audioPath: '' },
+              { index: 1, text: '前桌的学霸最讨厌我', startSec: 2.77, endSec: 5.17, durationSec: 2.4, audioPath: '' },
+            ],
+          });
+          expect(storyAss).toContain('Style: KaraokeNormal,');
+          expect(storyAss).toContain('Style: KaraokeHighlight,');
+          expect(storyAss).toContain('★ CAO TRÀO');
+          expect(storyAss).toContain('00:00 / 00:08');
 
           const storyOut = path.join(tmp, 'story-test.mp4');
           const storyRes = await storyStudio.renderReel({
@@ -1168,5 +1516,139 @@ describe('Zalo Bot Platform Approval Channel', () => {
       else process.env.FANPAGE_DISABLE_PUBLIC_UPLOAD = prevDisableUpload;
       fs.rmSync(tmp, { recursive: true, force: true });
     }
-  }, 60_000);
+  }, 120_000);
+
+  it('enforces multi-channel TikTok isolation (enabled vs explicit openId) and server-only videoPath whitelist', async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yuxivo-tt-hub-'));
+    try {
+      const outDir = path.join(tmp, 'output');
+      fs.mkdirSync(outDir, { recursive: true });
+      const insideMp4 = path.join(outDir, 'lesson.mp4');
+      const outsideMp4 = path.join(tmp, 'outside.mp4');
+      fs.writeFileSync(insideMp4, Buffer.alloc(1024, 1));
+      fs.writeFileSync(outsideMp4, Buffer.alloc(1024, 1));
+
+      const accountsPath = path.join(tmp, 'tiktok-accounts.json');
+      fs.writeFileSync(
+        accountsPath,
+        JSON.stringify([
+          {
+            openId: 'open_yuxivo',
+            displayName: 'Học Tiếng Trung cùng Yuxivo',
+            accessToken: 'tok_yuxivo_123456',
+            refreshToken: 'ref_yuxivo_123456',
+            expiresAtMs: Date.now() + 3600_000,
+            enabled: true,
+            addedAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+          {
+            openId: 'open_taunhanh',
+            displayName: 'Tàu Nhanh Review',
+            accessToken: 'tok_taunhanh_123456',
+            refreshToken: 'ref_taunhanh_123456',
+            expiresAtMs: Date.now() + 3600_000,
+            enabled: false,
+            addedAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+        ]),
+        'utf8',
+      );
+
+      const usedAuthHeaders: string[] = [];
+      const mockFetch = (async (input: string | URL, init?: RequestInit) => {
+        const url = String(input);
+        const auth = String((init?.headers as Record<string, string> | undefined)?.Authorization || '');
+        if (url.includes('/post/publish/')) {
+          if (auth) usedAuthHeaders.push(auth);
+          if (url.includes('/status/fetch/')) {
+            return new Response(JSON.stringify({ data: { status: 'PUBLISH_COMPLETE' }, error: { code: 'ok' } }), { status: 200 });
+          }
+          return new Response(
+            JSON.stringify({
+              data: { publish_id: 'pub_multi_1', upload_url: 'https://open-upload.tiktokapis.com/upload/1' },
+              error: { code: 'ok' },
+            }),
+            { status: 200 },
+          );
+        }
+        if (url.includes('open-upload.tiktokapis.com')) {
+          return new Response('', { status: 201 });
+        }
+        return new Response(JSON.stringify({ error: { code: 'ok' } }), { status: 200 });
+      }) as typeof fetch;
+
+      const cfg = loadConfig({
+        FANPAGE_DATA_DIR: tmp,
+        TIKTOK_CLIENT_KEY: 'prod_key_123',
+        TIKTOK_CLIENT_SECRET: 'prod_secret_123',
+        TIKTOK_POST_MODE: 'direct',
+        TIKTOK_PRIVACY_LEVEL: 'PUBLIC_TO_EVERYONE',
+      });
+      const ttClient = new TikTokClient(cfg, mockFetch);
+
+      // 1. Auto-crosspost ONLY publishes to enabled: true channels (Yuxivo), NEVER Tàu Nhanh (enabled: false)
+      const autoRes = await ttClient.uploadVideoToAllEnabledAccounts({
+        videoPath: insideMp4,
+        caption: 'Yuxivo lesson',
+        pollStatus: false,
+      });
+      expect(autoRes.map((r) => r.openId)).toEqual(['open_yuxivo']);
+      expect(usedAuthHeaders).toEqual(['Bearer tok_yuxivo_123456']);
+
+      // 2. Explicit openId publishes to disabled channel (enabled: false) cleanly; unknown openId fails closed
+      usedAuthHeaders.length = 0;
+      const explicitRes = await ttClient.uploadVideo({
+        videoPath: insideMp4,
+        caption: 'Tàu Nhanh Review video',
+        openId: 'open_taunhanh',
+        pollStatus: false,
+      });
+      expect(explicitRes.publishId).toBe('pub_multi_1');
+      expect(usedAuthHeaders).toEqual(['Bearer tok_taunhanh_123456']);
+      await expect(
+        ttClient.uploadVideo({ videoPath: insideMp4, caption: 'bad', openId: 'open_unknown', pollStatus: false }),
+      ).rejects.toThrow(/Không tìm thấy kênh TikTok/);
+
+      // 3. Bridge server /api/publish enforces no-Origin & whitelist on videoPath
+      const port = 4399;
+      const bridge = new TikTokStudioBridgeServer(cfg, ttClient, port);
+      const baseUrl = await bridge.start();
+      try {
+        // Browser Origin header with videoPath -> 400 rejected
+        const browserRes = await fetch(`${baseUrl}/api/publish`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Origin: 'https://thinhhoang1.github.io' },
+          body: JSON.stringify({ videoPath: insideMp4, openId: 'open_taunhanh', mode: 'direct' }),
+        });
+        expect(browserRes.status).toBe(400);
+
+        // Outside whitelist path -> 400 rejected
+        const outsideRes = await fetch(`${baseUrl}/api/publish`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ videoPath: outsideMp4, openId: 'open_taunhanh', mode: 'direct' }),
+        });
+        expect(outsideRes.status).toBe(400);
+
+        // Server-to-server localhost call (no Origin) + whitelisted path + explicit openId (enabled: false) -> 200 OK
+        usedAuthHeaders.length = 0;
+        const okRes = await fetch(`${baseUrl}/api/publish`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ videoPath: insideMp4, openId: 'open_taunhanh', mode: 'direct', caption: 'Tàu Nhanh' }),
+        });
+        expect(okRes.status).toBe(200);
+        const okJson = (await okRes.json()) as { ok?: boolean; result?: { publishId?: string } };
+        expect(okJson.ok).toBe(true);
+        expect(okJson.result?.publishId).toBe('pub_multi_1');
+        expect(usedAuthHeaders[0]).toBe('Bearer tok_taunhanh_123456');
+      } finally {
+        await bridge.close();
+      }
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 });

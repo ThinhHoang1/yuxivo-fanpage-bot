@@ -3,21 +3,30 @@ export type PostFormat =
   | 'vocab'
   | 'grammar'
   | 'quiz'
+  | 'slang-trap'
+  | 'hanzi-story'
   | 'chinese-reel'
   | 'vocab-reel'
   | 'vocab-meme-reel'
   | 'listening-reel'
-  | 'story-reel';
+  | 'story-reel'
+  | 'native-reel'
+  | 'reflex-reel';
 
 export type DailySlotFormat =
   | 'manga'
   | 'vocab'
   | 'grammar'
   | 'quiz'
+  | 'slang-trap'
+  | 'hanzi-story'
   | 'vocab-reel'
   | 'vocab-meme-reel'
   | 'listening-reel'
   | 'story-reel'
+  | 'motivation-reel'
+  | 'native-reel'
+  | 'reflex-reel'
   | 'viral-reel'
   | 'agent';
 
@@ -69,6 +78,87 @@ export interface QuizPayload {
   explanationVi: string;
   hskLevel: number;
   topicTag: string;
+}
+
+export interface SlangTrapPayload {
+  mode: 'tone-trap' | 'douyin-slang';
+  badgeVi: string;
+  titleVi: string;
+  subtitleVi: string;
+  /** For tone-trap: 2 confusingly similar entries; for douyin-slang: [literal, actual] */
+  leftItem: {
+    labelVi: string;
+    zh: string;
+    pinyin: string;
+    meaningVi: string;
+  };
+  rightItem: {
+    labelVi: string;
+    zh: string;
+    pinyin: string;
+    meaningVi: string;
+  };
+  dialoguePanda: { zh: string; pinyin: string; vi: string };
+  dialogueDuck: { zh: string; pinyin: string; vi: string };
+  memoryTipVi: string;
+  hskLevel: number;
+  caption: string;
+  firstComment: string;
+}
+
+export interface HanziStoryItem {
+  char: string;
+  pinyin: string;
+  meaningVi: string;
+  parts: Array<{ radical: string; meaningVi: string }>;
+  storyVi: string;
+}
+
+export interface HanziStoryPayload {
+  titleVi: string;
+  subtitleVi: string;
+  themeTag: string;
+  hskLevel: number;
+  items: HanziStoryItem[];
+  caption: string;
+  firstComment: string;
+}
+
+export interface NativeVsTextbookItem {
+  situationVi: string;
+  textbookZh: string;
+  textbookPinyin: string;
+  textbookVi?: string;
+  textbookNoteVi: string;
+  nativeZh: string;
+  nativePinyin: string;
+  nativeVi: string;
+}
+
+export interface NativeVsTextbookScript {
+  hskLevel: number;
+  titleVi: string;
+  hookBannerVi: string;
+  items: NativeVsTextbookItem[];
+  caption: string;
+  firstComment: string;
+}
+
+export interface ReflexChallengeItem {
+  promptVi: string;
+  hintVi: string;
+  answerZh: string;
+  answerPinyin: string;
+  answerVi: string;
+}
+
+export interface ReflexChallengeScript {
+  hskLevel: number;
+  titleVi: string;
+  hookBannerVi: string;
+  items: ReflexChallengeItem[];
+  caption: string;
+  firstComment: string;
 }
 
 export type BubblePosition =

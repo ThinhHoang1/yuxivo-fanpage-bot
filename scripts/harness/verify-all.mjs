@@ -153,11 +153,11 @@ await check(4, 'Real HSK 1-6 dataset & Yuxivo brand assets', () => {
   return `HSK curriculum + 3 brand/style assets verified`;
 });
 
-// 5. Antigravity CLI Direct Engine Primary (Gemini 4 Neon) + Zero Deprecated Gemini 404 Fallbacks
+// 5. Antigravity CLI Direct Engine Primary (Gemini 4 Hydrogen) + Zero Deprecated Gemini 404 Fallbacks
 await check(5, 'Antigravity CLI primary LLM/Vision & zero deprecated 404 fallbacks', () => {
   const agyLlm = readUtf8('src/core/antigravity-llm.ts');
   assertIncludes(agyLlm, 'runAntigravityJsonPrompt', 'antigravity-llm.ts');
-  assertIncludes(agyLlm, 'gemini-4-neon-medium', 'antigravity-llm.ts');
+  assertIncludes(agyLlm, 'gemini-4-hydrogen-medium', 'antigravity-llm.ts');
 
   const vt = readUtf8('src/media/video-transcriber.ts');
   assertIncludes(vt, 'runAntigravityJsonPrompt', 'video-transcriber.ts');
@@ -173,7 +173,7 @@ await check(5, 'Antigravity CLI primary LLM/Vision & zero deprecated 404 fallbac
   assertIncludes(gm, 'isDailyQuotaExhaustedError', 'gemini-models.ts');
   assertNotIncludes(gm, "'gemini-2.0-flash'", 'gemini-models.ts');
   assertNotIncludes(gm, "'gemini-2.5-flash-lite'", 'gemini-models.ts');
-  return 'Primary=Antigravity CLI (gemini-4-neon-medium, 0 API key) + 8-model REST backup';
+  return 'Primary=Antigravity CLI (gemini-4-hydrogen-medium, 0 API key) + 8-model REST backup';
 });
 
 // 6. Meta >90s Video Routing, Processing Verification & Delete API

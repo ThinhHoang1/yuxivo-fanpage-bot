@@ -1,0 +1,116 @@
+{
+  "name": "Yuxivo | Video Trung Quốc → Reels lồng tiếng",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Yuxivo Reels Studio",
+        "formDescription": "Dán link, săn video theo chủ đề hoặc quét watchlist. Video sẽ được tạo thành bản nháp chờ duyệt.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Chế độ xử lý",
+              "fieldName": "mode",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  { "option": "link" },
+                  { "option": "discover" },
+                  { "option": "watchlist" }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Link video công khai (chế độ link)",
+              "fieldName": "url",
+              "fieldType": "text",
+              "placeholder": "https://www.bilibili.com/video/BV...",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Chủ đề tìm video (chế độ discover)",
+              "fieldName": "topic",
+              "fieldType": "text",
+              "placeholder": "đồ ăn đường phố Trung Quốc, hát đường phố",
+              "requiredField": false
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+      "authentication": "basicAuth",
+        "options": {
+          "path": "yuxivo-video-to-reel",
+          "appendAttribution": false
+        }
+      },
+      "id": "d0ec2bc4-c58a-4e54-9507-a4bd3d07b409",
+      "name": "Nhận yêu cầu video",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const input = $input.item.json;\nconst mode = String(input.mode || '').trim();\nif (!['link', 'discover', 'watchlist'].includes(mode)) throw new Error('Chế độ xử lý không hợp lệ.');\nconst payload = { mode };\nif (mode === 'link') {\n  const url = String(input.url || '').trim();\n  let parsed;\n  try { parsed = new URL(url); } catch { throw new Error('Hãy nhập link video hợp lệ.'); }\n  if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error('Chỉ nhận link HTTP/HTTPS công khai.');\n  payload.url = parsed.toString();\n}\nif (mode === 'discover') {\n  payload.topic = String(input.topic || '').trim().slice(0, 120);\n  if (!payload.topic) throw new Error('Hãy nhập chủ đề cần tìm.');\n}\nreturn { json: { payload } };"
+      },
+      "id": "46282659-205c-4e13-9be6-5ca42be4b7d7",
+      "name": "Kiểm tra và đóng gói dữ liệu",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://yuxivo-worker:8090/run",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.payload }}",
+        "options": {
+          "timeout": 1800000
+        }
+      },
+      "id": "60f63053-bb79-48be-ae60-f9900eb6cae2",
+      "name": "Gửi job cho video worker",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [780, 300]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "showText",
+        "responseText": "={{ $json.summary || $json.error || JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "4c71681e-8865-41db-a828-077b99c8029c",
+      "name": "Báo kết quả",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [1040, 300]
+    }
+  ],
+  "connections": {
+    "Nhận yêu cầu video": {
+      "main": [[{ "node": "Kiểm tra và đóng gói dữ liệu", "type": "main", "index": 0 }]]
+    },
+    "Kiểm tra và đóng gói dữ liệu": {
+      "main": [[{ "node": "Gửi job cho video worker", "type": "main", "index": 0 }]]
+    },
+    "Gửi job cho video worker": {
+      "main": [[{ "node": "Báo kết quả", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Bangkok",
+    "executionTimeout": 1800
+  },
+  "versionId": "7c56f30d-fc1e-4276-a0a0-2e5a71d862ba",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

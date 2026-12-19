@@ -64,10 +64,15 @@ const VALID_SLOT_FORMATS = new Set<DailySlotFormat>([
   'vocab',
   'grammar',
   'quiz',
+  'slang-trap',
+  'hanzi-story',
   'vocab-reel',
   'vocab-meme-reel',
   'listening-reel',
   'story-reel',
+  'motivation-reel',
+  'native-reel',
+  'reflex-reel',
   'viral-reel',
   'agent',
 ]);
@@ -102,6 +107,26 @@ const EnvSchema = z.object({
   FB_APP_SECRET: z.string().default(''),
   FB_PAGE_ID: z.string().default(''),
   FB_PAGE_ACCESS_TOKEN: z.string().default(''),
+
+  TIKTOK_CLIENT_KEY: z.string().default(''),
+  TIKTOK_CLIENT_SECRET: z.string().default(''),
+  TIKTOK_REDIRECT_URI: z
+    .string()
+    .default('https://thinhhoang1.github.io/yuxivo-studio/callback.html'),
+  TIKTOK_ACCESS_TOKEN: z.string().default(''),
+  TIKTOK_REFRESH_TOKEN: z.string().default(''),
+  TIKTOK_TOKEN_EXPIRES_AT: z.string().default(''),
+  TIKTOK_OPEN_ID: z.string().default(''),
+  TIKTOK_AUTO_CROSSPOST: z.string().default('false'),
+  TIKTOK_POST_MODE: z.enum(['draft', 'direct']).default('draft'),
+  TIKTOK_PRIVACY_LEVEL: z
+    .enum([
+      'SELF_ONLY',
+      'PUBLIC_TO_EVERYONE',
+      'MUTUAL_FOLLOW_FRIENDS',
+      'FOLLOWER_OF_CREATOR',
+    ])
+    .default('SELF_ONLY'),
 
   ZALO_BOT_TOKEN: z.string().default(''),
   ZALO_BOT_API_BASE: z.string().default('https://bot-api.zaloplatforms.com'),
@@ -158,6 +183,24 @@ export interface BotConfig {
     appSecret: string;
     pageId: string;
     pageAccessToken: string;
+    isConfigured: boolean;
+  };
+  tiktok: {
+    clientKey: string;
+    clientSecret: string;
+    redirectUri: string;
+    accessToken: string;
+    refreshToken: string;
+    tokenExpiresAt: number;
+    openId: string;
+    autoCrosspost: boolean;
+    postMode: 'draft' | 'direct';
+    privacyLevel:
+      | 'SELF_ONLY'
+      | 'PUBLIC_TO_EVERYONE'
+      | 'MUTUAL_FOLLOW_FRIENDS'
+      | 'FOLLOWER_OF_CREATOR';
+    hasAppCredentials: boolean;
     isConfigured: boolean;
   };
   zalo: {
@@ -251,6 +294,28 @@ export function loadConfig(overrides?: Partial<Record<string, string>>): BotConf
       isConfigured:
         parsed.FB_PAGE_ID.trim().length > 0 &&
         parsed.FB_PAGE_ACCESS_TOKEN.trim().length > 20,
+    },
+    tiktok: {
+      clientKey: parsed.TIKTOK_CLIENT_KEY.trim(),
+      clientSecret: parsed.TIKTOK_CLIENT_SECRET.trim(),
+      redirectUri:
+        parsed.TIKTOK_REDIRECT_URI.trim() ||
+        'https://thinhhoang1.github.io/yuxivo-studio/callback.html',
+      accessToken: parsed.TIKTOK_ACCESS_TOKEN.trim(),
+      refreshToken: parsed.TIKTOK_REFRESH_TOKEN.trim(),
+      tokenExpiresAt: Number(parsed.TIKTOK_TOKEN_EXPIRES_AT) || 0,
+      openId: parsed.TIKTOK_OPEN_ID.trim(),
+      autoCrosspost: parsed.TIKTOK_AUTO_CROSSPOST.toLowerCase() === 'true',
+      postMode: parsed.TIKTOK_POST_MODE,
+      privacyLevel: parsed.TIKTOK_PRIVACY_LEVEL,
+      hasAppCredentials:
+        parsed.TIKTOK_CLIENT_KEY.trim().length > 5 &&
+        parsed.TIKTOK_CLIENT_SECRET.trim().length > 5,
+      isConfigured:
+        parsed.TIKTOK_CLIENT_KEY.trim().length > 5 &&
+        parsed.TIKTOK_CLIENT_SECRET.trim().length > 5 &&
+        (parsed.TIKTOK_ACCESS_TOKEN.trim().length > 10 ||
+          parsed.TIKTOK_REFRESH_TOKEN.trim().length > 10),
     },
     zalo: {
       botToken: parsed.ZALO_BOT_TOKEN.trim(),

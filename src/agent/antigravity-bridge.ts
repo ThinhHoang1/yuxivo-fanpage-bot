@@ -4,6 +4,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import type { BotConfig } from '../config/env.js';
+import {
+  getAgyQuotaPool,
+  isAgyPoolInCooldown,
+  isAgyQuotaExhaustedError,
+  markAgyPoolQuotaExhausted,
+} from '../core/antigravity-llm.js';
 import type { StateStore } from '../core/state-store.js';
 import type { PostDraft } from '../core/types.js';
 import { describeScheduleVi, reloadScheduleFromEnv } from '../workflows/cron-manager.js';
@@ -23,7 +29,12 @@ export type BridgeDirective =
   | { type: 'run_daily' }
   | { type: 'run_quiz'; hskLevel?: number }
   | { type: 'run_vocab'; hskLevel?: number }
-  | { type: 'run_grammar' };
+  | { type: 'run_grammar' }
+  | { type: 'run_slang_trap'; preferMode?: 'tone-trap' | 'douyin-slang' }
+  | { type: 'run_hanzi_story'; hskLevel?: number }
+  | { type: 'run_native_reel'; hskLevel?: number }
+  | { type: 'run_reflex_reel'; hskLevel?: number }
+  | { type: 'restart_bot'; afterRun?: string };
 
 export interface BridgeDraftMeta {
   title?: string;
@@ -212,6 +223,28 @@ export function extractBridgeDirectivesAndCleanReply(
     directives.push({ type: 'run_grammar' });
     return '';
   });
+  working = working.replace(/\[\[RUN_SLANG_TRAP(?::\s*([^\]]+?))?\s*\]\]/gi, (_m, arg?: string) => {
+    const t = (arg || '').trim().toLowerCase();
+    const preferMode = t.includes('tone') || t.includes('thanh') ? 'tone-trap' : t.includes('slang') || t.includes('douyin') ? 'douyin-slang' : undefined;
+    directives.push({ type: 'run_slang_trap', preferMode });
+    return '';
+  });
+  working = working.replace(/\[\[RUN_HANZI_STORY(?::\s*(\d+))?\s*\]\]/gi, (_m, lvl?: string) => {
+    directives.push({ type: 'run_hanzi_story', hskLevel: lvl ? Number(lvl) : undefined });
+    return '';
+  });
+  working = working.replace(/\[\[RUN_NATIVE_REEL(?::\s*(\d+))?\s*\]\]/gi, (_m, lvl?: string) => {
+    directives.push({ type: 'run_native_reel', hskLevel: lvl ? Number(lvl) : undefined });
+    return '';
+  });
+  working = working.replace(/\[\[RUN_REFLEX_REEL(?::\s*(\d+))?\s*\]\]/gi, (_m, lvl?: string) => {
+    directives.push({ type: 'run_reflex_reel', hskLevel: lvl ? Number(lvl) : undefined });
+    return '';
+  });
+  working = working.replace(/\[\[RESTART_BOT(?::\s*([^\]]+?))?\s*\]\]/gi, (_m, afterRun?: string) => {
+    directives.push({ type: 'restart_bot', afterRun: afterRun?.trim() || undefined });
+    return '';
+  });
 
   const { cleanReply, mediaFiles } = extractMediaFilesAndCleanReply(working, repoRoot);
   return { cleanReply, mediaFiles, directives, draftMeta };
@@ -293,9 +326,9 @@ export class AntigravityHarnessBridge {
   private buildLiveStateBlock(): string {
     this.store.reloadFromDisk();
     reloadScheduleFromEnv(this.config);
-    const pending = this.store.listDrafts('pending_approval').slice(0, 5);
+    const pending = this.store.listDrafts('pending_approval').slice(0, 6);
     const publishing = this.store.listDrafts('publishing').slice(0, 3);
-    const published = this.store.listDrafts('published').slice(0, 5);
+    const published = this.store.listDrafts('published').slice(0, 12);
     const scheduled = this.store.listDrafts('scheduled').slice(0, 3);
     const nowVn = new Intl.DateTimeFormat('vi-VN', {
       timeZone: this.config.scheduler.timezone,
@@ -318,11 +351,19 @@ export class AntigravityHarnessBridge {
     const publishedLines =
       published.length === 0
         ? ''
-        : `\n• ✅ ĐÃ ĐĂNG GẦN ĐÂY (KHÔNG ĐƯỢC ĐĂNG TRÙNG!):\n${published
-            .map(
-              (d) =>
-                `  • [${d.id}] ${d.title} -> ${d.facebookPermalink || d.facebookPostId || 'Facebook'} (${d.publishedAt || ''})`,
-            )
+        : `\n• ✅ ĐÃ ĐĂNG GẦN ĐÂY (KHÔNG ĐƯỢC ĐĂNG TRÙNG — dùng fbPostId khi cần [[DELETE_FB: <fbPostId>]]):\n${published
+            .map((d) => {
+              const vnTime = d.publishedAt
+                ? new Intl.DateTimeFormat('vi-VN', {
+                    timeZone: this.config.scheduler.timezone,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    day: '2-digit',
+                    month: '2-digit',
+                  }).format(new Date(d.publishedAt))
+                : '';
+              return `  • [${d.id}] (${d.format}/${d.mediaType}${vnTime ? ` • ${vnTime}` : ''}) ${d.title} | fbPostId=${d.facebookPostId || 'N/A'} -> ${d.facebookPermalink || ''}`;
+            })
             .join('\n')}`;
     const scheduledLines =
       scheduled.length === 0
@@ -337,7 +378,7 @@ export class AntigravityHarnessBridge {
         ? `✅ ĐÃ KẾT NỐI LIVE vào Fanpage "Học Tiếng Trung cùng Yuxivo" (Page ID: ${this.config.facebook.pageId}, Token vĩnh viễn) — hỗ trợ cả Reels <=90s lẫn Video dài >90s (tự định tuyến cổng Page /videos + check trạng thái Meta ready + khoá chống đăng trùng 3 lớp!)`
         : '⚠️ Chưa cấu hình Facebook Token'
     }
-• Engine AI chính: Antigravity CLI (${this.config.antigravity.model || 'gemini-4-neon-medium'}, 0 cần GEMINI_API_KEY) • Nguồn video: Bilibili triệu view (>=300K view) • Truyện tranh: 3 khung pastel đồng bộ assets/comic-style-ref.jpg
+• Engine AI chính: Antigravity CLI (${this.config.antigravity.model || 'gemini-4-hydrogen-medium'}, 0 cần GEMINI_API_KEY) • Nguồn video: Bilibili triệu view (>=300K view) • Truyện tranh: 3 khung pastel đồng bộ assets/comic-style-ref.jpg
 • ${describeScheduleVi(this.config).replace(/\n/g, '\n  ')}
 • Hàng đợi chờ duyệt mới nhất (${pending.length} bài):
 ${pendingLines}${publishingLines}${publishedLines}${scheduledLines}`;
@@ -352,25 +393,31 @@ ${this.buildLiveStateBlock()}
 QUY TẮC TRẢ LỜI & THỰC THI QUA ZALO (CỰC KỲ QUAN TRỌNG):
 1. Luôn trả lời bằng TIẾNG VIỆT tự nhiên, thân thiện, ngắn gọn súc tích (dễ đọc trên điện thoại Zalo).
 2. TUYỆT ĐỐI KHÔNG dùng cú pháp Markdown (không dùng **, *, ###, \`, [text](url), ---) vì Zalo hiển thị nguyên dấu sao rất xấu — chỉ viết văn bản thuần tự nhiên, emoji và dấu • khi liệt kê.
-3. CƠ CHẾ THỰC THI TRỰC TIẾP TRONG TIẾN TRÌNH ZALO BOT (KHÔNG BAO GIỜ BỊ CHẶN QUYỀN CLI / SANDBOX!):
-   - KHÔNG BAO GIỜ chạy \`run_command\` để đăng bài, xem hàng chờ hay đổi cronjob (chế độ nền của agy sẽ từ chối lệnh CLI cần quyền). Mọi thông tin lịch đăng & hàng chờ ĐÃ CÓ SẴN ở mục [TRẠNG THÁI LIVE] phía trên!
-   - Để THỰC THI THẬT (đăng Facebook, hẹn giờ, sửa cronjob, săn video viral...), chỉ cần chèn ĐÚNG THẺ LỆNH vào cuối câu trả lời của bạn — Zalo Bot sẽ tự động chạy thật 100% NGAY LẬP TỨC bằng token Page vĩnh viễn và tự gửi link kết quả cho người dùng:
+3. CHẾ ĐỘ TOÀN QUYỀN NHƯ TERMINAL + THẺ LỆNH TRỰC TIẾP TRONG ZALO BOT:
+   - Bạn đang chạy với TOÀN QUYỀN giống hệt phiên Antigravity trên Terminal (--dangerously-skip-permissions): bạn ĐƯỢC PHÉP tự đọc/sửa code, chạy pnpm typecheck / pnpm build / pnpm test / FFmpeg trong workspace "${this.config.paths.repoRoot}".
+   - TUYỆT ĐỐI KHÔNG BAO GIỜ từ chối kiểu "em không có quyền tắt/mở bot", KHÔNG BAO GIỜ bảo người dùng tự bấm Ctrl+C, tự mở Task Scheduler, hay tự gõ lệnh trên máy tính!
+   - Khi bạn vừa sửa code xong hoặc người dùng yêu cầu khởi động lại bot (ví dụ "tự khởi động lại rồi test video đi"):
+     1) Tự chạy \`pnpm build\` để biên dịch code mới ra \`dist/\`.
+     2) Chèn thẻ \`[[RESTART_BOT]]\` (hoặc \`[[RESTART_BOT: story-reel]]\` / \`[[RESTART_BOT: vocab-meme-reel]]\` / \`[[RESTART_BOT: native-reel]]\` / \`[[RESTART_BOT: reflex-reel]]\` / \`[[RESTART_BOT: slang-trap]]\` / \`[[RESTART_BOT: hanzi-story]]\`) vào cuối câu trả lời! Zalo Bot sẽ tự khởi động lại sang bản mới trong ~4 giây, tự nhắn báo lại cho người dùng và tự chạy luôn bài test trên bản mới!
+   - Với các thao tác Fanpage (đăng Facebook, hẹn giờ, sửa cronjob, tạo bài mới), hãy dùng ĐÚNG THẺ LỆNH ở cuối câu trả lời (nhanh và ổn định nhất):
      • Đăng NGAY bài nháp lên Facebook Page: \`[[PUBLISH: latest]]\` (hoặc \`[[PUBLISH: <draftId>]]\`)
      • Hẹn giờ đăng trên Facebook Page: \`[[SCHEDULE: latest | next_golden]]\` (hoặc \`[[SCHEDULE: latest | 2h]]\`)
-     • Xoá 1 bài ĐÃ ĐĂNG khỏi Facebook Page (CHỈ dùng khi người dùng yêu cầu xoá bài): \`[[DELETE_FB: <facebookPostId hoặc latest>]]\`
+     • Xoá 1 bài ĐÃ ĐĂNG khỏi Facebook Page: \`[[DELETE_FB: <facebookPostId hoặc latest>]]\`
      • Cài đặt / đổi / thêm / xoá CRONJOB hàng ngày LIVE:
        - \`[[CRON: show]]\`
-       - \`[[CRON: set 08:00:manga,12:00:vocab-meme-reel,20:15:story-reel]]\` (các loại: manga, quiz, vocab, grammar, vocab-reel, vocab-meme-reel, listening-reel, story-reel, viral-reel, agent)
-       - \`[[CRON: add 20:30:viral-reel]]\`
-       - \`[[CRON: remove 12:00]]\`
-       - \`[[CRON: clear]]\`
-       - \`[[CRON: auto on]]\` hoặc \`[[CRON: auto off]]\`
-     • Tự săn FULL video Bilibili triệu view làm Reels 9:16: \`[[RUN_VIRAL_REEL: <chủ đề>]]\` (hoặc \`[[RUN_VIRAL_REEL]]\`)
-     • Tạo Reels mở rộng từ gốc + Meme hài + 2 giọng Nữ/Nam (~20s, 0% nhãn AI): \`[[RUN_MEME_REEL: <chữ Hán gốc hoặc HSK 1-3>]]\` (hoặc \`[[RUN_MEME_REEL]]\`)
-     • Tạo Reels Luyện nghe 30s HSK nền giấy nhăn + sóng âm thật (0% nhãn AI): \`[[RUN_LISTENING_REEL: <HSK 1-3> <chủ đề>]]\` (hoặc \`[[RUN_LISTENING_REEL]]\`)
-     • Tạo Podcast Truyện Tiểu Thuyết Trung Quốc (60–80s, học đường/ngôn tình, Nam/Nữ kể trên nền Mukbang/ASMR/Gameplay + sub 3 tầng): \`[[RUN_STORY_REEL: <chủ đề> <mukbang|asmr|gameplay>]]\` (hoặc \`[[RUN_STORY_REEL]]\`)
-     • Vẽ truyện tranh 3 khung chơi chữ tiếng Trung đúng chuẩn style \`assets/comic-style-ref.jpg\` (Gấu Trúc & Vịt Trắng pastel phẳng, KHÔNG áo hoodie/logo): \`[[RUN_MANGA: <chủ đề>]]\` (hoặc \`[[RUN_MANGA]]\`)
-     • Chạy combo cả ngày / Quiz / Vocab / Grammar: \`[[RUN_DAILY]]\`, \`[[RUN_QUIZ: 2]]\`, \`[[RUN_VOCAB: 1]]\`, \`[[RUN_GRAMMAR]]\`
+       - \`[[CRON: set 00:30:listening-reel,03:00:hanzi-story,...]]\` (các loại: listening-reel, vocab-meme-reel, story-reel, motivation-reel, native-reel, reflex-reel, slang-trap, hanzi-story, manga, quiz, vocab, grammar, viral-reel, agent)
+       - \`[[CRON: add 20:00:reflex-reel]]\`, \`[[CRON: remove 12:00]]\`, \`[[CRON: clear]]\`, \`[[CRON: auto on]]\` / \`[[CRON: auto off]]\`
+     • Tạo bài mới 0% nhãn AI & gửi duyệt ngay:
+       - \`[[RUN_STORY_REEL: <chủ đề>]]\` (Podcast Gấu & Vịt hài + tiếng cười + SFX)
+       - \`[[RUN_NATIVE_REEL: <HSK 1-3>]]\` (Reels Sách giáo khoa vs Bản xứ)
+       - \`[[RUN_REFLEX_REEL: <HSK 1-3>]]\` (Reels Thử thách phản xạ 3 giây)
+       - \`[[RUN_SLANG_TRAP: <tone|slang>]]\` (Ảnh Cú lừa thanh điệu & Tiếng lóng Douyin)
+       - \`[[RUN_HANZI_STORY: <HSK 1-3>]]\` (Ảnh Chiết tự nhớ Chữ Hán siêu tốc)
+       - \`[[RUN_MEME_REEL: <chủ đề hoặc chữ gốc>]]\` (Reels 8 từ vựng trực quan AI Vision)
+       - \`[[RUN_LISTENING_REEL: <HSK 1-3> <chủ đề>]]\` (Reels Luyện nghe 30s HSK)
+       - \`[[RUN_MANGA: <chủ đề>]]\` (Truyện tranh 3 khung pastel Gấu & Vịt)
+       - \`[[RUN_VIRAL_REEL: <chủ đề>]]\`, \`[[RUN_DAILY]]\`, \`[[RUN_QUIZ: 2]]\`, \`[[RUN_VOCAB: 1]]\`, \`[[RUN_GRAMMAR]]\`
+     • Tự khởi động lại Zalo Bot (và tuỳ chọn chạy test sau khi lên bản mới): \`[[RESTART_BOT]]\` hoặc \`[[RESTART_BOT: <format>]]\`
    - Khi bạn tự vẽ 1 ảnh mới (ví dụ dùng subagent \`image-generator\` tạo Mini Quiz hay Truyện tranh 3 khung chơi chữ tiếng Trung), LUÔN đính kèm đủ 3 thẻ sau ở cuối câu trả lời để Zalo Bot gửi ảnh trực tiếp VÀ tự lưu làm bản nháp sẵn sàng đăng Facebook khi người dùng nhắn "Đăng đi":
      \`[[MEDIA: <đường dẫn tuyệt đối tới file ảnh>]]\`
      \`[[DRAFT_TITLE: <tiêu đề ngắn>]]\`
@@ -394,7 +441,7 @@ QUY TẮC TRẢ LỜI & THỰC THI QUA ZALO (CỰC KỲ QUAN TRỌNG):
    - CHỈ đăng/hẹn giờ khi người dùng xác nhận rõ ràng.
    - ĐỔI BÀI: Khi người dùng chê clip cũ hoặc bảo đổi clip → dùng \`[[RUN_VIRAL_REEL]]\` săn clip Bilibili triệu view mới hoàn toàn, không dựng lại link cũ.
    - TRUYỆN TRANH 3 KHUNG: Khi người dùng yêu cầu vẽ truyện tranh/manga → LUÔN dùng thẻ \`[[RUN_MANGA: <chủ đề>]]\` để chạy đúng bộ vẽ 3 khung dọc pastel phẳng đồng bộ 100% ảnh mẫu \`assets/comic-style-ref.jpg\` (TUYỆT ĐỐI không tự bịa style khác hay 4 khung).
-   - MODEL AI: Hệ thống đang chạy trực tiếp Antigravity CLI (\`${this.config.antigravity.model || 'gemini-4-neon-medium'}\`), không phụ thuộc GEMINI_API_KEY.
+   - MODEL AI: Hệ thống đang chạy trực tiếp Antigravity CLI (\`${this.config.antigravity.model || 'gemini-4-hydrogen-medium'}\`), không phụ thuộc GEMINI_API_KEY.
 
 TIN NHẮN CỦA NGƯỜI DÙNG TỪ ZALO:
 ${userMessage}`;
@@ -434,10 +481,14 @@ ${userMessage}`;
     const existingConvId = this.store.getAntigravityConversationId(chatId);
 
     const promptText = existingConvId
-      ? `${this.buildLiveStateBlock()}\n\n[Lưu ý thực thi: KHÔNG gọi run_command cho đăng bài/xoá bài/cron và KHÔNG gọi image-generator cho Quiz/Từ vựng/Ngữ pháp (để tránh nhãn AI trên Facebook!). Chỉ cần chèn thẻ [[PUBLISH: latest]], [[SCHEDULE: latest | next_golden]], [[DELETE_FB: <postId>]], [[CRON: ...]], [[RUN_MANGA: ...]], [[RUN_QUIZ: 2]], [[RUN_VOCAB: 1]], [[RUN_GRAMMAR]], [[RUN_MEME_REEL: ...]], [[RUN_LISTENING_REEL: ...]], [[RUN_STORY_REEL: ...]], [[RUN_VIRAL_REEL: ...]] vào cuối câu trả lời để Zalo Bot thực thi trực tiếp.]\n\n[Tin nhắn từ Zalo] ${userMessage}`
+      ? `${this.buildLiveStateBlock()}\n\n[Lưu ý toàn quyền: Bạn có toàn quyền sửa code/build như terminal. TUYỆT ĐỐI không bảo người dùng bấm Ctrl+C hay mở Task Scheduler — sau khi build xong chỉ cần chèn [[RESTART_BOT]] (hoặc [[RESTART_BOT: story-reel]]) để tự khởi động lại! Thẻ lệnh trực tiếp: [[PUBLISH: latest]], [[SCHEDULE: latest | next_golden]], [[DELETE_FB: <postId>]], [[CRON: ...]], [[RUN_SLANG_TRAP]], [[RUN_HANZI_STORY]], [[RUN_NATIVE_REEL]], [[RUN_REFLEX_REEL]], [[RUN_STORY_REEL: ...]], [[RUN_MEME_REEL: ...]], [[RUN_LISTENING_REEL: ...]], [[RUN_MANGA: ...]], [[RESTART_BOT]].]\n\n[Tin nhắn từ Zalo] ${userMessage}`
       : this.buildBootstrapPrompt(userMessage);
 
-    const buildArgs = (convIdToUse: string | null, prompt: string): string[] => {
+    const buildArgs = (
+      convIdToUse: string | null,
+      prompt: string,
+      modelOverride?: string,
+    ): string[] => {
       const a: string[] = [
         '--output-format',
         'json',
@@ -445,14 +496,19 @@ ${userMessage}`;
         '--print-timeout',
         `${this.config.antigravity.timeoutSeconds}s`,
       ];
+      // Grant full autonomous tool execution (code edits, pnpm build, FFmpeg) inside Zalo chat just like terminal!
+      if (!process.env.VITEST && process.env.FANPAGE_ANTIGRAVITY_SAFE_MODE !== 'true') {
+        a.push('--dangerously-skip-permissions');
+      }
       if (this.config.antigravity.mode && this.config.antigravity.mode !== 'auto') {
         a.push('--mode', this.config.antigravity.mode);
       }
       if (convIdToUse) {
         a.push('--conversation', convIdToUse);
       }
-      if (this.config.antigravity.model) {
-        a.push('--model', this.config.antigravity.model);
+      const selectedModel = modelOverride ?? this.config.antigravity.model;
+      if (selectedModel) {
+        a.push('--model', selectedModel);
       }
       if (this.config.antigravity.effort) {
         a.push('--effort', this.config.antigravity.effort);
@@ -461,7 +517,21 @@ ${userMessage}`;
       return a;
     };
 
-    const args = buildArgs(existingConvId ?? null, promptText);
+    // Ordered cross-pool failover: configured model first -> Hydrogen variants -> separate Claude quota pool
+    const primaryModel = this.config.antigravity.model || 'gemini-4-hydrogen-medium';
+    const candidateModels = [
+      ...new Set([
+        primaryModel,
+        'gemini-4-hydrogen-medium',
+        'gemini-4-hydrogen-low',
+        'gemini-4-hydrogen-high',
+        'claude-sonnet-5-5-medium',
+        'claude-sonnet-5-5-low',
+      ]),
+    ].filter((m) => !isAgyPoolInCooldown(getAgyQuotaPool(m || 'gemini-4-hydrogen-medium')));
+
+    const modelsToTry =
+      candidateModels.length > 0 ? candidateModels : ['gemini-4-hydrogen-medium', 'claude-sonnet-5-5-medium'];
 
     const heartbeatTimer = onHeartbeat
       ? setInterval(() => {
@@ -471,37 +541,76 @@ ${userMessage}`;
 
     try {
       const timeoutMs = (this.config.antigravity.timeoutSeconds + 15) * 1000;
-      let stdout = '';
-      try {
-        ({ stdout } = await this.runner(
-          this.config.antigravity.cliPath,
-          args,
-          this.config.paths.repoRoot,
-          timeoutMs,
-        ));
-      } catch (firstErr) {
-        const msg = (firstErr as Error).message || '';
-        // If resuming a stale conversation failed (and NOT an account eligibility block), start a clean session once!
-        if (existingConvId && !/Eligibility check failed|Verify your account/i.test(msg)) {
-          await this.store.setAntigravityConversationId(chatId, null);
-          const freshArgs = buildArgs(null, this.buildBootstrapPrompt(userMessage));
-          ({ stdout } = await this.runner(
+      let parsed: AgyJsonOutput | null = null;
+      let lastErr: unknown = null;
+      let activeConvId: string | null = existingConvId ?? null;
+
+      for (const candidateModel of modelsToTry) {
+        const pool = getAgyQuotaPool(candidateModel || 'gemini-4-hydrogen-medium');
+        if (isAgyPoolInCooldown(pool)) continue;
+
+        const runWithModel = async (convId: string | null): Promise<AgyJsonOutput> => {
+          const currentPrompt = convId ? promptText : this.buildBootstrapPrompt(userMessage);
+          const modelArgs = buildArgs(convId, currentPrompt, candidateModel || undefined);
+          const { stdout } = await this.runner(
             this.config.antigravity.cliPath,
-            freshArgs,
+            modelArgs,
             this.config.paths.repoRoot,
             timeoutMs,
-          ));
-        } else {
+          );
+          const out = parseAgyJsonOutput(stdout);
+          if (out.status && out.status !== 'SUCCESS') {
+            throw new Error(out.error || `Antigravity CLI trả về trạng thái ${out.status}`);
+          }
+          return out;
+        };
+
+        try {
+          parsed = await runWithModel(activeConvId);
+          break;
+        } catch (firstErr) {
+          const msg = (firstErr as Error).message || '';
+          if (isAgyQuotaExhaustedError(msg)) {
+            console.warn(
+              `[AntigravityBridge] Pool ${pool} (${candidateModel || 'default'}) hết quota 429 -> tự động chuyển sang pool dự phòng!`,
+            );
+            markAgyPoolQuotaExhausted(pool, 30 * 60 * 1000);
+            lastErr = firstErr;
+            continue;
+          }
+          if (/invalid model selection|not recognized as a known model/i.test(msg)) {
+            console.warn(
+              `[AntigravityBridge] Model ${candidateModel || 'default'} không còn khả dụng -> thử model dự phòng tiếp theo!`,
+            );
+            lastErr = firstErr;
+            continue;
+          }
+          // If resuming a stale conversation failed (and NOT quota/eligibility block), retry clean session once!
+          if (activeConvId && !/Eligibility check failed|Verify your account/i.test(msg)) {
+            await this.store.setAntigravityConversationId(chatId, null);
+            activeConvId = null;
+            try {
+              parsed = await runWithModel(null);
+              break;
+            } catch (freshErr) {
+              const freshMsg = (freshErr as Error).message || '';
+              if (isAgyQuotaExhaustedError(freshMsg)) {
+                markAgyPoolQuotaExhausted(pool, 30 * 60 * 1000);
+                lastErr = freshErr;
+                continue;
+              }
+              throw freshErr;
+            }
+          }
           throw firstErr;
         }
       }
 
-      const parsed = parseAgyJsonOutput(stdout);
-      if (parsed.status && parsed.status !== 'SUCCESS') {
-        throw new Error(parsed.error || `Antigravity CLI trả về trạng thái ${parsed.status}`);
+      if (!parsed) {
+        throw lastErr ?? new Error('Antigravity CLI không phản hồi được trên mọi pool model.');
       }
 
-      const convId = parsed.conversation_id || existingConvId || '';
+      const convId = parsed.conversation_id || activeConvId || '';
       if (convId && convId !== existingConvId) {
         await this.store.setAntigravityConversationId(chatId, convId);
       }

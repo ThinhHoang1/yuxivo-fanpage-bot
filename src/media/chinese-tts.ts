@@ -7,6 +7,7 @@ const execFileAsync = promisify(execFile);
 
 export const CHINESE_FEMALE_VOICE = 'zh-CN-XiaoxiaoNeural';
 export const CHINESE_MALE_VOICE = 'zh-CN-YunxiNeural';
+export const VIETNAMESE_FEMALE_VOICE = 'vi-VN-HoaiMyNeural';
 
 export interface SynthesizedClip {
   audioPath: string;
@@ -282,6 +283,8 @@ export async function synthesizeTimedListeningTrack(params: {
   outWavPath: string;
   tmpDir: string;
   voice?: string;
+  voices?: string[];
+  pitches?: Array<string | undefined>;
   rate?: string;
   leadInSec?: number;
   pauseBetweenSec?: number;
@@ -335,7 +338,8 @@ export async function synthesizeTimedListeningTrack(params: {
           const idx = start + offset;
           return synthesizeChineseUtterance({
             text: phrase,
-            voice,
+            voice: params.voices?.[idx] ?? voice,
+            pitch: params.pitches?.[idx],
             rate,
             outWavPath: clipPaths[idx],
             tmpDir: params.tmpDir,

@@ -5,3 +5,6 @@ dist/
 data/*
 !data/.gitkeep
 *.log
+artifacts/
+runtime/
+*.part

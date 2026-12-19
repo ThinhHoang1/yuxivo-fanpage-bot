@@ -22,10 +22,18 @@ export interface ComicSpeechBubble {
   fontSizePx?: number;
 }
 
+export interface ComicKnowledgeFooter {
+  zh: string;
+  pinyin: string;
+  literalVi: string;
+  realMeaningVi: string;
+}
+
 export interface ComposeComicStripOptions {
   rawArtworkPath: string;
   outputPath: string;
   bubbles: ComicSpeechBubble[];
+  knowledgeFooter?: ComicKnowledgeFooter;
   showBrandStamp?: boolean;
   brandName?: string;
   brandSubtext?: string;
@@ -67,13 +75,20 @@ export async function composeThreePanelComicStrip(
       config.brand.handle.replace(/^@/, 'fb.com/'),
   );
 
+  const hasFooter = Boolean(
+    options.knowledgeFooter &&
+      options.knowledgeFooter.zh.trim() &&
+      options.knowledgeFooter.realMeaningVi.trim(),
+  );
   const canvasWidth = 1080;
-  const canvasHeight = 1440;
+  const artHeight = 1440;
+  const footerHeight = hasFooter ? 132 : 0;
+  const canvasHeight = artHeight + footerHeight;
 
   const bubbleHtml = options.bubbles
     .filter((b) => b.text.trim().length > 0)
     .map((b) => {
-      // Panel vertical bands on a 3-panel stacked 3:4 sheet (1080x1440)
+      // Panel vertical bands inside the 1080x1440 artwork stage
       const panelTopPct = b.panel === 1 ? 3.2 : b.panel === 2 ? 35.6 : 67.6;
       const topPct =
         b.vertical === 'bottom' ? panelTopPct + 15 : panelTopPct;
@@ -125,6 +140,20 @@ export async function composeThreePanelComicStrip(
   </div>`
     : '';
 
+  const footerHtml =
+    hasFooter && options.knowledgeFooter
+      ? `<div class="knowledge-footer">
+           <div class="kf-word">
+             <div class="kf-zh">${escapeHtml(options.knowledgeFooter.zh.trim())}</div>
+             <div class="kf-py">${escapeHtml(options.knowledgeFooter.pinyin.trim())}</div>
+           </div>
+           <div class="kf-meanings">
+             <div class="kf-row kf-lit"><span class="kf-tag kf-tag-lit">Nghĩa dễ nhầm</span><span>${escapeHtml(options.knowledgeFooter.literalVi.trim())}</span></div>
+             <div class="kf-row kf-real"><span class="kf-tag kf-tag-real">Nghĩa thật</span><span>${escapeHtml(options.knowledgeFooter.realMeaningVi.trim())}</span></div>
+           </div>
+         </div>`
+      : '';
+
   const html = `<!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -140,6 +169,12 @@ export async function composeThreePanelComicStrip(
     font-family: "Be Vietnam Pro", "Nunito", "Segoe UI", "Arial Rounded MT Bold", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
+  .art-stage {
+    position: relative;
+    width: ${canvasWidth}px;
+    height: ${artHeight}px;
+    overflow: hidden;
+  }
   .artwork {
     position: absolute;
     inset: 0;
@@ -148,6 +183,69 @@ export async function composeThreePanelComicStrip(
     object-fit: contain;
     display: block;
   }
+  .knowledge-footer {
+    width: ${canvasWidth}px;
+    height: ${footerHeight}px;
+    padding: 12px 34px 16px;
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .kf-word {
+    flex-shrink: 0;
+    background: #FEF3C7;
+    border: 3.5px solid #36241B;
+    border-radius: 18px;
+    padding: 10px 22px;
+    text-align: center;
+    min-width: 240px;
+    box-shadow: 0 3px 0 rgba(54, 36, 27, 0.16);
+  }
+  .kf-zh {
+    font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    font-size: 32px;
+    font-weight: 900;
+    color: #2A1D16;
+    line-height: 1.1;
+  }
+  .kf-py {
+    font-size: 19px;
+    font-weight: 800;
+    color: #047857;
+    margin-top: 3px;
+  }
+  .kf-meanings {
+    flex: 1;
+    background: #F8FAF8;
+    border: 3.5px solid #36241B;
+    border-radius: 18px;
+    padding: 10px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 3px 0 rgba(54, 36, 27, 0.14);
+  }
+  .kf-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 800;
+    color: #2A1D16;
+    line-height: 1.2;
+  }
+  .kf-tag {
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 900;
+    padding: 3px 10px;
+    border-radius: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .kf-tag-lit { background: #FEE2E2; color: #B91C1C; }
+  .kf-tag-real { background: #D1FAE5; color: #065F46; }
   .bubble-wrap {
     position: absolute;
     z-index: 10;
@@ -209,9 +307,12 @@ export async function composeThreePanelComicStrip(
 </style>
 </head>
 <body>
-  <img class="artwork" src="${artUri}" alt="Yuxivo Comic Strip" />
-  ${bubbleHtml}
-  ${brandStampHtml}
+  <div class="art-stage">
+    <img class="artwork" src="${artUri}" alt="Yuxivo Comic Strip" />
+    ${bubbleHtml}
+    ${brandStampHtml}
+  </div>
+  ${footerHtml}
 </body>
 </html>`;
 

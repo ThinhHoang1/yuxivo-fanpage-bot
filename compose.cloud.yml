@@ -1,0 +1,16 @@
+services:
+  yuxivo-bot:
+    image: yuxivo-bot:cloud
+    build:
+      context: .
+      dockerfile: Dockerfile.cloud
+    restart: unless-stopped
+    init: true
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      FANPAGE_DATA_DIR: /workspace/data
+      FANPAGE_CHROME_PATH: /usr/bin/chromium
+      FANPAGE_AGENT_BACKEND: gemini
+    volumes:
+      - ./runtime/data:/workspace/data
+      - ./runtime/bot.env:/workspace/.env

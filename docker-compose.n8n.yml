@@ -1,0 +1,69 @@
+services:
+  yuxivo-n8n:
+    container_name: yuxivo-n8n
+    image: n8nio/n8n:3.6.2-35068e8-debian
+    restart: unless-stopped
+    env_file:
+      - ./data/n8n-runtime.env
+    environment:
+      TZ: Asia/Bangkok
+      GENERIC_TIMEZONE: Asia/Bangkok
+      N8N_HOST: localhost
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+      N8N_EDITOR_BASE_URL: http://localhost:5678/
+      WEBHOOK_URL: http://localhost:5678/
+      N8N_SECURE_COOKIE: "false"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+      EXECUTIONS_TIMEOUT: "1800"
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - yuxivo_n8n_data:/home/node/.n8n
+    depends_on:
+      yuxivo-worker:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:5678/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  yuxivo-worker:
+    container_name: yuxivo-video-worker
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    image: yuxivo-video-worker:local
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Bangkok
+      YUXIVO_HOST_ROOT: D:/Yuxivo-Fanpage-Bot
+      YUXIVO_WORKER_PORT: "8090"
+    volumes:
+      - ./data:/workspace/data
+      - ./.env:/workspace/.env:ro
+    expose:
+      - "8090"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8090/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  yuxivo_n8n_data:
+    name: yuxivo_n8n_data

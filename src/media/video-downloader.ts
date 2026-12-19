@@ -418,10 +418,25 @@ interface BilibiliFeedItem {
   rcmd_reason?: { content?: string };
 }
 
+export function isInstrumentalOrNonVocalTitle(title: string, category = ''): boolean {
+  const haystack = `${category} ${title}`.trim();
+  return /纯音乐|无歌词|无人声|钢琴曲|纯演奏|演奏|器乐|独奏|合奏|古筝|二胡|笛子|小提琴|大提琴|萨克斯|纯伴奏|伴奏|bgm|踩点|混剪|催泪短片|情感短片|微电影|短剧|故事|漫画|小说|书评|解说|盘点/i.test(
+    haystack,
+  );
+}
+
+export function isVocalSingingTitle(title: string, category = '', desc = ''): boolean {
+  const haystack = `${category} ${title} ${desc}`.trim();
+  if (isInstrumentalOrNonVocalTitle(title, category)) return false;
+  return /唱歌|合唱|弹唱|翻唱|清唱|演唱|开口跪|街头歌手|路人合唱|校园歌手|宿舍唱歌|教室唱歌|操场唱歌|音乐现场|现场版|声乐|主唱|飙高音|情歌对唱|路人.*唱|街头.*唱|校园.*唱|现场.*唱|歌手.*现场|\blive\b/i.test(
+    haystack,
+  );
+}
+
 /**
  * Fetches LIVE mega-viral Chinese videos (300K to 50M+ views, cross-posted by top China/Douyin/Bilibili
  * creators) across Bilibili's public viral feeds in parallel (Popular + Weekly Must-Watch + Top 100 Ranking +
- * Hall of Fame Precious) — ZERO YouTube dependency, ZERO login/CAPTCHA required!
+ * Hall of Fame Precious + Music/Vocal/Live Singing rankings when `singingOnly` is enabled).
  */
 export async function searchBilibiliPopularChineseVideos(options?: {
   topicKeywords?: string[];
@@ -429,11 +444,15 @@ export async function searchBilibiliPopularChineseVideos(options?: {
   maxDurationSec?: number;
   maxPages?: number;
   minViewCount?: number;
+  singingOnly?: boolean;
+  strictTopicMatch?: boolean;
 }): Promise<WatchlistVideoCandidate[]> {
   const minDurationSec = options?.minDurationSec ?? 35;
   const maxDurationSec = options?.maxDurationSec ?? 260;
   const maxPages = Math.max(1, Math.min(8, options?.maxPages ?? 6));
-  const minViewCount = options?.minViewCount ?? 300_000;
+  const singingOnly = Boolean(options?.singingOnly);
+  const strictTopicMatch = Boolean(options?.strictTopicMatch) || singingOnly;
+  const minViewCount = options?.minViewCount ?? (singingOnly ? 80_000 : 300_000);
   const rawKeywords = (options?.topicKeywords ?? []).map((k) => k.trim()).filter(Boolean);
   const realLifeDefaultRegex =
     /出行|旅游|旅行|越南|中国|重庆|北京|上海|成都|哈尔滨|云南|新疆|西藏|广州|衡阳|美食|探店|街头|夜市|小吃|老外|外国人|乡村|高铁|景区|古镇|火锅|打卡|唱歌|合唱|弹唱|校园|教室|宿舍|吉他|现场|翻唱|路人|音乐现场|搞笑|反转|日常|生活|吃播|美食制作|美食测评|人间|温暖|感动|记录|vlog|实拍/i;
@@ -455,8 +474,15 @@ export async function searchBilibiliPopularChineseVideos(options?: {
     }
   };
 
-  // Query Popular pages + Top 100 Ranking + Hall of Fame Precious + latest 2 Weekly Must-Watch episodes in parallel
+  // Query Music/Cover/Live Singing rankings FIRST when singingOnly is set, plus Popular/Precious feeds
   const feedUrls: string[] = [
+    ...(singingOnly
+      ? [
+          'https://api.bilibili.com/x/web-interface/ranking/v2?rid=31&type=all', // 翻唱 (Cover singing)
+          'https://api.bilibili.com/x/web-interface/ranking/v2?rid=29&type=all', // 音乐现场 (Live singing)
+          'https://api.bilibili.com/x/web-interface/ranking/v2?rid=3&type=all',  // 音乐 (Music Top 100)
+        ]
+      : []),
     ...Array.from(
       { length: maxPages },
       (_, idx) => `https://api.bilibili.com/x/web-interface/popular?ps=50&pn=${idx + 1}`,
@@ -505,6 +531,7 @@ export async function searchBilibiliPopularChineseVideos(options?: {
       if (isLikelyMultiPartClip(v.title)) continue;
       if (isLikelyStaticMusicVideo(v.title)) continue;
       if (isBilibiliNonLiveActionNoise(v.title, v.tname ?? '')) continue;
+      if (singingOnly && !isVocalSingingTitle(v.title, v.tname ?? '', v.desc ?? '')) continue;
 
       const haystack = [v.tname, v.title, v.desc, v.rcmd_reason?.content]
         .filter(Boolean)
@@ -513,8 +540,11 @@ export async function searchBilibiliPopularChineseVideos(options?: {
       const keywordMatches = rawKeywords.filter((kw) =>
         haystack.toLowerCase().includes(kw.toLowerCase()),
       ).length;
-      const matchesTopic =
-        keywordMatches > 0 || realLifeDefaultRegex.test(haystack);
+      const matchesTopic = strictTopicMatch
+        ? singingOnly
+          ? true // Already strictly verified by isVocalSingingTitle above
+          : keywordMatches > 0
+        : keywordMatches > 0 || realLifeDefaultRegex.test(haystack);
 
       if (!matchesTopic) continue;
 

@@ -610,10 +610,85 @@ export class VideoTranscriber {
   }
 
   /**
+   * Fast 40s acoustic vocal gate via local Whisper (`language=zh`) to prevent instrumental/BGM-only
+   * storytelling videos with burned-in text from passing as spoken/sung Mandarin!
+   */
+  private async verifyAcousticMandarinVocals(params: {
+    videoPath: string;
+    startSec: number;
+    durationSec: number;
+    tmpDir: string;
+  }): Promise<{ checked: boolean; hasRealVocals: boolean; hanziCount: number }> {
+    const models = this.resolveWhisperModels();
+    if (!models) return { checked: false, hasRealVocals: true, hanziCount: 0 };
+
+    const sampleStart = params.startSec + Math.min(10, Math.max(0, params.durationSec * 0.12));
+    const sampleDur = Math.min(40, Math.max(12, params.durationSec - (sampleStart - params.startSec)));
+    const srtOut = path.join(params.tmpDir, `vocal_gate_${Date.now()}.srt`);
+    const filterParts = [
+      `model='${escapeFfmpegFilterPath(models.modelPath)}'`,
+      ...(models.vadPath
+        ? [
+            `vad_model='${escapeFfmpegFilterPath(models.vadPath)}'`,
+            'vad_threshold=0.22',
+            'vad_min_silence_duration=0.20',
+          ]
+        : []),
+      'language=zh',
+      'queue=12',
+      'max_len=36',
+      'format=srt',
+      `destination='${escapeFfmpegFilterPath(srtOut)}'`,
+    ];
+    try {
+      await execFileAsync(
+        'ffmpeg',
+        [
+          '-y',
+          '-ss',
+          sampleStart.toFixed(2),
+          '-i',
+          params.videoPath,
+          '-t',
+          sampleDur.toFixed(2),
+          '-vn',
+          '-af',
+          `whisper=${filterParts.join(':')}`,
+          '-f',
+          'null',
+          '-',
+        ],
+        { shell: false, timeout: 45_000, maxBuffer: 6 * 1024 * 1024 },
+      );
+      if (!fs.existsSync(srtOut)) {
+        return { checked: true, hasRealVocals: false, hanziCount: 0 };
+      }
+      const cues = parseSrtContent(fs.readFileSync(srtOut, 'utf8'));
+      const hallucinationRegex =
+        /谢谢观看|感谢观看|请不吝点赞|点赞订阅|字幕由|优优独播|中文字幕|纯音乐|音乐播放|订阅本频道|未经作者允许/i;
+      const cleanText = cues
+        .map((c) => c.text.trim())
+        .filter((t) => t.length > 0 && !hallucinationRegex.test(t))
+        .join('');
+      const hanziMatches = cleanText.match(/[\u4e00-\u9fff]/g) ?? [];
+      const hanziCount = hanziMatches.length;
+      return {
+        checked: true,
+        hasRealVocals: cues.length >= 2 && hanziCount >= 10,
+        hanziCount,
+      };
+    } catch {
+      return { checked: false, hasRealVocals: true, hanziCount: 0 };
+    } finally {
+      if (fs.existsSync(srtOut)) fs.rmSync(srtOut, { force: true });
+    }
+  }
+
+  /**
    * TIER 1 — 2-PASS PRO SUBTEAM PIPELINE (Zero drift + Soulful cohesive Vietnamese):
    *   Pass 1 (Precision Frame+Audio OCR): 3fps (0.33s) undistorted contact sheets + Whisper acoustic anchors
    *           in small 16s parallel chunks extract ONLY exact `{ startSec, endSec, zh }` (zero translation distraction!).
-   *   Pass 2 (Full-Story Vietnamese Localization): ONE single `gemini-4-neon-medium` pure-text call reads the
+   *   Pass 2 (Full-Story Vietnamese Localization): ONE single `gemini-4-hydrogen-medium` pure-text call reads the
    *           COMPLETE script from start to finish and crafts natural, witty, 100%-consistent Vietnamese subtitles,
    *           Pinyin, hook title, caption & vocab highlights without breaking creator timecodes!
    */
@@ -723,7 +798,7 @@ Trả về JSON duy nhất:
         const raw = await this.callMultimodalJson({
           prompt: ocrPrompt,
           mediaFiles: chunk.files,
-          model: 'gemini-4-neon-medium',
+          model: 'gemini-4-hydrogen-medium',
           buildGeminiParts: () => [
             ...chunk.files.map((p) => ({
               inlineData: {
@@ -825,9 +900,9 @@ Trả về JSON duy nhất:
 }`;
 
       console.log(
-        `✨ [Pro Subteam Localization] Đang Việt hoá trọn bộ ${mergedTimeline.length} câu toàn kịch bản bằng Gemini 4 Neon (1 lượt duy nhất)...`,
+        `✨ [Pro Subteam Localization] Đang Việt hoá trọn bộ ${mergedTimeline.length} câu toàn kịch bản bằng Gemini 4 Hydrogen (1 lượt duy nhất)...`,
       );
-      const localizedRaw = await this.callTextJson(localizationPrompt, 'gemini-4-neon-medium', 120);
+      const localizedRaw = await this.callTextJson(localizationPrompt, 'gemini-4-hydrogen-medium', 120);
       const localized = JSON.parse(stripFences(localizedRaw)) as {
         hookTitleVi?: string;
         summaryVi?: string;
@@ -991,6 +1066,21 @@ Trả về JSON duy nhất:
     };
 
     if (!this.hasAiEngine() || !hasAudio) {
+      return fallback;
+    }
+
+    // ACOUSTIC VOCAL GATE: Reject instrumental / BGM-only text-story videos BEFORE Tier 1 Visual OCR
+    // ever reads burned-in screen text and mistakenly treats a silent/instrumental clip as spoken/sung Mandarin!
+    const vocalGate = await this.verifyAcousticMandarinVocals({
+      videoPath,
+      startSec,
+      durationSec,
+      tmpDir,
+    });
+    if (vocalGate.checked && !vocalGate.hasRealVocals) {
+      console.warn(
+        `🔇 [Acoustic Vocal Gate] Không nghe thấy giọng nói/hát tiếng Trung thật trong audio (${vocalGate.hanziCount} chữ Hán / 40s mẫu) -> từ chối video nhạc không lời/câm!`,
+      );
       return fallback;
     }
 
@@ -1412,7 +1502,7 @@ Trả về JSON duy nhất:
    */
   private async callTextJson(
     prompt: string,
-    model = 'gemini-4-neon-medium',
+    model = 'gemini-4-hydrogen-medium',
     timeoutSec = 120,
   ): Promise<string> {
     let agyErr: unknown = null;
@@ -1457,7 +1547,7 @@ Trả về JSON duy nhất:
     if (isAntigravityDirectEnabled(this.config)) {
       try {
         console.log(
-          `🧠 [VideoTranscriber] Dùng Antigravity CLI trực tiếp (${params.model || 'gemini-4-neon-medium'}, 0 API key) trên ${params.mediaFiles.length} file media...`,
+          `🧠 [VideoTranscriber] Dùng Antigravity CLI trực tiếp (${params.model || 'gemini-4-hydrogen-medium'}, 0 API key) trên ${params.mediaFiles.length} file media...`,
         );
         const raw = await runAntigravityJsonPrompt({
           config: this.config,

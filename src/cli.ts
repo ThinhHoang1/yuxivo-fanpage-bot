@@ -20,6 +20,8 @@ import {
   searchViralChineseVideos,
 } from './media/video-downloader.js';
 import { TelegramApprovalBot } from './telegram/approval-bot.js';
+import { TikTokClient, type TikTokPostMode, type TikTokPrivacyLevel } from './tiktok/tiktok-client.js';
+import { TikTokStudioBridgeServer } from './tiktok/tiktok-studio-server.js';
 import { FanpageOrchestrator } from './workflows/orchestrator.js';
 import {
   addScheduleSlot,
@@ -90,7 +92,7 @@ Tạo nội dung & AI Agent:
                                     Tạo Reels 30s Luyện nghe HSK giấy nhăn + sóng âm thật
   story-reel [--bg mukbang|asmr|gameplay] [--narrator female|male] [--topic "..."]
                                     Tạo Podcast Truyện Trung Quốc (60-80s + nền Mukbang/ASMR/Game)
-  reel <url-hoac-mp4> [--start 0] [--max 60]
+  reel <url-hoac-mp4> [--start 0] [--max 360] [--dub]
                                     Lấy video Trung Quốc -> sub 3 dòng Hán/Pinyin/Việt -> Reels 9:16
   calendar                          AI lập lịch nội dung 7 ngày
 
@@ -219,6 +221,17 @@ async function main(): Promise<void> {
 
       case 'bot': {
         await previewServer.start();
+        let tiktokBridge: TikTokStudioBridgeServer | null = null;
+        if (config.tiktok.hasAppCredentials) {
+          try {
+            tiktokBridge = new TikTokStudioBridgeServer(config, orchestrator.tiktok, 4322);
+            const ttUrl = await tiktokBridge.start();
+            console.log(`🎵 TikTok Studio Multi-Channel Bridge đang chạy sẵn tại ${ttUrl}`);
+          } catch (err) {
+            console.warn(`⚠️ Không mở được TikTok Studio Bridge cổng 4322: ${(err as Error).message}`);
+            tiktokBridge = null;
+          }
+        }
         const scheduler = new FanpageScheduler(config, orchestrator, agent, approvalChannel);
         scheduler.start();
 
@@ -227,6 +240,7 @@ async function main(): Promise<void> {
           scheduler.stop();
           approvalChannel.stop();
           previewServer.stop();
+          if (tiktokBridge) await tiktokBridge.close().catch(() => {});
           await orchestrator.close();
           process.exit(0);
         };
@@ -522,6 +536,7 @@ async function main(): Promise<void> {
               maxDurationSec: Math.min(maxDurationSec, Math.ceil(picked.durationSec ?? maxDurationSec) + 2),
               requireSpokenMandarin: true,
               rejectStaticVideo: true,
+              dubVietnamese: hasFlag(args, 'dub'),
               agentTrace: [
                 `Săn FULL clip siêu viral (${(picked.viewCount ?? 0).toLocaleString()} views, ${picked.durationSec}s, ${picked.publishedAt ?? 'mới nhất'}): ${picked.url}`,
               ],
@@ -567,10 +582,48 @@ async function main(): Promise<void> {
           ...(isUrl ? { sourceUrl: target } : { localVideoPath: path.resolve(target) }),
           startSec,
           maxDurationSec,
+          dubVietnamese: hasFlag(args, 'dub'),
         });
-        console.log(`✅ Đã dựng FULL Reels 9:16 thành công: ${draft.id}`);
+        console.log(`✅ Đã dựng FULL Reels 9:16${hasFlag(args, 'dub') ? ' + lồng tiếng Việt' : ''} thành công: ${draft.id}`);
         console.log(`🎥 Video đầu ra: ${draft.mediaPaths[0]}`);
         console.log(`📝 Chi tiết: ${draft.aiReviewNotes}`);
+        if (shouldNotify) await approvalChannel.sendDraftForApproval(draft);
+        break;
+      }
+
+      case 'slang-trap': {
+        const modeRaw = getFlag(args, 'mode');
+        const preferMode = modeRaw === 'tone-trap' || modeRaw === 'douyin-slang' ? modeRaw : undefined;
+        console.log('😂 Đang tạo ảnh Cú lừa thanh điệu / Tiếng lóng Douyin (0 nhãn AI)...');
+        const draft = await orchestrator.createSlangTrapDraft({ preferMode });
+        console.log(`✅ Đã tạo: ${draft.id} | ${draft.title} | ${draft.mediaPaths[0]}`);
+        if (shouldNotify) await approvalChannel.sendDraftForApproval(draft);
+        break;
+      }
+
+      case 'hanzi-story': {
+        const hskLevel = getFlag(args, 'hsk') ? Number(getFlag(args, 'hsk')) : 1;
+        console.log(`✍️ Đang tạo ảnh Chiết tự nhớ Chữ Hán HSK ${hskLevel} (0 nhãn AI)...`);
+        const draft = await orchestrator.createHanziStoryDraft({ hskLevel });
+        console.log(`✅ Đã tạo: ${draft.id} | ${draft.title} | ${draft.mediaPaths[0]}`);
+        if (shouldNotify) await approvalChannel.sendDraftForApproval(draft);
+        break;
+      }
+
+      case 'native-reel': {
+        const hskLevel = getFlag(args, 'hsk') ? Number(getFlag(args, 'hsk')) : 2;
+        console.log(`🔥 Đang dựng Reels Sách giáo khoa vs. Bản xứ HSK ${hskLevel} (GPU)...`);
+        const draft = await orchestrator.createNativeVsTextbookReelDraft({ hskLevel });
+        console.log(`✅ Đã tạo: ${draft.id} | ${draft.title} | ${draft.mediaPaths[0]}`);
+        if (shouldNotify) await approvalChannel.sendDraftForApproval(draft);
+        break;
+      }
+
+      case 'reflex-reel': {
+        const hskLevel = getFlag(args, 'hsk') ? Number(getFlag(args, 'hsk')) : 1;
+        console.log(`⚡ Đang dựng Reels Thử thách Phản xạ 3 giây HSK ${hskLevel} (GPU)...`);
+        const draft = await orchestrator.createReflexChallengeReelDraft({ hskLevel });
+        console.log(`✅ Đã tạo: ${draft.id} | ${draft.title} | ${draft.mediaPaths[0]}`);
         if (shouldNotify) await approvalChannel.sendDraftForApproval(draft);
         break;
       }
@@ -683,15 +736,55 @@ async function main(): Promise<void> {
           );
           console.log(`✅ Đã thêm watchlist: ${added.id} (${added.label})`);
         } else if (sub === 'scan') {
-          const created = await orchestrator.scanWatchlistAndCreateDrafts(1);
+          const created = await orchestrator.scanWatchlistAndCreateDrafts(1, hasFlag(args, 'dub'));
           console.log(`✅ Quét xong: tạo ${created.length} bản nháp Reels mới.`);
           for (const d of created) {
+            console.log(`📝 Bản nháp: ${d.id} — ${d.title}`);
             if (shouldNotify) await approvalChannel.sendDraftForApproval(d);
           }
         } else {
           const list = orchestrator.store.listWatchlist();
           console.log(list.length ? JSON.stringify(list, null, 2) : '📭 Watchlist trống.');
         }
+        break;
+      }
+
+      case 'tiktok-studio': {
+        const ttClient = new TikTokClient(config);
+        const port = Number(getFlag(args, 'port')) || 4322;
+        const bridge = new TikTokStudioBridgeServer(config, ttClient, port);
+        const localUrl = await bridge.start();
+        console.log(`\n🎵 YUXIVO TIKTOK STUDIO BRIDGE ĐANG CHẠY TẠI ${localUrl}`);
+        console.log(`🌐 Mở trình duyệt vào: https://thinhhoang1.github.io/yuxivo-studio/`);
+        console.log(`📹 Dùng trang đó để kết nối TikTok OAuth & quay video demo 30s nộp App Review!`);
+        console.log(`   (Bấm Ctrl+C để dừng khi xong.)\n`);
+        await new Promise<void>((resolve) => {
+          process.once('SIGINT', () => resolve());
+          process.once('SIGTERM', () => resolve());
+        });
+        await bridge.close();
+        break;
+      }
+
+      case 'tiktok-publish': {
+        const videoFile = getFlag(args, 'file') || args[1];
+        if (!videoFile) {
+          console.error('❌ Thiếu đường dẫn video MP4. VD: pnpm exec tsx src/cli.ts tiktok-publish --file data/output/listening-reel-responsive-demo.mp4');
+          process.exitCode = 1;
+          break;
+        }
+        const ttClient = new TikTokClient(config);
+        const mode = (getFlag(args, 'mode') || config.tiktok.postMode) as TikTokPostMode;
+        const privacy = (getFlag(args, 'privacy') || config.tiktok.privacyLevel) as TikTokPrivacyLevel;
+        const caption = getFlag(args, 'caption') || 'Học Tiếng Trung cùng Yuxivo #hoctiengtrung #HSK';
+        const res = await ttClient.uploadVideo({
+          videoPath: path.resolve(videoFile),
+          caption,
+          mode,
+          privacyLevel: privacy,
+          pollStatus: true,
+        });
+        console.log(`🎉 TikTok upload xong (${res.mode}): ${res.status} (publish_id: ${res.publishId})`);
         break;
       }
 

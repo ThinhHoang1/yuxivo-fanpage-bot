@@ -1,0 +1,13 @@
+.git
+.agents
+.cursor
+.codex
+.github
+node_modules
+dist
+data
+runtime
+artifacts
+**/.env*
+**/*.log
+**/*.part

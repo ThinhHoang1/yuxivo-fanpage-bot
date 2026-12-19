@@ -29,19 +29,39 @@ export type AgyRunnerFn = (
 ) => Promise<{ stdout: string; stderr: string }>;
 
 const DEFAULT_AGY_MODELS = [
-  'gemini-4-neon-medium',
-  'gemini-4-neon-low',
-  'gemini-4-carbon-medium',
+  'gemini-4-hydrogen-medium',
+  'gemini-4-hydrogen-low',
+  'gemini-4-hydrogen-high',
+  'claude-sonnet-5-5-medium',
+  'claude-sonnet-5-5-low',
 ] as const;
 
-let agyQuotaCooldownUntilMs = 0;
+export type AgyQuotaPool = 'gemini' | 'claude';
+
+const agyPoolCooldownUntilMs = new Map<AgyQuotaPool, number>();
+
+export function getAgyQuotaPool(model: string): AgyQuotaPool {
+  return /^claude/i.test((model || '').trim()) ? 'claude' : 'gemini';
+}
 
 export function isAgyQuotaExhaustedError(message: string): boolean {
   return /Individual quota reached|RESOURCE_EXHAUSTED|quota.*exceeded/i.test(message || '');
 }
 
+export function isAgyPoolInCooldown(pool: AgyQuotaPool, now = Date.now()): boolean {
+  return (agyPoolCooldownUntilMs.get(pool) ?? 0) > now;
+}
+
+export function markAgyPoolQuotaExhausted(
+  pool: AgyQuotaPool,
+  cooldownMs = 30 * 60 * 1000,
+  now = Date.now(),
+): void {
+  agyPoolCooldownUntilMs.set(pool, now + cooldownMs);
+}
+
 export function clearAgyQuotaCooldown(): void {
-  agyQuotaCooldownUntilMs = 0;
+  agyPoolCooldownUntilMs.clear();
 }
 
 /**
@@ -204,12 +224,18 @@ export async function runAntigravityJsonPrompt(
     ]),
   ];
 
-  if (Date.now() < agyQuotaCooldownUntilMs) {
-    throw new Error('Antigravity CLI đang tạm nghỉ do hết quota 429 — chuyển nhanh sang fallback.');
+  const availableModels = candidateModels.filter(
+    (m) => !isAgyPoolInCooldown(getAgyQuotaPool(m)),
+  );
+  if (availableModels.length === 0) {
+    throw new Error('Tất cả pool model Antigravity CLI đang tạm nghỉ do hết quota 429 — chuyển nhanh sang fallback.');
   }
 
   let lastErr: unknown = null;
-  for (const model of candidateModels) {
+  for (const model of availableModels) {
+    const pool = getAgyQuotaPool(model);
+    if (isAgyPoolInCooldown(pool)) continue;
+
     const args = [
       '--disable-slash-commands',
       '--model',
@@ -225,7 +251,7 @@ export async function runAntigravityJsonPrompt(
         args,
         fullPrompt,
         params.config.paths.repoRoot,
-        (timeoutSec + 20) * 1000,
+        (timeoutSec + 8) * 1000,
       );
       const parsed = parseAntigravityCliJson(stdout);
       if (parsed.status && parsed.status.toUpperCase() !== 'SUCCESS') {
@@ -243,9 +269,15 @@ export async function runAntigravityJsonPrompt(
         `[AntigravityLLM] Model ${model} lỗi: ${errMsg.slice(0, 160)}`,
       );
       if (isAgyQuotaExhaustedError(errMsg)) {
-        // Account-level quota exhausted: trip circuit breaker for 30 minutes so subsequent calls fail over in 0ms!
-        agyQuotaCooldownUntilMs = Date.now() + 30 * 60 * 1000;
-        break;
+        // Pool-level quota exhausted (e.g. Gemini 0% while Claude still has 100%):
+        // cool down ONLY this pool for 30 min and seamlessly fail over to the other pool!
+        markAgyPoolQuotaExhausted(pool, 30 * 60 * 1000);
+        continue;
+      }
+      if (/timeout|timed out/i.test(errMsg)) {
+        // If a pool is hanging/stalling, briefly cool down that pool for 3 min and jump straight to the other pool
+        markAgyPoolQuotaExhausted(pool, 3 * 60 * 1000);
+        continue;
       }
     }
   }

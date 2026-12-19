@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { BotConfig } from '../config/env.js';
+import { PublicMediaHost } from '../media/public-media-host.js';
 
 export interface PublishResult {
   postId: string;
@@ -329,80 +330,152 @@ export class FacebookGraphClient {
       throw new Error(`Không tìm thấy file video Reels: ${videoPath}`);
     }
 
-    // Step 1: Initialize upload session
-    const startParams = new URLSearchParams({
-      upload_phase: 'start',
-      access_token: token,
-    });
-    const startRes = await this.fetchImpl(`${this.baseUrl}/${pageId}/video_reels`, {
-      method: 'POST',
-      body: startParams,
-    });
-    const session = await this.parseGraphResponse<{
-      video_id: string;
-      upload_url?: string;
-    }>(startRes, 'khởi tạo phiên upload Facebook Reels');
-
-    const videoId = session.video_id;
-    const uploadUrl =
-      session.upload_url ||
-      `https://rupload.facebook.com/video-upload/${this.config.facebook.apiVersion}/${videoId}`;
-
-    // Step 2: Upload MP4 binary
     const videoBytes = fs.readFileSync(videoPath);
-    const uploadRes = await this.fetchImpl(uploadUrl, {
-      method: 'POST',
-      headers: {
-        Authorization: `OAuth ${token}`,
-        offset: '0',
-        file_size: String(videoBytes.byteLength),
-        'Content-Type': 'application/octet-stream',
-      },
-      body: new Uint8Array(videoBytes),
-    });
-    await this.parseGraphResponse<{ success?: boolean }>(
-      uploadRes,
-      'tải file MP4 lên rupload.facebook.com',
-    );
-
-    // Step 3: Finalize & publish (or schedule)
     const scheduleUnix = this.toScheduleUnix(scheduledForIso);
-    const finishParams = new URLSearchParams({
-      upload_phase: 'finish',
-      video_id: videoId,
-      description,
-      video_state: scheduleUnix ? 'SCHEDULED' : 'PUBLISHED',
-      access_token: token,
-    });
-    if (scheduleUnix) {
-      finishParams.set('scheduled_publish_time', String(scheduleUnix));
-    }
+    const isTransientRuploadError = (msg: string): boolean =>
+      /ProcessingFailedError|Request processing failed|fetch failed|ETIMEDOUT|ECONNRESET|aborted|socket|500|502|503|504/i.test(
+        msg,
+      );
 
-    const finishRes = await this.fetchImpl(`${this.baseUrl}/${pageId}/video_reels`, {
-      method: 'POST',
-      body: finishParams,
-    });
-    await this.parseGraphResponse<{ success?: boolean; post_id?: string }>(
-      finishRes,
-      'hoàn tất xuất bản Facebook Reels',
-    );
+    const runReelSession = async (hostedFileUrl?: string): Promise<PublishResult> => {
+      // Step 1: Initialize a FRESH upload session per attempt (never reuse a poisoned video_id!)
+      const startParams = new URLSearchParams({
+        upload_phase: 'start',
+        access_token: token,
+      });
+      const startRes = await this.fetchImpl(`${this.baseUrl}/${pageId}/video_reels`, {
+        method: 'POST',
+        body: startParams,
+      });
+      const session = await this.parseGraphResponse<{
+        video_id: string;
+        upload_url?: string;
+      }>(startRes, 'khởi tạo phiên upload Facebook Reels');
 
-    // Step 4: Verify live processing status so Meta never silently drops the Reel
-    let verifiedStatus = scheduleUnix ? 'scheduled' : 'processing';
-    let permalink = `https://www.facebook.com/reel/${videoId}`;
-    if (!scheduleUnix) {
-      const check = await this.verifyVideoPublished(videoId);
-      verifiedStatus = check.status;
-      if (check.permalinkUrl) permalink = check.permalinkUrl;
-    }
+      const videoId = session.video_id;
+      const uploadUrl =
+        session.upload_url ||
+        `https://rupload.facebook.com/video-upload/${this.config.facebook.apiVersion}/${videoId}`;
 
-    return {
-      postId: videoId,
-      permalink,
-      scheduledFor: scheduleUnix ? new Date(scheduleUnix * 1000).toISOString() : undefined,
-      publishChannel: 'reel',
-      verifiedStatus,
+      // Step 2: Upload MP4 either via direct binary bytes OR hosted HTTPS `file_url`
+      const controller = new AbortController();
+      const uploadTimer = setTimeout(() => controller.abort(), 75_000);
+      try {
+        const uploadRes = hostedFileUrl
+          ? await this.fetchImpl(uploadUrl, {
+              method: 'POST',
+              headers: {
+                Authorization: `OAuth ${token}`,
+                file_url: hostedFileUrl,
+              },
+              signal: controller.signal,
+            })
+          : await this.fetchImpl(uploadUrl, {
+              method: 'POST',
+              headers: {
+                Authorization: `OAuth ${token}`,
+                offset: '0',
+                file_size: String(videoBytes.byteLength),
+                'Content-Type': 'application/octet-stream',
+              },
+              body: new Uint8Array(videoBytes),
+              signal: controller.signal,
+            });
+        await this.parseGraphResponse<{ success?: boolean }>(
+          uploadRes,
+          hostedFileUrl
+            ? 'tải file MP4 qua file_url lên rupload.facebook.com'
+            : 'tải file MP4 lên rupload.facebook.com',
+        );
+      } finally {
+        clearTimeout(uploadTimer);
+      }
+
+      // Step 3: Finalize & publish (or schedule)
+      const finishParams = new URLSearchParams({
+        upload_phase: 'finish',
+        video_id: videoId,
+        description,
+        video_state: scheduleUnix ? 'SCHEDULED' : 'PUBLISHED',
+        access_token: token,
+      });
+      if (scheduleUnix) {
+        finishParams.set('scheduled_publish_time', String(scheduleUnix));
+      }
+
+      const finishRes = await this.fetchImpl(`${this.baseUrl}/${pageId}/video_reels`, {
+        method: 'POST',
+        body: finishParams,
+      });
+      await this.parseGraphResponse<{ success?: boolean; post_id?: string }>(
+        finishRes,
+        'hoàn tất xuất bản Facebook Reels',
+      );
+
+      // Step 4: Verify live processing status so Meta never silently drops the Reel
+      let verifiedStatus = scheduleUnix ? 'scheduled' : 'processing';
+      let permalink = `https://www.facebook.com/reel/${videoId}`;
+      if (!scheduleUnix) {
+        const check = await this.verifyVideoPublished(videoId);
+        verifiedStatus = check.status;
+        if (check.permalinkUrl) permalink = check.permalinkUrl;
+      }
+
+      return {
+        postId: videoId,
+        permalink,
+        scheduledFor: scheduleUnix ? new Date(scheduleUnix * 1000).toISOString() : undefined,
+        publishChannel: 'reel',
+        verifiedStatus,
+      };
     };
+
+    let lastRuploadErr: Error | null = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        return await runReelSession();
+      } catch (err) {
+        const errorObj = err instanceof Error ? err : new Error(String(err));
+        if (!isTransientRuploadError(errorObj.message)) {
+          throw errorObj;
+        }
+        lastRuploadErr = errorObj;
+        console.warn(
+          `⚠️ [FacebookGraphClient] rupload.facebook.com binary lỗi lần ${attempt}/2: ${errorObj.message.slice(0, 180)}`,
+        );
+        if (attempt < 2) {
+          await new Promise((r) => setTimeout(r, 2_000));
+        }
+      }
+    }
+
+    // Tier 2 Fallback: hosted `file_url` upload (Meta datacenter pulls the MP4 directly!)
+    try {
+      const publicHost = new PublicMediaHost(this.config, undefined, this.fetchImpl);
+      const hosted = await publicHost.resolvePublicUrl(videoPath);
+      if (hosted?.url) {
+        console.warn(
+          `🔁 [FacebookGraphClient] Chuyển sang rupload file_url (${hosted.provider}) để vượt lỗi binary ProcessingFailedError...`,
+        );
+        return await runReelSession(hosted.url);
+      }
+    } catch (hostedErr) {
+      console.warn(
+        `⚠️ [FacebookGraphClient] rupload file_url lỗi: ${(hostedErr as Error).message.slice(0, 180)}`,
+      );
+    }
+
+    // Tier 3 Fallback: publish via Page /videos multipart endpoint
+    console.warn(
+      `🔁 [FacebookGraphClient] rupload.facebook.com không ổn định -> tự động chuyển sang cổng Page /videos dự phòng!`,
+    );
+    try {
+      return await this.publishVideo(videoPath, description, undefined, scheduledForIso);
+    } catch (fallbackErr) {
+      throw new Error(
+        `${lastRuploadErr?.message || 'rupload.facebook.com lỗi'} | Fallback /videos cũng lỗi: ${(fallbackErr as Error).message}`,
+      );
+    }
   }
 
   /**
