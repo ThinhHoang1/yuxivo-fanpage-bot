@@ -44,17 +44,19 @@ export function getBatchSlots(batch: AutopilotBatchName): ScheduledSlotItem[] {
 }
 
 /**
- * CI-safe daily content rotation aligned 100% with the active high-engagement formats
- * in FANPAGE_DAILY_SLOTS (retired legacy formats: vocab, grammar, quiz, vocab-reel are excluded).
+ * 10K/Month Growth Rotation (3 Golden Hours VN: 07:30, 12:00, 19:30):
+ * - Morning (07:30): Shareable zero-AI cards (slang-trap, hanzi-story) -> FB Feed + Story
+ * - Noon (12:00): Short high-rewatch Reels (15-25s) -> FB Reels + Story + TikTok Public
+ * - Evening (19:30): Viral real Chinese clip / short listening / reflex -> FB Reels + Story + TikTok Public
  */
 export const AUTOPILOT_SLOT_ROTATION: Record<AutopilotSlotName, readonly DailySlotFormat[]> = {
-  morning: ['listening-reel', 'hanzi-story', 'slang-trap'],
-  noon: ['vocab-meme-reel', 'story-reel', 'native-reel'],
-  evening: ['reflex-reel', 'motivation-reel', 'listening-reel'],
+  morning: ['slang-trap', 'hanzi-story'],
+  noon: ['vocab-meme-reel', 'native-reel', 'reflex-reel'],
+  evening: ['viral-reel', 'listening-reel', 'reflex-reel'],
 };
 
 export const AUTOPILOT_DEFAULT_SCHEDULE_VN: Record<AutopilotSlotName, string> = {
-  morning: '08:00',
+  morning: '07:30',
   noon: '12:00',
   evening: '19:30',
 };
@@ -223,14 +225,30 @@ export async function runAutopilotSlot(
     };
   }
 
-  const draft = await generateDraftForFormat(orchestrator, resolvedFormat);
+  let draft: PostDraft;
+  let actualFormat: DailySlotFormat = resolvedFormat;
+  try {
+    draft = await generateDraftForFormat(orchestrator, resolvedFormat);
+  } catch (err) {
+    // If viral-reel hits a datacenter yt-dlp block on GitHub Actions, seamlessly fall back
+    // to vocab-meme-reel so the 19:30 golden hour NEVER misses a TikTok + FB Reels slot!
+    if (resolvedFormat === 'viral-reel') {
+      console.warn(
+        `⚠️ [Autopilot] viral-reel lỗi trên CI (${(err as Error).message.slice(0, 120)}) -> tự động chuyển sang vocab-meme-reel để không lỡ giờ vàng!`,
+      );
+      actualFormat = 'vocab-meme-reel';
+      draft = await generateDraftForFormat(orchestrator, actualFormat);
+    } else {
+      throw err;
+    }
+  }
   await orchestrator.store.markSlotRun(slotKey, draft.id);
 
   if (opts.mode === 'dry-run') {
     return {
       skipped: false,
       slotKey,
-      format: resolvedFormat,
+      format: actualFormat,
       draft,
     };
   }
@@ -241,6 +259,12 @@ export async function runAutopilotSlot(
     );
   }
 
+  const autoStory = process.env.FANPAGE_AUTO_STORY?.toLowerCase() === 'true';
+  const seedCommentCount = Math.max(
+    0,
+    Number.parseInt(process.env.FANPAGE_AUTO_SEED_COMMENTS || '0', 10) || 0,
+  );
+
   if (opts.mode === 'schedule') {
     const targetHHMM = opts.scheduleAtHHMM || AUTOPILOT_DEFAULT_SCHEDULE_VN[opts.slot];
     const scheduleDecision = computeVietnamScheduleIso(targetHHMM, now);
@@ -248,10 +272,13 @@ export async function runAutopilotSlot(
       draft.id,
       scheduleDecision.scheduleIso,
     );
+    if (autoStory) {
+      await tryPublishStoryForDraft(orchestrator, published.draft);
+    }
     return {
       skipped: false,
       slotKey,
-      format: resolvedFormat,
+      format: actualFormat,
       draft: published.draft,
       publishResult: published.result,
       scheduleDecision,
@@ -259,10 +286,29 @@ export async function runAutopilotSlot(
   }
 
   const published = await orchestrator.publishDraft(draft.id);
+  if (autoStory) {
+    await tryPublishStoryForDraft(orchestrator, published.draft);
+  }
+  if (seedCommentCount > 0) {
+    const existing = await orchestrator.facebook.countPageCommentsOnPost(
+      published.result.postId,
+    );
+    const needed = seedCommentCount - existing;
+    if (needed > 0) {
+      const comments = buildFiveMissionComments({
+        title: published.draft.title,
+        format: published.draft.format,
+        firstComment: published.draft.firstComment,
+        seedKey: published.result.postId,
+        count: seedCommentCount,
+      }).slice(existing, existing + needed);
+      await orchestrator.facebook.postSeedComments(published.result.postId, comments);
+    }
+  }
   return {
     skipped: false,
     slotKey,
-    format: resolvedFormat,
+    format: actualFormat,
     draft: published.draft,
     publishResult: published.result,
   };

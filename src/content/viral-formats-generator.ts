@@ -424,10 +424,9 @@ const CURATED_NATIVE_SCRIPTS: NativeVsTextbookScript[] = [
     caption: [
       '🔥 SÁCH GIÁO KHOA VS. NGƯỜI TRUNG NÓI THẬT NGOÀI ĐỜI!',
       '',
-      '1️⃣ Hỏi thăm: ❌ 你好吗 → ✅ 最近咋样？ (Dạo này sao rồi?)',
-      '2️⃣ Cảm ơn: ❌ 非常感谢你 → ✅ 谢啦，太够意思了！ (Cảm ơn nha, đỉnh quá!)',
-      '3️⃣ Không có gì: ❌ 不用客气 → ✅ 没事儿，小事一桩！ (Chuyện nhỏ ấy mà!)',
-      '4️⃣ Tạm biệt: ❌ 再见 → ✅ 先走啦，回头见！ (Về trước nha, gặp sau!)',
+      '🔥 Nói kiểu sách giáo khoa thì đúng ngữ pháp, nhưng người Trung nghe là biết ngay mới học!',
+      '',
+      '👀 Xem hết 25 giây để xem câu số 4 người bản xứ đổi cách nói "đỉnh" cỡ nào nha — bạn đang dùng mấy câu trong số này? Comment bên dưới cho Yuxivo biết nhé!',
       '',
       '💾 Lưu lại xem 2 lần để giao tiếp tự nhiên như người bản xứ nha!',
       '👇 Bạn đã từng dùng câu nào bên cột "Bản xứ" chưa? Comment số 1–4 nhé!',
@@ -485,10 +484,9 @@ const CURATED_NATIVE_SCRIPTS: NativeVsTextbookScript[] = [
     caption: [
       '🍜 SÁCH GIÁO KHOA VS. BẢN XỨ: 4 CÂU ĐI ĂN & MUA SẮM CỰC TỰ NHIÊN!',
       '',
-      '1️⃣ Tính tiền: ❌ 请给我账单 → ✅ 老板，买单！',
-      '2️⃣ Khen ngon: ❌ 这个菜很好吃 → ✅ 这也太香了吧！',
-      '3️⃣ Trả giá: ❌ 可以便宜一点吗 → ✅ 老板，少算点呗！',
-      '4️⃣ Từ chối khéo: ❌ 我不要买 → ✅ 我先随便看看哈！',
+      '🍜 Đi ăn hay mua đồ ở Trung Quốc mà nói y chang sách giáo khoa là nghe "cứng đơ" liền!',
+      '',
+      '👇 Xem tới câu số 4 để biết cách từ chối khéo cực tự nhiên của người bản xứ — lưu lại kẻo đi du lịch quên mất nha!',
       '',
       '💾 Lưu gấp để lần sau đi ăn lẩu, gọi trà sữa hay du lịch Trung Quốc bật ra ngay nhé!',
       '👇 Bạn thích câu nào nhất trong 4 câu trên?',
@@ -530,10 +528,7 @@ const CURATED_REFLEX_SCRIPTS: ReflexChallengeScript[] = [
     caption: [
       '⚡ THỬ THÁCH PHẢN XẠ TIẾNG TRUNG TRONG 3 GIÂY — BẠN ĐÚNG MẤY CÂU?',
       '',
-      '⏱️ Luật chơi: Đọc câu tiếng Việt và nói to đáp án trước khi chuông DING vang lên!',
-      '1️⃣ Đợi tớ năm phút nhé! → 等我五分钟！',
-      '2️⃣ Một ly trà sữa nửa đường không đá! → 一杯奶茶，半糖去冰！',
-      '3️⃣ Hôm nay cậu mệt không? → 你今天累不累？',
+      '⏱️ Luật chơi: Không tra từ điển, bật ra đáp án tiếng Trung trước khi chuông DING vang lên! Câu số 2 rất nhiều bạn HSK 2 bị khựng đó — comment thật lòng điểm 1/3, 2/3 hay 3/3 bên dưới nha!',
       '',
       '👇 Thành thật comment điểm của bạn: 1/3, 2/3 hay 3/3 đỉnh nóc nào! 🔥',
       '',
@@ -571,9 +566,7 @@ const CURATED_REFLEX_SCRIPTS: ReflexChallengeScript[] = [
     caption: [
       '⚡ PHẢN XẠ TIẾNG TRUNG 3 GIÂY — 3 CÂU DÙNG MỖI NGÀY!',
       '',
-      '1️⃣ Tớ đang trên đường tới rồi! → 我在路上了！',
-      '2️⃣ Trưa nay ăn gì bây giờ? → 中午吃什么好呢？',
-      '3️⃣ Đừng vội, cứ từ từ nhé! → 别着急，慢慢来！',
+      '⏱️ 3 câu giao tiếp gặp mỗi ngày — bạn có bật ra kịp trong 3 giây mà không cần suy nghĩ không? Comment điểm thật lòng 1/3 – 3/3 bên dưới nhé!',
       '',
       '💾 Lưu lại tập nói theo giọng Gấu & Vịt 2 lượt là nhớ nằm lòng luôn!',
       '👇 Bạn kịp phản xạ mấy câu trước khi hết 3 giây? Khoe điểm bên dưới nha!',
@@ -735,7 +728,7 @@ Trả về JSON duy nhất:
       "nativeVi": "Nghĩa tiếng Việt tự nhiên <= 42 ký tự"
     }
   ],
-  "caption": "Caption Facebook liệt kê 4 cặp ❌ vs ✅ + CTA lưu bài & comment + hashtag #Yuxivo #TiengTrungGiaoTiep #HocTiengTrung (KHÔNG link app)",
+  "caption": "Caption Facebook/TikTok CỰC NGẮN (2-3 dòng hook tò mò, TUYỆT ĐỐI KHÔNG spoil/liệt kê đáp án để giữ người xem tới giây cuối) + CTA comment câu hay dùng nhất + hashtag #Yuxivo #TiengTrungGiaoTiep #HocTiengTrung (KHÔNG link app)",
   "firstComment": "Comment đầu tiên giải thích 1 điểm khẩu ngữ cực đắt giá trong video (KHÔNG link app)"
 }`;
 
@@ -791,7 +784,7 @@ Trả về JSON duy nhất:
       "answerVi": "Nghĩa tiếng Việt khớp prompt <= 44 ký tự"
     }
   ],
-  "caption": "Caption Facebook rủ thử thách + đáp án + CTA comment điểm 1/3 - 3/3 + hashtag #Yuxivo #PhanXaTiengTrung #HocTiengTrung (KHÔNG link app)",
+  "caption": "Caption Facebook/TikTok CỰC NGẮN (2-3 dòng kích thích thử sức, TUYỆT ĐỐI KHÔNG spoil/ghi đáp án trong caption để tăng thời gian xem hết video) + CTA comment điểm 1/3 - 3/3 + hashtag #Yuxivo #PhanXaTiengTrung #HocTiengTrung (KHÔNG link app)",
   "firstComment": "Comment đầu tiên chia sẻ 1 mẫu câu mở rộng siêu dùng (KHÔNG link app)"
 }`;
 

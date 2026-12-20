@@ -1,47 +1,58 @@
-name: Yuxivo Fanpage Autopilot (10 bài/ngày - 0đ Free Cloud)
+name: Yuxivo Growth Autopilot (FB + Story + TikTok • 3 Giờ Vàng)
 
 on:
   schedule:
-    # 00:05 VN (17:05 UTC) -> Đợt Sáng/Trưa: tạo & hẹn giờ 5 bài (00:30, 03:00, 06:30, 09:00, 11:30 VN)
-    - cron: '5 17 * * *'
-    # 12:30 VN (05:30 UTC) -> Đợt Chiều/Tối: tạo & hẹn giờ 5 bài (13:45, 16:00, 19:45, 21:30, 23:00 VN)
-    - cron: '30 5 * * *'
+    # 07:30 VN (00:30 UTC) -> Sáng: slang-trap / hanzi-story (FB Feed + Story)
+    - cron: '30 0 * * *'
+    # 12:00 VN (05:00 UTC) -> Trưa: vocab-meme-reel / native-reel / reflex-reel (FB Reels + Story + TikTok)
+    - cron: '0 5 * * *'
+    # 19:30 VN (12:30 UTC) -> Tối: viral-reel / listening-reel / reflex-reel (FB Reels + Story + TikTok)
+    - cron: '30 12 * * *'
   workflow_dispatch:
     inputs:
-      batch:
-        description: 'Chọn đợt chạy (am = 5 bài sáng/trưa, pm = 5 bài chiều/tối, all = cả 10 bài, single = chạy lẻ 1 bài)'
+      slot:
+        description: 'Khung giờ vàng cần chạy'
         type: choice
         required: true
-        default: 'am'
+        default: 'noon'
         options:
-          - am
-          - pm
-          - all
-          - single
+          - morning
+          - noon
+          - evening
       format:
-        description: 'Chỉ dùng khi batch = single'
+        description: 'Định dạng nội dung (auto = xoay theo chiến lược 10K)'
         type: choice
         required: true
-        default: 'listening-reel'
+        default: 'auto'
         options:
-          - listening-reel
-          - hanzi-story
+          - auto
           - slang-trap
+          - hanzi-story
           - vocab-meme-reel
-          - story-reel
-          - motivation-reel
           - native-reel
           - reflex-reel
           - viral-reel
+          - listening-reel
+          - story-reel
+          - motivation-reel
       mode:
-        description: 'Chế độ xuất bản'
+        description: 'Chế độ xuất bản (publish-now = đăng thẳng FB + Story + TikTok)'
         type: choice
         required: true
-        default: 'schedule'
+        default: 'publish-now'
         options:
-          - schedule
           - publish-now
+          - schedule
           - dry-run
+      seed_comments:
+        description: 'Số bình luận Page tự thả (1 = an toàn hàng ngày, 5 = chạy 1 lần làm nhiệm vụ FB)'
+        type: choice
+        required: true
+        default: '1'
+        options:
+          - '1'
+          - '5'
+          - '0'
       force:
         description: 'Bỏ qua khóa đã chạy trong ngày (chỉ dùng khi muốn tạo bù)'
         type: boolean
@@ -58,7 +69,7 @@ concurrency:
 jobs:
   autopilot:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
@@ -102,38 +113,47 @@ jobs:
       - name: Install Node dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Resolve batch & mode parameters
+      - name: Resolve slot & mode parameters
         id: params
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            BATCH="${{ inputs.batch }}"
+            SLOT="${{ inputs.slot }}"
             FORMAT="${{ inputs.format }}"
             MODE="${{ inputs.mode }}"
+            SEED_COMMENTS="${{ inputs.seed_comments }}"
             FORCE="${{ inputs.force }}"
           else
             CRON="${{ github.event.schedule }}"
             FORMAT="auto"
-            MODE="schedule"
+            MODE="publish-now"
+            SEED_COMMENTS="1"
             FORCE="false"
-            if [ "$CRON" = "5 17 * * *" ]; then
-              BATCH="am"
-            else
-              BATCH="pm"
-            fi
+            case "$CRON" in
+              "30 0 * * *")
+                SLOT="morning"
+                ;;
+              "0 5 * * *")
+                SLOT="noon"
+                ;;
+              *)
+                SLOT="evening"
+                ;;
+            esac
           fi
-          echo "batch=$BATCH" >> "$GITHUB_OUTPUT"
+          echo "slot=$SLOT" >> "$GITHUB_OUTPUT"
           echo "format=$FORMAT" >> "$GITHUB_OUTPUT"
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "seed_comments=$SEED_COMMENTS" >> "$GITHUB_OUTPUT"
           echo "force=$FORCE" >> "$GITHUB_OUTPUT"
 
-      - name: Run Yuxivo Autopilot
+      - name: Run Yuxivo Growth Autopilot (FB + Story + TikTok)
         env:
           FANPAGE_AGENT_BACKEND: gemini
           FANPAGE_DISABLE_AGY_DIRECT: 'true'
           FANPAGE_INCLUDE_APP_LINK: 'false'
           FANPAGE_SHOW_BRAND_STAMP: 'false'
           FANPAGE_AUTO_STORY: 'true'
-          FANPAGE_AUTO_SEED_COMMENTS: '5'
+          FANPAGE_AUTO_SEED_COMMENTS: ${{ steps.params.outputs.seed_comments }}
           FANPAGE_TIMEZONE: 'Asia/Ho_Chi_Minh'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TEXT_MODEL: 'gemini-3.6-flash'
@@ -142,15 +162,21 @@ jobs:
           FB_APP_SECRET: ${{ secrets.FB_APP_SECRET }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REDIRECT_URI: ${{ secrets.TIKTOK_REDIRECT_URI }}
+          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_TOKEN_EXPIRES_AT: ${{ secrets.TIKTOK_TOKEN_EXPIRES_AT }}
+          TIKTOK_OPEN_ID: ${{ secrets.TIKTOK_OPEN_ID }}
+          TIKTOK_AUTO_CROSSPOST: 'true'
+          TIKTOK_POST_MODE: 'direct'
+          TIKTOK_PRIVACY_LEVEL: 'PUBLIC_TO_EVERYONE'
           ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
           ZALO_ADMIN_CHAT_IDS: ${{ secrets.ZALO_ADMIN_CHAT_IDS }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: |
-          if [ "${{ steps.params.outputs.batch }}" = "single" ]; then
-            ARGS=(autopilot --slot morning --format "${{ steps.params.outputs.format }}" --mode "${{ steps.params.outputs.mode }}" --notify)
-          else
-            ARGS=(autopilot --batch "${{ steps.params.outputs.batch }}" --mode "${{ steps.params.outputs.mode }}" --notify)
-          fi
+          ARGS=(autopilot --slot "${{ steps.params.outputs.slot }}" --format "${{ steps.params.outputs.format }}" --mode "${{ steps.params.outputs.mode }}" --notify)
           if [ "${{ steps.params.outputs.force }}" = "true" ]; then
             ARGS+=(--force)
           fi
@@ -178,7 +204,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/data/state.json" "$TMP_DIR/state.json"
           git add state.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(ci-state): sync state after batch=${{ steps.params.outputs.batch }} (${{ steps.params.outputs.mode }})"
+            git commit -m "chore(ci-state): sync state after slot=${{ steps.params.outputs.slot }} (${{ steps.params.outputs.mode }})"
             git push origin HEAD:ci-state
             echo "Saved updated state.json to ci-state branch"
           else
@@ -189,7 +215,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: yuxivo-${{ steps.params.outputs.batch }}-${{ github.run_number }}
+          name: yuxivo-${{ steps.params.outputs.slot }}-${{ github.run_number }}
           path: |
             data/output/*.png
             data/output/*.mp4
