@@ -8,14 +8,13 @@ export type AutopilotSlotName = 'morning' | 'noon' | 'evening';
 export type AutopilotPublishMode = 'schedule' | 'publish-now' | 'dry-run';
 
 /**
- * CI-safe, 100% Zero-AI-Label, zero-yt-dlp-block daily content rotation.
- * Every format here renders natively via HTML/CSS + Chromium + edge-tts + FFmpeg
- * without relying on AI raster image generators or datacenter-blocked video scrapers.
+ * CI-safe daily content rotation aligned 100% with the active high-engagement formats
+ * in FANPAGE_DAILY_SLOTS (retired legacy formats: vocab, grammar, quiz, vocab-reel are excluded).
  */
 export const AUTOPILOT_SLOT_ROTATION: Record<AutopilotSlotName, readonly DailySlotFormat[]> = {
-  morning: ['vocab', 'slang-trap', 'hanzi-story', 'grammar'],
-  noon: ['quiz', 'vocab-meme-reel', 'native-reel', 'quiz'],
-  evening: ['listening-reel', 'story-reel', 'reflex-reel', 'vocab-reel'],
+  morning: ['listening-reel', 'hanzi-story', 'slang-trap'],
+  noon: ['vocab-meme-reel', 'story-reel', 'native-reel'],
+  evening: ['reflex-reel', 'motivation-reel', 'listening-reel'],
 };
 
 export const AUTOPILOT_DEFAULT_SCHEDULE_VN: Record<AutopilotSlotName, string> = {

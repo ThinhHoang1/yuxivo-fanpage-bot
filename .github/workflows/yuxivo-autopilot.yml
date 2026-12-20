@@ -26,15 +26,12 @@ on:
         default: 'auto'
         options:
           - auto
-          - vocab
-          - quiz
-          - grammar
-          - slang-trap
-          - hanzi-story
-          - vocab-reel
-          - vocab-meme-reel
           - listening-reel
+          - hanzi-story
+          - slang-trap
+          - vocab-meme-reel
           - story-reel
+          - motivation-reel
           - native-reel
           - reflex-reel
       mode:
