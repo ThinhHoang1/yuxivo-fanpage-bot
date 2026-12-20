@@ -25,7 +25,9 @@ import { TikTokStudioBridgeServer } from './tiktok/tiktok-studio-server.js';
 import { FanpageOrchestrator } from './workflows/orchestrator.js';
 import {
   AUTOPILOT_DEFAULT_SCHEDULE_VN,
+  runAutopilotBatch,
   runAutopilotSlot,
+  type AutopilotBatchName,
   type AutopilotPublishMode,
   type AutopilotSlotName,
 } from './workflows/autopilot.js';
@@ -260,16 +262,56 @@ async function main(): Promise<void> {
       }
 
       case 'autopilot': {
-        const rawSlot = (getFlag(args, 'slot') || 'morning').toLowerCase();
-        const slot: AutopilotSlotName =
-          rawSlot === 'noon' || rawSlot === 'evening' ? rawSlot : 'morning';
+        const rawBatch = getFlag(args, 'batch')?.toLowerCase();
         const rawMode = (getFlag(args, 'mode') || 'schedule').toLowerCase();
         const mode: AutopilotPublishMode =
           rawMode === 'dry-run' || rawMode === 'publish-now' ? rawMode : 'schedule';
+        const force = hasFlag(args, 'force');
+
+        if (rawBatch === 'am' || rawBatch === 'pm' || rawBatch === 'all') {
+          const batch: AutopilotBatchName = rawBatch;
+          console.log(
+            `🚀 [Autopilot Batch] Bắt đầu đợt "${batch.toUpperCase()}" (mode=${mode}, force=${force})...`,
+          );
+          const summary = await runAutopilotBatch(orchestrator, config, {
+            batch,
+            mode,
+            force,
+          });
+          console.log(
+            `\n📊 [Autopilot Batch ${batch.toUpperCase()}] Hoàn tất: ${summary.okCount} OK | ${summary.skippedCount} bỏ qua | ${summary.failedCount} lỗi`,
+          );
+          const reportLines = [
+            `[Yuxivo Autopilot ${batch.toUpperCase()} - ${summary.dateKey}]`,
+            `Thanh cong: ${summary.okCount} | Bo qua: ${summary.skippedCount} | Loi: ${summary.failedCount}`,
+          ];
+          for (const o of summary.outcomes) {
+            if (o.status === 'ok') {
+              const tag = o.scheduledIso ? 'Hen gio' : mode === 'dry-run' ? 'Dry-run' : 'Da dang';
+              console.log(`  ✅ ${o.timeHHMM} [${o.format}] (${tag}) — ${o.title}`);
+              reportLines.push(`- ${o.timeHHMM} ${o.format}: ${tag} (${o.title || o.draftId})`);
+            } else if (o.status === 'skipped') {
+              console.log(`  ⏭️ ${o.timeHHMM} [${o.format}] — đã chạy hôm nay`);
+            } else {
+              console.log(`  ❌ ${o.timeHHMM} [${o.format}] — ${o.error}`);
+              reportLines.push(`- ${o.timeHHMM} ${o.format}: LOI (${(o.error || '').slice(0, 80)})`);
+            }
+          }
+          if (shouldNotify && (summary.okCount > 0 || summary.failedCount > 0)) {
+            await approvalChannel.broadcastText(reportLines.join('\n')).catch(() => {});
+          }
+          if (summary.okCount === 0 && summary.failedCount > 0) {
+            process.exitCode = 1;
+          }
+          break;
+        }
+
+        const rawSlot = (getFlag(args, 'slot') || 'morning').toLowerCase();
+        const slot: AutopilotSlotName =
+          rawSlot === 'noon' || rawSlot === 'evening' ? rawSlot : 'morning';
         const formatArg = (getFlag(args, 'format') || 'auto').toLowerCase();
         const scheduleAtHHMM =
           getFlag(args, 'schedule-at') || AUTOPILOT_DEFAULT_SCHEDULE_VN[slot];
-        const force = hasFlag(args, 'force');
 
         console.log(
           `🚀 [Autopilot] Bắt đầu khung "${slot}" (format=${formatArg}, mode=${mode}, target=${scheduleAtHHMM} VN, force=${force})...`,

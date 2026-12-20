@@ -5,7 +5,41 @@ import type { FanpageOrchestrator } from './orchestrator.js';
 import { getZonedClockParts } from './scheduler.js';
 
 export type AutopilotSlotName = 'morning' | 'noon' | 'evening';
+export type AutopilotBatchName = 'am' | 'pm' | 'all';
 export type AutopilotPublishMode = 'schedule' | 'publish-now' | 'dry-run';
+
+export interface ScheduledSlotItem {
+  timeHHMM: string;
+  format: DailySlotFormat;
+}
+
+/**
+ * Full 11-slot daily schedule matching FANPAGE_DAILY_SLOTS, grouped into 2 batches
+ * so GitHub Actions only installs FFmpeg/Chrome/Node twice per day (~400 free min/month)
+ * while natively scheduling every post on Meta at the exact Vietnam golden minute.
+ */
+export const AUTOPILOT_DAILY_BATCHES: Record<'am' | 'pm', readonly ScheduledSlotItem[]> = {
+  am: [
+    { timeHHMM: '00:30', format: 'listening-reel' },
+    { timeHHMM: '03:00', format: 'hanzi-story' },
+    { timeHHMM: '06:30', format: 'listening-reel' },
+    { timeHHMM: '09:00', format: 'vocab-meme-reel' },
+    { timeHHMM: '11:30', format: 'story-reel' },
+  ],
+  pm: [
+    { timeHHMM: '13:45', format: 'slang-trap' },
+    { timeHHMM: '16:00', format: 'native-reel' },
+    { timeHHMM: '19:45', format: 'viral-reel' },
+    { timeHHMM: '21:30', format: 'reflex-reel' },
+    { timeHHMM: '23:00', format: 'motivation-reel' },
+  ],
+};
+
+export function getBatchSlots(batch: AutopilotBatchName): ScheduledSlotItem[] {
+  if (batch === 'am') return [...AUTOPILOT_DAILY_BATCHES.am];
+  if (batch === 'pm') return [...AUTOPILOT_DAILY_BATCHES.pm];
+  return [...AUTOPILOT_DAILY_BATCHES.am, ...AUTOPILOT_DAILY_BATCHES.pm];
+}
 
 /**
  * CI-safe daily content rotation aligned 100% with the active high-engagement formats
@@ -229,5 +263,126 @@ export async function runAutopilotSlot(
     format: resolvedFormat,
     draft: published.draft,
     publishResult: published.result,
+  };
+}
+
+export interface BatchSlotOutcome {
+  timeHHMM: string;
+  format: DailySlotFormat;
+  slotKey: string;
+  status: 'ok' | 'skipped' | 'failed';
+  draftId?: string;
+  title?: string;
+  scheduledIso?: string;
+  permalink?: string;
+  error?: string;
+}
+
+export interface RunAutopilotBatchResult {
+  batch: AutopilotBatchName;
+  dateKey: string;
+  outcomes: BatchSlotOutcome[];
+  okCount: number;
+  skippedCount: number;
+  failedCount: number;
+}
+
+/**
+ * Runs an entire AM (5 slots) or PM (6 slots) batch sequentially in a single CI job.
+ * Fault-isolated per slot: if one slot fails (e.g. datacenter yt-dlp block on viral-reel),
+ * all remaining slots still generate and schedule cleanly on Meta.
+ */
+export async function runAutopilotBatch(
+  orchestrator: FanpageOrchestrator,
+  config: BotConfig,
+  opts: {
+    batch: AutopilotBatchName;
+    mode: AutopilotPublishMode;
+    force?: boolean;
+    now?: Date;
+  },
+): Promise<RunAutopilotBatchResult> {
+  const baseNow = opts.now ?? new Date();
+  const tz = config.scheduler.timezone || 'Asia/Ho_Chi_Minh';
+  const { dateKey } = getZonedClockParts(baseNow, tz);
+  const items = getBatchSlots(opts.batch);
+  const outcomes: BatchSlotOutcome[] = [];
+
+  for (const item of items) {
+    const slotKey = `${dateKey}#batch:${item.timeHHMM}:${item.format}`;
+    if (!opts.force && orchestrator.store.hasSlotRun(slotKey)) {
+      outcomes.push({
+        timeHHMM: item.timeHHMM,
+        format: item.format,
+        slotKey,
+        status: 'skipped',
+      });
+      continue;
+    }
+
+    try {
+      console.log(
+        `\n🎬 [Batch ${opts.batch.toUpperCase()}] Đang tạo ${item.timeHHMM} VN (${item.format})...`,
+      );
+      const draft = await generateDraftForFormat(orchestrator, item.format);
+      await orchestrator.store.markSlotRun(slotKey, draft.id);
+
+      if (opts.mode === 'dry-run') {
+        outcomes.push({
+          timeHHMM: item.timeHHMM,
+          format: item.format,
+          slotKey,
+          status: 'ok',
+          draftId: draft.id,
+          title: draft.title,
+        });
+        continue;
+      }
+
+      if (!config.facebook.isConfigured) {
+        throw new Error('Chưa cấu hình FB_PAGE_ID / FB_PAGE_ACCESS_TOKEN.');
+      }
+
+      const currentNow = new Date();
+      const decision =
+        opts.mode === 'schedule'
+          ? computeVietnamScheduleIso(item.timeHHMM, currentNow)
+          : undefined;
+      const published = await orchestrator.publishDraft(
+        draft.id,
+        decision?.scheduleIso,
+      );
+      outcomes.push({
+        timeHHMM: item.timeHHMM,
+        format: item.format,
+        slotKey,
+        status: 'ok',
+        draftId: published.draft.id,
+        title: published.draft.title,
+        scheduledIso: decision?.scheduleIso,
+        permalink: published.result.permalink || published.result.postId,
+      });
+    } catch (err) {
+      const errMsg = (err as Error).message || 'Lỗi không xác định';
+      console.error(
+        `❌ [Batch ${opts.batch.toUpperCase()}] Lỗi slot ${item.timeHHMM} (${item.format}): ${errMsg}`,
+      );
+      outcomes.push({
+        timeHHMM: item.timeHHMM,
+        format: item.format,
+        slotKey,
+        status: 'failed',
+        error: errMsg.slice(0, 240),
+      });
+    }
+  }
+
+  return {
+    batch: opts.batch,
+    dateKey,
+    outcomes,
+    okCount: outcomes.filter((o) => o.status === 'ok').length,
+    skippedCount: outcomes.filter((o) => o.status === 'skipped').length,
+    failedCount: outcomes.filter((o) => o.status === 'failed').length,
   };
 }

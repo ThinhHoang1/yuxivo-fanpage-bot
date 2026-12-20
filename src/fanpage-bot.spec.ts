@@ -78,8 +78,10 @@ import {
 } from './workflows/cron-manager.js';
 import { computeNextGoldenSlotIso } from './workflows/scheduler.js';
 import {
+  AUTOPILOT_DAILY_BATCHES,
   AUTOPILOT_SLOT_ROTATION,
   computeVietnamScheduleIso,
+  getBatchSlots,
   pickAutopilotFormat,
 } from './workflows/autopilot.js';
 import { MediaPreviewServer } from './channels/approval-channel.js';
@@ -1679,5 +1681,10 @@ describe('GitHub Actions Autopilot Helper', () => {
     const delayed = computeVietnamScheduleIso('08:00', new Date('2026-12-20T00:50:00.000Z'));
     expect(delayed.mode).toBe('immediate');
     expect(delayed.scheduleIso).toBeUndefined();
+
+    // Full 10-slot daily batch split (5 AM + 5 PM = 10, manga excluded)
+    expect(AUTOPILOT_DAILY_BATCHES.am).toHaveLength(5);
+    expect(AUTOPILOT_DAILY_BATCHES.pm).toHaveLength(5);
+    expect(getBatchSlots('all')).toHaveLength(10);
   });
 });

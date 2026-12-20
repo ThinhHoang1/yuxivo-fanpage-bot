@@ -1,31 +1,29 @@
-name: Yuxivo Fanpage Autopilot (0đ Free Cloud)
+name: Yuxivo Fanpage Autopilot (10 bài/ngày - 0đ Free Cloud)
 
 on:
   schedule:
-    # 07:00 VN (UTC+7) -> tạo bài Sáng & hẹn giờ Meta đăng đúng 08:00 VN
-    - cron: '0 0 * * *'
-    # 11:00 VN (UTC+7) -> tạo bài Trưa & hẹn giờ Meta đăng đúng 12:00 VN
-    - cron: '0 4 * * *'
-    # 18:30 VN (UTC+7) -> tạo bài Tối (Reels) & hẹn giờ Meta đăng đúng 19:30 VN
-    - cron: '30 11 * * *'
+    # 00:05 VN (17:05 UTC) -> Đợt Sáng/Trưa: tạo & hẹn giờ 5 bài (00:30, 03:00, 06:30, 09:00, 11:30 VN)
+    - cron: '5 17 * * *'
+    # 12:30 VN (05:30 UTC) -> Đợt Chiều/Tối: tạo & hẹn giờ 5 bài (13:45, 16:00, 19:45, 21:30, 23:00 VN)
+    - cron: '30 5 * * *'
   workflow_dispatch:
     inputs:
-      slot:
-        description: 'Khung giờ đăng bài'
+      batch:
+        description: 'Chọn đợt chạy (am = 5 bài sáng/trưa, pm = 5 bài chiều/tối, all = cả 10 bài, single = chạy lẻ 1 bài)'
         type: choice
         required: true
-        default: 'morning'
+        default: 'am'
         options:
-          - morning
-          - noon
-          - evening
+          - am
+          - pm
+          - all
+          - single
       format:
-        description: 'Định dạng nội dung (auto = tự xoay theo ngày)'
+        description: 'Chỉ dùng khi batch = single'
         type: choice
         required: true
-        default: 'auto'
+        default: 'listening-reel'
         options:
-          - auto
           - listening-reel
           - hanzi-story
           - slang-trap
@@ -34,6 +32,7 @@ on:
           - motivation-reel
           - native-reel
           - reflex-reel
+          - viral-reel
       mode:
         description: 'Chế độ xuất bản'
         type: choice
@@ -43,11 +42,6 @@ on:
           - schedule
           - publish-now
           - dry-run
-      schedule_at:
-        description: 'Giờ hẹn đăng (HH:MM giờ VN, để trống = mặc định theo khung giờ)'
-        type: string
-        required: false
-        default: ''
       force:
         description: 'Bỏ qua khóa đã chạy trong ngày (chỉ dùng khi muốn tạo bù)'
         type: boolean
@@ -64,7 +58,7 @@ concurrency:
 jobs:
   autopilot:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -91,12 +85,12 @@ jobs:
           node-version: '22'
           cache: 'pnpm'
 
-      - name: Install FFmpeg, CJK/VN fonts & edge-tts
+      - name: Install FFmpeg, CJK/VN fonts, edge-tts & yt-dlp
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-cjk fonts-noto-core fonts-dejavu-core
           fc-cache -f
-          python3 -m pip install --user --quiet --break-system-packages edge-tts || python3 -m pip install --user --quiet edge-tts
+          python3 -m pip install --user --quiet --break-system-packages edge-tts yt-dlp || python3 -m pip install --user --quiet edge-tts yt-dlp
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           if [ -x /usr/bin/google-chrome ]; then
             echo "FANPAGE_CHROME_PATH=/usr/bin/google-chrome" >> "$GITHUB_ENV"
@@ -108,39 +102,28 @@ jobs:
       - name: Install Node dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Resolve slot & schedule parameters
+      - name: Resolve batch & mode parameters
         id: params
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            SLOT="${{ inputs.slot }}"
+            BATCH="${{ inputs.batch }}"
             FORMAT="${{ inputs.format }}"
             MODE="${{ inputs.mode }}"
-            SCHEDULE_AT="${{ inputs.schedule_at }}"
             FORCE="${{ inputs.force }}"
           else
             CRON="${{ github.event.schedule }}"
             FORMAT="auto"
             MODE="schedule"
             FORCE="false"
-            case "$CRON" in
-              "0 0 * * *")
-                SLOT="morning"
-                SCHEDULE_AT="08:00"
-                ;;
-              "0 4 * * *")
-                SLOT="noon"
-                SCHEDULE_AT="12:00"
-                ;;
-              *)
-                SLOT="evening"
-                SCHEDULE_AT="19:30"
-                ;;
-            esac
+            if [ "$CRON" = "5 17 * * *" ]; then
+              BATCH="am"
+            else
+              BATCH="pm"
+            fi
           fi
-          echo "slot=$SLOT" >> "$GITHUB_OUTPUT"
+          echo "batch=$BATCH" >> "$GITHUB_OUTPUT"
           echo "format=$FORMAT" >> "$GITHUB_OUTPUT"
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
-          echo "schedule_at=$SCHEDULE_AT" >> "$GITHUB_OUTPUT"
           echo "force=$FORCE" >> "$GITHUB_OUTPUT"
 
       - name: Run Yuxivo Autopilot
@@ -161,9 +144,10 @@ jobs:
           ZALO_ADMIN_CHAT_IDS: ${{ secrets.ZALO_ADMIN_CHAT_IDS }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: |
-          ARGS=(autopilot --slot "${{ steps.params.outputs.slot }}" --format "${{ steps.params.outputs.format }}" --mode "${{ steps.params.outputs.mode }}" --notify)
-          if [ -n "${{ steps.params.outputs.schedule_at }}" ]; then
-            ARGS+=(--schedule-at "${{ steps.params.outputs.schedule_at }}")
+          if [ "${{ steps.params.outputs.batch }}" = "single" ]; then
+            ARGS=(autopilot --slot morning --format "${{ steps.params.outputs.format }}" --mode "${{ steps.params.outputs.mode }}" --notify)
+          else
+            ARGS=(autopilot --batch "${{ steps.params.outputs.batch }}" --mode "${{ steps.params.outputs.mode }}" --notify)
           fi
           if [ "${{ steps.params.outputs.force }}" = "true" ]; then
             ARGS+=(--force)
@@ -192,7 +176,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/data/state.json" "$TMP_DIR/state.json"
           git add state.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(ci-state): sync state after ${{ steps.params.outputs.slot }} (${{ steps.params.outputs.mode }})"
+            git commit -m "chore(ci-state): sync state after batch=${{ steps.params.outputs.batch }} (${{ steps.params.outputs.mode }})"
             git push origin HEAD:ci-state
             echo "Saved updated state.json to ci-state branch"
           else
@@ -203,7 +187,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: yuxivo-${{ steps.params.outputs.slot }}-${{ github.run_number }}
+          name: yuxivo-${{ steps.params.outputs.batch }}-${{ github.run_number }}
           path: |
             data/output/*.png
             data/output/*.mp4
