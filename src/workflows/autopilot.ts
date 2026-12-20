@@ -1,6 +1,8 @@
+import fs from 'node:fs';
 import type { BotConfig } from '../config/env.js';
 import type { DailySlotFormat, PostDraft } from '../core/types.js';
 import type { PublishResult } from '../facebook/graph-client.js';
+import { probeVideo } from '../media/video-downloader.js';
 import type { FanpageOrchestrator } from './orchestrator.js';
 import { getZonedClockParts } from './scheduler.js';
 
@@ -275,6 +277,8 @@ export interface BatchSlotOutcome {
   title?: string;
   scheduledIso?: string;
   permalink?: string;
+  storyPostId?: string;
+  seededComments?: number;
   error?: string;
 }
 
@@ -285,10 +289,168 @@ export interface RunAutopilotBatchResult {
   okCount: number;
   skippedCount: number;
   failedCount: number;
+  storyCount: number;
+  catchUpCommentsPosted: number;
 }
 
 /**
- * Runs an entire AM (5 slots) or PM (6 slots) batch sequentially in a single CI job.
+ * Generates `count` (default 5) natural, distinct, non-spammy Vietnamese Chinese-learning
+ * comments for a post so the Page completes Facebook Creator/Level comment missions safely
+ * without triggering Meta duplicate-text spam filters or leaking any external app links.
+ */
+export function buildFiveMissionComments(params: {
+  title?: string;
+  format?: string;
+  firstComment?: string;
+  seedKey?: string;
+  count?: number;
+}): string[] {
+  const target = Math.max(1, Math.min(10, params.count ?? 5));
+  const seedStr = `${params.seedKey || ''}|${params.title || ''}|${params.format || ''}`;
+  let hash = 0;
+  for (let i = 0; i < seedStr.length; i++) {
+    hash = (hash * 31 + seedStr.charCodeAt(i)) >>> 0;
+  }
+
+  const pick = (pool: string[], salt: number): string =>
+    pool[(hash + salt) % pool.length];
+
+  const cleanTitle = (params.title || '').replace(/\s+/g, ' ').trim();
+  const hasUsableTitle = cleanTitle.length >= 8 && cleanTitle.length <= 90;
+
+  const pool1 = [
+    hasUsableTitle
+      ? `📌 Điểm cần nhớ nhất hôm nay: ${cleanTitle} — lưu lại tối mở xem lại 1 lượt là nhớ lâu lắm nha!`
+      : '📌 Tip nhớ siêu lâu: đọc to thành tiếng 3 lần kèm đúng thanh điệu là hôm sau bật ra tự nhiên luôn nha!',
+    '📌 Mẹo học nhanh: nghe lại 2 lần không nhìn phụ đề, rồi mới đối chiếu Pinyin để luyện phản xạ tai cực đỉnh!',
+    '📌 Ai mới học HSK 1–3 nhớ để ý thanh điệu nha, lệch 1 thanh là đổi nghĩa ngay đó!',
+  ];
+  const pool2 = [
+    '👇 Bạn nghe/hiểu được bao nhiêu % bài này rồi? Comment bên dưới cho Yuxivo biết với nha!',
+    '👇 Câu nào trong bài bạn thấy khó đọc nhất? Bình luận bên dưới để mình gỡ từng thanh điệu cho nhé!',
+    '👇 Ai từng gặp tình huống giao tiếp giống hệt trong bài giơ tay điểm danh coi nào!',
+  ];
+  const pool3 = [
+    '✍️ Thử gõ lại 1 câu tiếng Trung (hoặc Pinyin) từ bài này xuống bình luận để não ghi nhớ sâu gấp đôi nhé!',
+    '✍️ Thực hành ngay: đặt thử 1 câu ngắn dùng từ mới hôm nay ở dưới comment, mình vào sửa giúp cho!',
+    '✍️ Học ngoại ngữ quan trọng nhất là lặp lại mỗi ngày 1 phút — lưu bài này lại ôn cuối tuần nha!',
+  ];
+  const pool4 = [
+    '🐼 Mỗi ngày tích 1 chút, 30 ngày sau nhìn lại bạn sẽ bất ngờ vì vốn tiếng Trung của mình đó. Cố lên nhé!',
+    '🐼 Đừng ngại nói sai thanh điệu nha, người bản xứ nghe ngữ cảnh vẫn hiểu và khen mình dễ thương lắm!',
+    '🐼 Học tiếng Trung vui nhất là học đúng những câu đời sống người Trung hay dùng thật hàng ngày!',
+  ];
+  const pool5 = [
+    '💬 Bạn muốn bài tiếp theo làm về chủ đề gì? (Đi ăn uống, mua sắm, công sở hay du lịch Trung Quốc) — nhắn bên dưới nhé!',
+    '💬 Cần mình làm thêm clip luyện nghe chậm hay phản xạ giao tiếp 3 giây thì để lại 1 comment nha!',
+    '💬 Tag ngay đứa bạn đang rủ nhau học tiếng Trung vào luyện chung cho có động lực nè!',
+  ];
+
+  const out: string[] = [];
+  const first = (params.firstComment || '').trim();
+  // Only reuse firstComment if it contains no external URLs (respects no-premature-app-link rule)
+  if (first && !/https?:\/\//i.test(first)) {
+    out.push(first);
+  }
+  const pools = [pool1, pool2, pool3, pool4, pool5];
+  for (let i = 0; i < pools.length && out.length < target; i++) {
+    const candidate = pick(pools[i], i * 7);
+    if (!out.includes(candidate)) {
+      out.push(candidate);
+    }
+  }
+  return out.slice(0, target);
+}
+
+/**
+ * Best-effort Story cross-post for a draft (Photo Story or <=60s Video Story).
+ * Never throws so a Story API hiccup never breaks the main Feed/Reel publish.
+ */
+export async function tryPublishStoryForDraft(
+  orchestrator: FanpageOrchestrator,
+  draft: PostDraft,
+): Promise<string | undefined> {
+  const mediaPath = draft.mediaPaths[0];
+  if (!mediaPath || !fs.existsSync(mediaPath)) return undefined;
+  try {
+    if (draft.mediaType === 'reel') {
+      let durationSec = Number(draft.metadata?.durationSec ?? 0);
+      if (!Number.isFinite(durationSec) || durationSec <= 0) {
+        const probed = await probeVideo(mediaPath).catch(() => ({ durationSec: 0 }));
+        durationSec = probed.durationSec;
+      }
+      // Meta Page Video Stories API supports 3s - 60s vertical videos
+      if (durationSec > 60) {
+        console.log(
+          `⏭️ [Story] Bỏ qua Video Story cho "${draft.title}" (${durationSec.toFixed(1)}s > 60s giới hạn Story).`,
+        );
+        return undefined;
+      }
+      const res = await orchestrator.facebook.publishVideoStory(mediaPath);
+      console.log(`📱 [Story] Đã đăng Video Story thành công: ${res.postId}`);
+      return res.postId;
+    }
+
+    if (draft.mediaType === 'photo' || draft.mediaType === 'carousel') {
+      const res = await orchestrator.facebook.publishPhotoStory(mediaPath);
+      console.log(`📱 [Story] Đã đăng Photo Story thành công: ${res.postId}`);
+      return res.postId;
+    }
+  } catch (err) {
+    console.warn(
+      `⚠️ [Story] Không đăng được Story cho "${draft.title}": ${(err as Error).message.slice(0, 180)}`,
+    );
+  }
+  return undefined;
+}
+
+/**
+ * Scans the latest published posts on the Facebook Page and tops up any post that has
+ * fewer than `targetCount` (default 5) Page comments — guarantees even scheduled posts
+ * receive all 5 mission comments once they go live!
+ */
+export async function catchUpMissionComments(
+  orchestrator: FanpageOrchestrator,
+  options: { targetCount?: number; maxPosts?: number; delayMs?: number } = {},
+): Promise<number> {
+  const targetCount = options.targetCount ?? 5;
+  const maxPosts = options.maxPosts ?? 10;
+  const delayMs = options.delayMs ?? 2_000;
+  if (targetCount <= 0) return 0;
+
+  let totalPosted = 0;
+  try {
+    const posts = await orchestrator.facebook.listRecentPublishedPosts(maxPosts);
+    for (const post of posts) {
+      const existing = await orchestrator.facebook.countPageCommentsOnPost(post.id);
+      const needed = targetCount - existing;
+      if (needed <= 0) continue;
+
+      const titleLine = (post.message || '').split('\n')[0]?.slice(0, 80) || '';
+      const allComments = buildFiveMissionComments({
+        title: titleLine,
+        seedKey: post.id,
+        count: targetCount,
+      });
+      const toPost = allComments.slice(existing, existing + needed);
+      const postedIds = await orchestrator.facebook.postSeedComments(post.id, toPost, delayMs);
+      totalPosted += postedIds.length;
+      if (postedIds.length > 0) {
+        console.log(
+          `💬 [Mission 5-Comment] Đã bổ sung ${postedIds.length}/${needed} bình luận cho bài ${post.id} (tổng ${existing + postedIds.length}/${targetCount}).`,
+        );
+      }
+    }
+  } catch (err) {
+    console.warn(
+      `⚠️ [Mission 5-Comment] Tạm bỏ qua catch-up bình luận: ${(err as Error).message.slice(0, 180)}`,
+    );
+  }
+  return totalPosted;
+}
+
+/**
+ * Runs an entire AM (5 slots) or PM (5 slots) batch sequentially in a single CI job.
  * Fault-isolated per slot: if one slot fails (e.g. datacenter yt-dlp block on viral-reel),
  * all remaining slots still generate and schedule cleanly on Meta.
  */
@@ -299,6 +461,8 @@ export async function runAutopilotBatch(
     batch: AutopilotBatchName;
     mode: AutopilotPublishMode;
     force?: boolean;
+    publishStory?: boolean;
+    seedCommentCount?: number;
     now?: Date;
   },
 ): Promise<RunAutopilotBatchResult> {
@@ -307,6 +471,23 @@ export async function runAutopilotBatch(
   const { dateKey } = getZonedClockParts(baseNow, tz);
   const items = getBatchSlots(opts.batch);
   const outcomes: BatchSlotOutcome[] = [];
+
+  const autoStory =
+    opts.publishStory ?? process.env.FANPAGE_AUTO_STORY?.toLowerCase() === 'true';
+  const seedCommentCount =
+    opts.seedCommentCount ??
+    Math.max(0, Number.parseInt(process.env.FANPAGE_AUTO_SEED_COMMENTS || '0', 10) || 0);
+
+  let storyCount = 0;
+  let catchUpCommentsPosted = 0;
+
+  // Catch up 5 mission comments on recently published scheduled posts before generating new slots
+  if (opts.mode !== 'dry-run' && config.facebook.isConfigured && seedCommentCount > 0) {
+    catchUpCommentsPosted = await catchUpMissionComments(orchestrator, {
+      targetCount: seedCommentCount,
+      maxPosts: 10,
+    });
+  }
 
   for (const item of items) {
     const slotKey = `${dateKey}#batch:${item.timeHHMM}:${item.format}`;
@@ -352,6 +533,37 @@ export async function runAutopilotBatch(
         draft.id,
         decision?.scheduleIso,
       );
+
+      // Cross-post to Facebook Page Story (Photo Story or <=60s Video Story)
+      let storyPostId: string | undefined;
+      if (autoStory) {
+        storyPostId = await tryPublishStoryForDraft(orchestrator, published.draft);
+        if (storyPostId) storyCount += 1;
+      }
+
+      // Immediately seed 5 mission comments if post went live right now
+      let seededComments = 0;
+      if (!decision?.scheduleIso && seedCommentCount > 0) {
+        const existing = await orchestrator.facebook.countPageCommentsOnPost(
+          published.result.postId,
+        );
+        const needed = seedCommentCount - existing;
+        if (needed > 0) {
+          const comments = buildFiveMissionComments({
+            title: published.draft.title,
+            format: published.draft.format,
+            firstComment: published.draft.firstComment,
+            seedKey: published.result.postId,
+            count: seedCommentCount,
+          }).slice(existing, existing + needed);
+          const ids = await orchestrator.facebook.postSeedComments(
+            published.result.postId,
+            comments,
+          );
+          seededComments = ids.length;
+        }
+      }
+
       outcomes.push({
         timeHHMM: item.timeHHMM,
         format: item.format,
@@ -361,6 +573,8 @@ export async function runAutopilotBatch(
         title: published.draft.title,
         scheduledIso: decision?.scheduleIso,
         permalink: published.result.permalink || published.result.postId,
+        storyPostId,
+        seededComments,
       });
     } catch (err) {
       const errMsg = (err as Error).message || 'Lỗi không xác định';
@@ -384,5 +598,7 @@ export async function runAutopilotBatch(
     okCount: outcomes.filter((o) => o.status === 'ok').length,
     skippedCount: outcomes.filter((o) => o.status === 'skipped').length,
     failedCount: outcomes.filter((o) => o.status === 'failed').length,
+    storyCount,
+    catchUpCommentsPosted,
   };
 }

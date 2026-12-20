@@ -132,6 +132,8 @@ jobs:
           FANPAGE_DISABLE_AGY_DIRECT: 'true'
           FANPAGE_INCLUDE_APP_LINK: 'false'
           FANPAGE_SHOW_BRAND_STAMP: 'false'
+          FANPAGE_AUTO_STORY: 'true'
+          FANPAGE_AUTO_SEED_COMMENTS: '5'
           FANPAGE_TIMEZONE: 'Asia/Ho_Chi_Minh'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TEXT_MODEL: 'gemini-3.6-flash'

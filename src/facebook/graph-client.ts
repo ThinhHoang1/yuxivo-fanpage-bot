@@ -609,6 +609,173 @@ export class FacebookGraphClient {
   }
 
   /**
+   * Posts a sequence of natural seeding comments on a published post (e.g. 5 comments/post
+   * for Facebook Page mission completion) with a polite delay between requests.
+   */
+  async postSeedComments(
+    postId: string,
+    comments: string[],
+    delayMs = 2_500,
+  ): Promise<string[]> {
+    const clean = comments.map((c) => c.trim()).filter(Boolean);
+    if (clean.length === 0) return [];
+    const createdIds: string[] = [];
+    for (let i = 0; i < clean.length; i++) {
+      if (i > 0 && delayMs > 0) {
+        await new Promise((r) => setTimeout(r, delayMs));
+      }
+      const id = await this.postFirstComment(postId, clean[i]);
+      if (id) {
+        createdIds.push(id);
+      } else {
+        // Stop early on first error (e.g. post not yet live or rate limit) to avoid spamming failed calls
+        break;
+      }
+    }
+    return createdIds;
+  }
+
+  /**
+   * Publishes a photo to the Page's Facebook Story via official Meta Page Stories API:
+   *   1. POST /{page-id}/photos (published=false) -> photo_id
+   *   2. POST /{page-id}/photo_stories (photo_id)
+   */
+  async publishPhotoStory(imagePath: string): Promise<{ postId: string }> {
+    const { pageId, token } = this.assertConfigured();
+    if (!fs.existsSync(imagePath)) {
+      throw new Error(`Không tìm thấy file ảnh để đăng Story: ${imagePath}`);
+    }
+    const bytes = fs.readFileSync(imagePath);
+    const uploadForm = new FormData();
+    uploadForm.append(
+      'source',
+      new Blob([bytes], { type: 'image/png' }),
+      path.basename(imagePath),
+    );
+    uploadForm.append('published', 'false');
+    uploadForm.append('access_token', token);
+
+    const uploadRes = await this.fetchImpl(`${this.baseUrl}/${pageId}/photos`, {
+      method: 'POST',
+      body: uploadForm,
+    });
+    const uploaded = await this.parseGraphResponse<{ id: string }>(
+      uploadRes,
+      'upload ảnh cho Story',
+    );
+
+    const storyParams = new URLSearchParams({
+      photo_id: uploaded.id,
+      access_token: token,
+    });
+    const storyRes = await this.fetchImpl(`${this.baseUrl}/${pageId}/photo_stories`, {
+      method: 'POST',
+      body: storyParams,
+    });
+    const storyData = await this.parseGraphResponse<{ post_id?: string; id?: string }>(
+      storyRes,
+      'đăng Photo Story',
+    );
+    return { postId: storyData.post_id || storyData.id || uploaded.id };
+  }
+
+  /**
+   * Publishes a 9:16 MP4 video (3-60s) to the Page's Facebook Story via official Meta Video Stories API:
+   *   1. POST /{page-id}/video_stories (upload_phase=start)
+   *   2. POST {upload_url} (binary upload via rupload.facebook.com)
+   *   3. POST /{page-id}/video_stories (upload_phase=finish, video_id)
+   */
+  async publishVideoStory(videoPath: string): Promise<{ postId: string }> {
+    const { pageId, token } = this.assertConfigured();
+    if (!fs.existsSync(videoPath)) {
+      throw new Error(`Không tìm thấy file video để đăng Story: ${videoPath}`);
+    }
+    const stat = fs.statSync(videoPath);
+
+    const startParams = new URLSearchParams({
+      upload_phase: 'start',
+      access_token: token,
+    });
+    const startRes = await this.fetchImpl(`${this.baseUrl}/${pageId}/video_stories`, {
+      method: 'POST',
+      body: startParams,
+    });
+    const started = await this.parseGraphResponse<{
+      video_id: string;
+      upload_url: string;
+    }>(startRes, 'khởi tạo Video Story');
+
+    const videoBuffer = fs.readFileSync(videoPath);
+    const uploadRes = await this.fetchImpl(started.upload_url, {
+      method: 'POST',
+      headers: {
+        Authorization: `OAuth ${token}`,
+        offset: '0',
+        file_size: String(stat.size),
+        'Content-Type': 'application/octet-stream',
+      },
+      body: videoBuffer,
+    });
+    await this.parseGraphResponse<{ success?: boolean }>(
+      uploadRes,
+      'tải video lên rupload cho Story',
+    );
+
+    const finishParams = new URLSearchParams({
+      upload_phase: 'finish',
+      video_id: started.video_id,
+      access_token: token,
+    });
+    const finishRes = await this.fetchImpl(`${this.baseUrl}/${pageId}/video_stories`, {
+      method: 'POST',
+      body: finishParams,
+    });
+    const finished = await this.parseGraphResponse<{ post_id?: string; success?: boolean }>(
+      finishRes,
+      'hoàn tất đăng Video Story',
+    );
+    return { postId: finished.post_id || started.video_id };
+  }
+
+  /**
+   * Lists recently published posts on the Page so Autopilot can catch up and ensure
+   * every newly-published (including scheduled) post receives its 5 mission comments.
+   */
+  async listRecentPublishedPosts(
+    limit = 12,
+  ): Promise<Array<{ id: string; message?: string; createdTime?: string }>> {
+    const { pageId, token } = this.assertConfigured();
+    const url = `${this.baseUrl}/${pageId}/published_posts?fields=id,message,created_time&limit=${limit}&access_token=${encodeURIComponent(token)}`;
+    const res = await this.fetchImpl(url);
+    const data = await this.parseGraphResponse<{
+      data?: Array<{ id: string; message?: string; created_time?: string }>;
+    }>(res, 'lấy danh sách bài đã đăng gần đây');
+    return (data.data ?? []).map((p) => ({
+      id: p.id,
+      message: p.message,
+      createdTime: p.created_time,
+    }));
+  }
+
+  /**
+   * Counts how many top-level comments on `postId` were posted by this Page itself.
+   */
+  async countPageCommentsOnPost(postId: string): Promise<number> {
+    const { pageId, token } = this.assertConfigured();
+    try {
+      const url = `${this.baseUrl}/${postId}/comments?fields=from{id}&limit=25&access_token=${encodeURIComponent(token)}`;
+      const res = await this.fetchImpl(url);
+      if (!res.ok) return 0;
+      const data = (await res.json()) as {
+        data?: Array<{ from?: { id?: string } }>;
+      };
+      return (data.data ?? []).filter((c) => c.from?.id === pageId).length;
+    } catch {
+      return 0;
+    }
+  }
+
+  /**
    * Exchanges a short-lived User Access Token -> Long-lived User Token -> Never-Expiring Page Tokens.
    */
   async exchangeShortLivedUserToken(params: {

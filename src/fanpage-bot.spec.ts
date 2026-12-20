@@ -80,6 +80,7 @@ import { computeNextGoldenSlotIso } from './workflows/scheduler.js';
 import {
   AUTOPILOT_DAILY_BATCHES,
   AUTOPILOT_SLOT_ROTATION,
+  buildFiveMissionComments,
   computeVietnamScheduleIso,
   getBatchSlots,
   pickAutopilotFormat,
@@ -1686,5 +1687,71 @@ describe('GitHub Actions Autopilot Helper', () => {
     expect(AUTOPILOT_DAILY_BATCHES.am).toHaveLength(5);
     expect(AUTOPILOT_DAILY_BATCHES.pm).toHaveLength(5);
     expect(getBatchSlots('all')).toHaveLength(10);
+  });
+
+  it('builds 5 distinct natural mission comments with zero external links and supports Page Stories API', async () => {
+    const comments = buildFiveMissionComments({
+      title: 'Phản xạ 3 giây khi gọi trà sữa ở Trung Quốc',
+      format: 'reflex-reel',
+      firstComment: 'https://yuxivo.app/should-be-ignored',
+      seedKey: 'post_12345',
+    });
+    expect(comments).toHaveLength(5);
+    expect(new Set(comments).size).toBe(5);
+    for (const c of comments) {
+      expect(c).not.toMatch(/https?:\/\//i);
+    }
+
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'yuxivo-story-test-'));
+    const imgPath = path.join(tmpDir, 'card.png');
+    const mp4Path = path.join(tmpDir, 'reel.mp4');
+    fs.writeFileSync(imgPath, Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    fs.writeFileSync(mp4Path, Buffer.from('fake-mp4-bytes'));
+
+    try {
+      const cfg = loadConfig();
+      cfg.facebook.pageId = '1580204405168393';
+      cfg.facebook.pageAccessToken = 'EAAG_MOCK_TOKEN';
+      const calls: string[] = [];
+
+      const mockFetch: typeof fetch = async (input) => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+        calls.push(url);
+        if (url.includes('/photos')) {
+          return new Response(JSON.stringify({ id: 'photo_99' }), { status: 200 });
+        }
+        if (url.includes('/photo_stories')) {
+          return new Response(JSON.stringify({ post_id: 'story_photo_99' }), { status: 200 });
+        }
+        if (url.includes('/video_stories')) {
+          if (calls.filter((u) => u.includes('/video_stories')).length === 1) {
+            return new Response(
+              JSON.stringify({ video_id: 'vid_77', upload_url: 'https://rupload.facebook.com/video-upload/v22.0/vid_77' }),
+              { status: 200 },
+            );
+          }
+          return new Response(JSON.stringify({ post_id: 'story_vid_77', success: true }), { status: 200 });
+        }
+        if (url.includes('rupload.facebook.com')) {
+          return new Response(JSON.stringify({ success: true }), { status: 200 });
+        }
+        if (url.includes('/comments')) {
+          return new Response(JSON.stringify({ id: `cmt_${calls.length}` }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      };
+
+      const fb = new FacebookGraphClient(cfg, mockFetch);
+      const photoStory = await fb.publishPhotoStory(imgPath);
+      expect(photoStory.postId).toBe('story_photo_99');
+
+      const videoStory = await fb.publishVideoStory(mp4Path);
+      expect(videoStory.postId).toBe('story_vid_77');
+
+      const seeded = await fb.postSeedComments('post_12345', comments, 0);
+      expect(seeded).toHaveLength(5);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

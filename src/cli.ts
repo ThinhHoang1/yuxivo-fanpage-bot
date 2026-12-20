@@ -279,11 +279,11 @@ async function main(): Promise<void> {
             force,
           });
           console.log(
-            `\n📊 [Autopilot Batch ${batch.toUpperCase()}] Hoàn tất: ${summary.okCount} OK | ${summary.skippedCount} bỏ qua | ${summary.failedCount} lỗi`,
+            `\n📊 [Autopilot Batch ${batch.toUpperCase()}] Hoàn tất: ${summary.okCount} OK | ${summary.skippedCount} bỏ qua | ${summary.failedCount} lỗi | Story: ${summary.storyCount} | Catch-up cmt: ${summary.catchUpCommentsPosted}`,
           );
           const reportLines = [
             `[Yuxivo Autopilot ${batch.toUpperCase()} - ${summary.dateKey}]`,
-            `Thanh cong: ${summary.okCount} | Bo qua: ${summary.skippedCount} | Loi: ${summary.failedCount}`,
+            `Thanh cong: ${summary.okCount} | Bo qua: ${summary.skippedCount} | Loi: ${summary.failedCount} | Story: ${summary.storyCount} | Bo sung cmt: ${summary.catchUpCommentsPosted}`,
           ];
           for (const o of summary.outcomes) {
             if (o.status === 'ok') {
