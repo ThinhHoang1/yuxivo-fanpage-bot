@@ -154,7 +154,7 @@ jobs:
           FANPAGE_SHOW_BRAND_STAMP: 'false'
           FANPAGE_TIMEZONE: 'Asia/Ho_Chi_Minh'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_TEXT_MODEL: 'gemini-3.8-flash'
+          GEMINI_TEXT_MODEL: 'gemini-3.6-flash'
           FB_GRAPH_API_VERSION: 'v22.0'
           FB_APP_ID: ${{ secrets.FB_APP_ID }}
           FB_APP_SECRET: ${{ secrets.FB_APP_SECRET }}
