@@ -24,6 +24,12 @@ import { TikTokClient, type TikTokPostMode, type TikTokPrivacyLevel } from './ti
 import { TikTokStudioBridgeServer } from './tiktok/tiktok-studio-server.js';
 import { FanpageOrchestrator } from './workflows/orchestrator.js';
 import {
+  AUTOPILOT_DEFAULT_SCHEDULE_VN,
+  runAutopilotSlot,
+  type AutopilotPublishMode,
+  type AutopilotSlotName,
+} from './workflows/autopilot.js';
+import {
   addScheduleSlot,
   clearScheduleSlots,
   describeScheduleVi,
@@ -81,6 +87,8 @@ Lệnh chính:
 Tạo nội dung & AI Agent:
   daily [--slot all|morning|noon|evening]
                                     Chạy workflow tạo bộ bài hàng ngày (Manga Yuxivo + Quiz + AI Agent)
+  autopilot --slot morning|noon|evening [--format auto|vocab|quiz|...] [--mode schedule|publish-now|dry-run] [--schedule-at HH:MM] [--notify] [--force]
+                                    Chạy 1 khung giờ tự động (tối ưu cho GitHub Actions 0đ: tự xoay format + hẹn giờ Meta)
   agent "<yêu cầu>"                 Chạy AI Agent tự chủ lên ý tưởng & tạo bài đăng
   manga [--topic "..."] [--hsk 1]   Tạo tập Manga AI 4 khung linh vật Yuxivo
   vocab [--hsk 1-6] [--word "..."]  Tạo Card từ vựng HSK (1080x1350)
@@ -248,6 +256,67 @@ async function main(): Promise<void> {
         process.once('SIGTERM', () => void shutdown());
 
         await approvalChannel.startPolling();
+        break;
+      }
+
+      case 'autopilot': {
+        const rawSlot = (getFlag(args, 'slot') || 'morning').toLowerCase();
+        const slot: AutopilotSlotName =
+          rawSlot === 'noon' || rawSlot === 'evening' ? rawSlot : 'morning';
+        const rawMode = (getFlag(args, 'mode') || 'schedule').toLowerCase();
+        const mode: AutopilotPublishMode =
+          rawMode === 'dry-run' || rawMode === 'publish-now' ? rawMode : 'schedule';
+        const formatArg = (getFlag(args, 'format') || 'auto').toLowerCase();
+        const scheduleAtHHMM =
+          getFlag(args, 'schedule-at') || AUTOPILOT_DEFAULT_SCHEDULE_VN[slot];
+        const force = hasFlag(args, 'force');
+
+        console.log(
+          `🚀 [Autopilot] Bắt đầu khung "${slot}" (format=${formatArg}, mode=${mode}, target=${scheduleAtHHMM} VN, force=${force})...`,
+        );
+
+        const result = await runAutopilotSlot(orchestrator, config, {
+          slot,
+          format: formatArg as Parameters<typeof runAutopilotSlot>[2]['format'],
+          mode,
+          scheduleAtHHMM,
+          force,
+        });
+
+        if (result.skipped) {
+          console.log(`⏭️ ${result.skipReason}`);
+          break;
+        }
+
+        const draft = result.draft!;
+        console.log(
+          `✅ [Autopilot] Đã tạo [${result.format}] ${draft.id} — ${draft.title} → ${draft.mediaPaths[0] || ''}`,
+        );
+        if (result.scheduleDecision) {
+          console.log(`🕒 ${result.scheduleDecision.reason}`);
+        }
+        if (result.publishResult) {
+          const scheduledIso = result.scheduleDecision?.scheduleIso;
+          const statusLabel = scheduledIso
+            ? `Đã hẹn giờ Facebook (${scheduledIso})`
+            : 'Đã đăng trực tiếp lên Facebook';
+          console.log(
+            `📣 ${statusLabel}: ${result.publishResult.permalink || result.publishResult.postId}`,
+          );
+          if (shouldNotify) {
+            const msgLines = [
+              `[Autopilot ${slot.toUpperCase()}] ${statusLabel}`,
+              `Format: ${result.format}`,
+              `Tiêu đề: ${draft.title}`,
+              result.publishResult.permalink
+                ? `Link: ${result.publishResult.permalink}`
+                : `Post ID: ${result.publishResult.postId}`,
+            ];
+            await approvalChannel.broadcastText(msgLines.join('\n')).catch(() => {});
+          }
+        } else if (shouldNotify) {
+          await approvalChannel.sendDraftForApproval(draft);
+        }
         break;
       }
 

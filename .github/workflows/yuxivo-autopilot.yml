@@ -1,0 +1,209 @@
+name: Yuxivo Fanpage Autopilot (0đ Free Cloud)
+
+on:
+  schedule:
+    # 07:00 VN (UTC+7) -> tạo bài Sáng & hẹn giờ Meta đăng đúng 08:00 VN
+    - cron: '0 0 * * *'
+    # 11:00 VN (UTC+7) -> tạo bài Trưa & hẹn giờ Meta đăng đúng 12:00 VN
+    - cron: '0 4 * * *'
+    # 18:30 VN (UTC+7) -> tạo bài Tối (Reels) & hẹn giờ Meta đăng đúng 19:30 VN
+    - cron: '30 11 * * *'
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'Khung giờ đăng bài'
+        type: choice
+        required: true
+        default: 'morning'
+        options:
+          - morning
+          - noon
+          - evening
+      format:
+        description: 'Định dạng nội dung (auto = tự xoay theo ngày)'
+        type: choice
+        required: true
+        default: 'auto'
+        options:
+          - auto
+          - vocab
+          - quiz
+          - grammar
+          - slang-trap
+          - hanzi-story
+          - vocab-reel
+          - vocab-meme-reel
+          - listening-reel
+          - story-reel
+          - native-reel
+          - reflex-reel
+      mode:
+        description: 'Chế độ xuất bản'
+        type: choice
+        required: true
+        default: 'schedule'
+        options:
+          - schedule
+          - publish-now
+          - dry-run
+      schedule_at:
+        description: 'Giờ hẹn đăng (HH:MM giờ VN, để trống = mặc định theo khung giờ)'
+        type: string
+        required: false
+        default: ''
+      force:
+        description: 'Bỏ qua khóa đã chạy trong ngày (chỉ dùng khi muốn tạo bù)'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yuxivo-autopilot
+  cancel-in-progress: false
+
+jobs:
+  autopilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Restore anti-duplicate state (ci-state branch)
+        run: |
+          mkdir -p data/output
+          if git fetch origin ci-state --depth=1 2>/dev/null; then
+            git show origin/ci-state:state.json > data/state.json
+            echo "Restored data/state.json from origin/ci-state"
+          else
+            echo "No ci-state branch yet — starting with fresh state"
+          fi
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install FFmpeg, CJK/VN fonts & edge-tts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk fonts-noto-core fonts-dejavu-core
+          fc-cache -f
+          python3 -m pip install --user --quiet --break-system-packages edge-tts || python3 -m pip install --user --quiet edge-tts
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          which google-chrome || which chromium || which chromium-browser || sudo apt-get install -y -qq chromium-browser
+
+      - name: Install Node dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Resolve slot & schedule parameters
+        id: params
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            SLOT="${{ inputs.slot }}"
+            FORMAT="${{ inputs.format }}"
+            MODE="${{ inputs.mode }}"
+            SCHEDULE_AT="${{ inputs.schedule_at }}"
+            FORCE="${{ inputs.force }}"
+          else
+            CRON="${{ github.event.schedule }}"
+            FORMAT="auto"
+            MODE="schedule"
+            FORCE="false"
+            case "$CRON" in
+              "0 0 * * *")
+                SLOT="morning"
+                SCHEDULE_AT="08:00"
+                ;;
+              "0 4 * * *")
+                SLOT="noon"
+                SCHEDULE_AT="12:00"
+                ;;
+              *)
+                SLOT="evening"
+                SCHEDULE_AT="19:30"
+                ;;
+            esac
+          fi
+          echo "slot=$SLOT" >> "$GITHUB_OUTPUT"
+          echo "format=$FORMAT" >> "$GITHUB_OUTPUT"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "schedule_at=$SCHEDULE_AT" >> "$GITHUB_OUTPUT"
+          echo "force=$FORCE" >> "$GITHUB_OUTPUT"
+
+      - name: Run Yuxivo Autopilot
+        env:
+          FANPAGE_AGENT_BACKEND: gemini
+          FANPAGE_DISABLE_AGY_DIRECT: 'true'
+          FANPAGE_INCLUDE_APP_LINK: 'false'
+          FANPAGE_SHOW_BRAND_STAMP: 'false'
+          FANPAGE_TIMEZONE: 'Asia/Ho_Chi_Minh'
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TEXT_MODEL: 'gemini-3.8-flash'
+          FB_GRAPH_API_VERSION: 'v22.0'
+          FB_APP_ID: ${{ secrets.FB_APP_ID }}
+          FB_APP_SECRET: ${{ secrets.FB_APP_SECRET }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
+          ZALO_ADMIN_CHAT_IDS: ${{ secrets.ZALO_ADMIN_CHAT_IDS }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          ARGS=(autopilot --slot "${{ steps.params.outputs.slot }}" --format "${{ steps.params.outputs.format }}" --mode "${{ steps.params.outputs.mode }}" --notify)
+          if [ -n "${{ steps.params.outputs.schedule_at }}" ]; then
+            ARGS+=(--schedule-at "${{ steps.params.outputs.schedule_at }}")
+          fi
+          if [ "${{ steps.params.outputs.force }}" = "true" ]; then
+            ARGS+=(--force)
+          fi
+          pnpm cli "${ARGS[@]}"
+
+      - name: Persist anti-duplicate state to ci-state branch
+        if: always() && hashFiles('data/state.json') != ''
+        run: |
+          git config user.name "yuxivo-autopilot[bot]"
+          git config user.email "yuxivo-autopilot[bot]@users.noreply.github.com"
+
+          TMP_DIR="/tmp/yuxivo-ci-state"
+          rm -rf "$TMP_DIR"
+          mkdir -p "$TMP_DIR"
+
+          if git fetch origin ci-state --depth=1 2>/dev/null; then
+            git worktree add "$TMP_DIR" origin/ci-state
+            cd "$TMP_DIR"
+            git checkout -B ci-state
+          else
+            git worktree add --orphan -b ci-state "$TMP_DIR"
+            cd "$TMP_DIR"
+          fi
+
+          cp "$GITHUB_WORKSPACE/data/state.json" "$TMP_DIR/state.json"
+          git add state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ci-state): sync state after ${{ steps.params.outputs.slot }} (${{ steps.params.outputs.mode }})"
+            git push origin HEAD:ci-state
+            echo "Saved updated state.json to ci-state branch"
+          else
+            echo "No state changes to push"
+          fi
+
+      - name: Upload generated media preview (3 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yuxivo-${{ steps.params.outputs.slot }}-${{ github.run_number }}
+          path: |
+            data/output/*.png
+            data/output/*.mp4
+          retention-days: 3
+          if-no-files-found: ignore

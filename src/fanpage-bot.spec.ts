@@ -77,6 +77,11 @@ import {
   setScheduleSlots,
 } from './workflows/cron-manager.js';
 import { computeNextGoldenSlotIso } from './workflows/scheduler.js';
+import {
+  AUTOPILOT_SLOT_ROTATION,
+  computeVietnamScheduleIso,
+  pickAutopilotFormat,
+} from './workflows/autopilot.js';
 import { MediaPreviewServer } from './channels/approval-channel.js';
 import {
   normalizeVietnameseIntent,
@@ -1650,5 +1655,29 @@ describe('Zalo Bot Platform Approval Channel', () => {
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
+  });
+});
+
+describe('GitHub Actions Autopilot Helper', () => {
+  it('rotates CI-safe Zero-AI formats deterministically across consecutive days', () => {
+    const day1 = new Date('2026-12-20T00:05:00.000Z'); // 07:05 VN
+    const day2 = new Date('2026-12-21T00:05:00.000Z');
+    const f1 = pickAutopilotFormat('morning', day1);
+    const f2 = pickAutopilotFormat('morning', day2);
+    expect(AUTOPILOT_SLOT_ROTATION.morning).toContain(f1);
+    expect(AUTOPILOT_SLOT_ROTATION.morning).toContain(f2);
+    expect(f1).not.toBe(f2);
+  });
+
+  it('schedules at exact VN golden hour when >= 15 min ahead, or falls back to immediate when late', () => {
+    // 07:10 VN (00:10 UTC) targeting 08:00 VN (01:00 UTC) -> 50 min ahead -> scheduled
+    const onTime = computeVietnamScheduleIso('08:00', new Date('2026-12-20T00:10:00.000Z'));
+    expect(onTime.mode).toBe('scheduled');
+    expect(onTime.scheduleIso).toBe('2026-12-20T01:00:00.000Z');
+
+    // 07:50 VN (00:50 UTC) targeting 08:00 VN -> only 10 min ahead (< 15 min buffer) -> immediate
+    const delayed = computeVietnamScheduleIso('08:00', new Date('2026-12-20T00:50:00.000Z'));
+    expect(delayed.mode).toBe('immediate');
+    expect(delayed.scheduleIso).toBeUndefined();
   });
 });

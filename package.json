@@ -10,6 +10,7 @@
     "start": "node dist/cli.js bot",
     "bot": "tsx src/cli.ts bot",
     "cli": "tsx src/cli.ts",
+    "autopilot": "tsx src/cli.ts autopilot",
     "daily": "tsx src/cli.ts daily --notify",
     "token": "tsx src/cli.ts token",
     "status": "tsx src/cli.ts status",
