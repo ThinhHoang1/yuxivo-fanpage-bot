@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "mangaEpisodeCounter": 0,
+  "drafts": [
+    {
+      "format": "vocab",
+      "mediaType": "photo",
+      "title": "Bí kíp 'vung tiền' với từ 多少 (duōshao) cực dễ nhớ!",
+      "caption": "📢 ĐI CHỢ MÀ KHÔNG BIẾT CÂU NÀY LÀ DỞ RỒI! 🐼\n\nChào cả nhà, lại là gấu Yuxivo đây! Hôm nay mình cùng bỏ túi một đại từ cực kỳ 'quyền lực' trong HSK 1 để đi shopping không sợ hớ nhé: 多少 (duōshao).\n\n💡 Giải mã từ vựng:\n- 多 (duō): Nhiều (Đa)\n- 少 (shǎo): Ít (Thiểu)\n👉 Ghép lại thành 'Nhiều - Ít' chính là 'Bao nhiêu' đó! Cách tư duy ghép từ đối lập này của người Trung Quốc thú vị ghê nhỉ? ✨\n\n🌟 Ví dụ áp dụng cùng Yuxivo:\n1️⃣ 这个多少钱？ (Zhège duōshao qián?): Cái này bao nhiêu tiền?\n2️⃣ 你的手机号码是多少？ (Nǐ de shǒujī hàomǎ shì duōshao?): Số điện thoại của bạn là bao nhiêu?\n\n⚠️ Lưu ý nhỏ từ Yuxivo: \n- 多少: Thường dùng hỏi số lượng lớn (thường là trên 10) hoặc khi mình hoàn toàn không đoán được số lượng. \n- 几 (jǐ): Dùng cho số lượng ít (dưới 10) như hỏi thứ ngày tháng, hỏi thành viên gia đình hay tuổi em bé nha!\n\n👇 Đố cả nhà dùng từ 多少 đặt được một câu hỏi về số lượng học sinh trong lớp đấy? Comment ngay để Yuxivo check 'trình' tiếng Trung của bạn nhé! 🔥\n\n#Yuxivo #TiengTrungHSK1 #HocTiengTrung #TuVungMoiNgay #Duoshao #ChineseVocabulary",
+      "firstComment": "Thử tài đặt câu: 'Số điện thoại của bạn là bao nhiêu?' viết bằng tiếng Trung như nào ta? Comment cho Yuxivo xem với nhé! ✨",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/vocab-hsk1-duoshao-1797780976330.png"
+      ],
+      "status": "pending_approval",
+      "sourceKey": "多少|duōshao",
+      "aiQualityScore": 9.5,
+      "aiReviewNotes": "Kiến thức Hán ngữ và Pinyin chuẩn xác, đặc biệt là phần phân biệt giữa 多少 và 几 rất hữu ích cho người mới.",
+      "metadata": {
+        "hskLevel": 1,
+        "word": "多少",
+        "pinyin": "duōshao"
+      },
+      "id": "fp_mxw0dxmw_06a417",
+      "createdAt": "2026-12-20T15:36:34.952Z",
+      "updatedAt": "2026-12-20T15:36:34.952Z"
+    }
+  ],
+  "usedVocabKeys": [
+    "多少|duōshao"
+  ],
+  "usedGrammarSlugs": [],
+  "watchlist": [],
+  "slotRunLog": {
+    "2026-12-20#autopilot:morning": "fp_mxw0dxmw_06a417"
+  },
+  "telegramOffset": 0,
+  "pendingCaptionEdits": {},
+  "chatSessions": {},
+  "antigravityConversations": {}
+}
