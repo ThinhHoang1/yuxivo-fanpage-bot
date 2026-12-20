@@ -101,7 +101,12 @@ jobs:
           fc-cache -f
           python3 -m pip install --user --quiet --break-system-packages edge-tts || python3 -m pip install --user --quiet edge-tts
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          which google-chrome || which chromium || which chromium-browser || sudo apt-get install -y -qq chromium-browser
+          if [ -x /usr/bin/google-chrome ]; then
+            echo "FANPAGE_CHROME_PATH=/usr/bin/google-chrome" >> "$GITHUB_ENV"
+            echo "Using preinstalled /usr/bin/google-chrome"
+          else
+            pnpm exec playwright-core install chromium
+          fi
 
       - name: Install Node dependencies
         run: pnpm install --frozen-lockfile

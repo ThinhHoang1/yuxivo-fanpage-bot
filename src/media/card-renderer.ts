@@ -17,9 +17,10 @@ const BROWSER_CANDIDATES = [
   'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
   'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
   '/usr/bin/chromium',
   '/usr/bin/chromium-browser',
-  '/usr/bin/google-chrome',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 ];
 
@@ -106,7 +107,7 @@ export class CardRenderer {
     this.browser = await chromium.launch({
       headless: true,
       ...(executablePath ? { executablePath } : {}),
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu'],
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
     });
     return this.browser;
   }
@@ -130,9 +131,9 @@ export class CardRenderer {
       deviceScaleFactor: 1,
     });
     try {
-      await page.setContent(html, { waitUntil: 'load' });
+      await page.setContent(html, { waitUntil: 'domcontentloaded', timeout: 25_000 });
       fs.mkdirSync(path.dirname(outPath), { recursive: true });
-      await page.screenshot({ path: outPath, type: 'png' });
+      await page.screenshot({ path: outPath, type: 'png', timeout: 25_000 });
       return outPath;
     } finally {
       await page.close();
