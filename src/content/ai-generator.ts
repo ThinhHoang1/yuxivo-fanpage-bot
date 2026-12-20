@@ -129,6 +129,7 @@ export class AiContentGenerator {
             systemInstruction,
             responseMimeType: 'application/json',
             temperature: 0.85,
+            abortSignal: AbortSignal.timeout(25_000),
           },
         });
         const text = response.text ?? '';
@@ -141,8 +142,8 @@ export class AiContentGenerator {
         );
         if (isDailyQuotaExhaustedError(msg)) {
           markModelQuotaExhausted(model);
-        } else if (/503|UNAVAILABLE|high demand|overloaded/i.test(msg)) {
-          // Short 3-minute cooldown for overloaded models so subsequent requests jump directly to live healthy models
+        } else if (/503|UNAVAILABLE|high demand|overloaded|abort|timeout/i.test(msg)) {
+          // Short 3-minute cooldown for overloaded/stalled models so subsequent requests jump directly to live healthy models
           markModelQuotaExhausted(model, 3 * 60 * 1000);
         }
       }
