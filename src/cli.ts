@@ -1,3 +1,4 @@
+import { withAuthorizedReelInput } from './media/authorized-reel-input.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { YuxivoSocialAgent } from './agent/social-agent.js';
@@ -692,6 +693,27 @@ async function main(): Promise<void> {
         }
         const startSec = getFlag(args, 'start') ? Number(getFlag(args, 'start')) : 0;
         const maxDurationSec = getFlag(args, 'max') ? Number(getFlag(args, 'max')) : 360;
+        if (hasFlag(args, 'authorized')) {
+          if (!hasFlag(args, 'allow-render-api')) {
+            await withAuthorizedReelInput(target, path.resolve('data', 'inbox'), async (localVideoPath) => {
+              const importsDir = path.join(config.paths.outputDir, 'authorized-imports');
+              fs.mkdirSync(importsDir, { recursive: true });
+              const importDir = fs.mkdtempSync(path.join(importsDir, 'clip-'));
+              const saved = path.join(importDir, 'source.mp4');
+              fs.copyFileSync(localVideoPath, saved, fs.constants.COPYFILE_EXCL);
+              console.log('✅ Đã lưu MP4: ' + saved + '. Chưa gọi Gemini, chưa đăng.');
+            });
+            break;
+          }
+          const draft = await withAuthorizedReelInput(
+            target, path.resolve('data', 'inbox'),
+            (localVideoPath) => orchestrator.createChineseVideoReelDraft({
+              localVideoPath, startSec, maxDurationSec, dubVietnamese: hasFlag(args, 'dub'),
+            }),
+          );
+          console.log(`✅ Đã dựng bản nháp: ${draft.id} • ${draft.mediaPaths[0]}`);
+          break;
+        }
         const isUrl = /^https?:\/\//i.test(target);
         console.log(`🎬 Đang xử lý FULL Reels từ ${isUrl ? 'URL' : 'file cục bộ'}: ${target}`);
         const draft = await orchestrator.createChineseVideoReelDraft({
