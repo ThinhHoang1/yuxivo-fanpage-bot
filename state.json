@@ -3,6 +3,29 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "slang-trap",
+      "mediaType": "photo",
+      "title": "Trời ơi Mua hay Bán mà cười xỉu vậy mấy bà ơi!",
+      "caption": "Cú lừa thanh điệu hôm nay chính thức làm anh em quăng dép! 🐼 Gấu Trúc và 🦆 Vịt Trắng lại tấu hài phen này nữa thì đúng là 'cười không nhặt được mồm'. Nhớ kỹ: 买 (mǎi) là MUA còn 卖 (mài) là BÁN, đừng có nói nhầm với người yêu cũ không lại ăn đòn oan nhé các mình ơi! \n\n👉 Tag ngay đứa bạn hay phát âm ngọng vào đây để nó né gấp.\n👇 Bình luận ngay câu hài hước của bạn với 2 từ này nào!\n\n#Yuxivo #HocTiengTrung #TiengTrungGiaiTri #HocTiengTrungMoiNgay",
+      "firstComment": "Bật mí thêm: Chữ 买 (mǎi) có dấu hỏi giống như đang phân vân 'mua hay không mua?', còn 卖 (mài) có dấu nặng như trút được gánh nặng khi 'bán' xong hàng nha!",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/slang_1797876296513_troi-oi-mua-hay-ban-ma-cuoi-xiu-.png"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.2,
+      "aiReviewNotes": "Cú lừa thanh điệu • Vector HTML/CSS 0 nhãn AI",
+      "metadata": {
+        "mode": "tone-trap",
+        "hskLevel": 2
+      },
+      "id": "fp_mxxl4vc3_6d9780",
+      "createdAt": "2026-12-21T18:05:10.179Z",
+      "updatedAt": "2026-12-21T18:05:14.356Z",
+      "publishedAt": "2026-12-21T18:05:14.356Z",
+      "facebookPostId": "1580204405168393_122107867179581128",
+      "facebookPermalink": "https://www.facebook.com/1580204405168393_122107867179581128"
+    },
+    {
       "format": "chinese-reel",
       "mediaType": "reel",
       "title": "Chạm tới biển sao cùng Huang Xiaoyun 🌟",
@@ -6019,7 +6042,8 @@
     "2026-12-21#autopilot:noon": "fp_mxwsw3av_ac70d2",
     "2026-12-21#autopilot:manual-noon-auto": "fp_mxx1djgo_4b07a5",
     "2026-12-21#autopilot:manual-evening-story-reel": "fp_mxx3c7yt_309787",
-    "2026-12-21#autopilot:manual-evening-auto": "fp_mxx7c4of_d9d128"
+    "2026-12-21#autopilot:manual-evening-auto": "fp_mxx7c4of_d9d128",
+    "2026-12-22#autopilot:manual-morning-slang-trap": "fp_mxxl4vc3_6d9780"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
