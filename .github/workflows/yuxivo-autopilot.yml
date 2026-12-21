@@ -1,27 +1,27 @@
-name: Yuxivo Growth Autopilot (10 bài/ngày • FB + Story + TikTok)
+name: Yuxivo Growth Autopilot (10 bài/ngày: 7 Reels + 3 Ảnh • FB + Story + TikTok)
 
 on:
   schedule:
-    # 10 khung giờ/ngày (06:47 -> 21:17 VN), dùng phút lẻ :17/:47 tránh cao điểm GitHub Actions
-    # 1) 06:47 VN (23:47 UTC) -> slang-trap (FB Post + Story)
+    # 10 khung giờ/ngày (06:47 -> 21:17 VN): 7 Reels + 3 Ảnh + 5 Stories, phút lẻ :17/:47 tránh cao điểm GitHub
+    # 1) 06:47 VN (23:47 UTC) -> slang-trap (Ảnh #1 • FB Post + Story)
     - cron: '47 23 * * *'
-    # 2) 08:17 VN (01:17 UTC) -> hanzi-story (FB Post)
+    # 2) 08:17 VN (01:17 UTC) -> listening-reel (Reel #1 • FB Reels + TikTok)
     - cron: '17 1 * * *'
-    # 3) 09:47 VN (02:47 UTC) -> listening-reel (FB Reels + Story + TikTok)
+    # 3) 09:47 VN (02:47 UTC) -> native-reel (Reel #2 • FB Reels + Story + TikTok)
     - cron: '47 2 * * *'
-    # 4) 11:47 VN (04:47 UTC) -> vocab-meme-reel / native-reel (FB Reels + Story + TikTok)
+    # 4) 11:47 VN (04:47 UTC) -> vocab-meme-reel / reflex-reel (Reel #3 • FB Reels + Story + TikTok)
     - cron: '47 4 * * *'
-    # 5) 13:17 VN (06:17 UTC) -> slang-trap (FB Post)
+    # 5) 13:17 VN (06:17 UTC) -> hanzi-story (Ảnh #2 • FB Post)
     - cron: '17 6 * * *'
-    # 6) 14:47 VN (07:47 UTC) -> hanzi-story (FB Post + Story)
+    # 6) 14:47 VN (07:47 UTC) -> reflex-reel (Reel #4 • FB Reels + Story + TikTok)
     - cron: '47 7 * * *'
-    # 7) 16:17 VN (09:17 UTC) -> native-reel (FB Reels + TikTok)
+    # 7) 16:17 VN (09:17 UTC) -> story-reel (Reel #5 • FB Reels + TikTok)
     - cron: '17 9 * * *'
-    # 8) 17:47 VN (10:47 UTC) -> slang-trap (FB Post)
+    # 8) 17:47 VN (10:47 UTC) -> slang-trap (Ảnh #3 • FB Post)
     - cron: '47 10 * * *'
-    # 9) 19:17 VN (12:17 UTC) -> viral-reel / reflex-reel (FB Reels + Story + TikTok)
+    # 9) 19:17 VN (12:17 UTC) -> viral-reel / native-reel (Reel #6 • FB Reels + Story + TikTok)
     - cron: '17 12 * * *'
-    # 10) 21:17 VN (14:17 UTC) -> hanzi-story (FB Post)
+    # 10) 21:17 VN (14:17 UTC) -> motivation-reel (Reel #7 • FB Reels + TikTok)
     - cron: '17 14 * * *'
   workflow_dispatch:
     inputs:
@@ -143,22 +143,22 @@ jobs:
                 SLOT="morning"; SLOT_ID="s01-0647"; FORMAT="slang-trap"; AUTO_STORY="true"
                 ;;
               "17 1 * * *")
-                SLOT="morning"; SLOT_ID="s02-0817"; FORMAT="hanzi-story"; AUTO_STORY="false"
+                SLOT="morning"; SLOT_ID="s02-0817"; FORMAT="listening-reel"; AUTO_STORY="false"
                 ;;
               "47 2 * * *")
-                SLOT="morning"; SLOT_ID="s03-0947"; FORMAT="listening-reel"; AUTO_STORY="true"
+                SLOT="morning"; SLOT_ID="s03-0947"; FORMAT="native-reel"; AUTO_STORY="true"
                 ;;
               "47 4 * * *")
                 SLOT="noon"; SLOT_ID="s04-1147"; FORMAT="vocab-meme-reel"; AUTO_STORY="true"
                 ;;
               "17 6 * * *")
-                SLOT="noon"; SLOT_ID="s05-1317"; FORMAT="slang-trap"; AUTO_STORY="false"
+                SLOT="noon"; SLOT_ID="s05-1317"; FORMAT="hanzi-story"; AUTO_STORY="false"
                 ;;
               "47 7 * * *")
-                SLOT="noon"; SLOT_ID="s06-1447"; FORMAT="hanzi-story"; AUTO_STORY="true"
+                SLOT="noon"; SLOT_ID="s06-1447"; FORMAT="reflex-reel"; AUTO_STORY="true"
                 ;;
               "17 9 * * *")
-                SLOT="evening"; SLOT_ID="s07-1617"; FORMAT="native-reel"; AUTO_STORY="false"
+                SLOT="evening"; SLOT_ID="s07-1617"; FORMAT="story-reel"; AUTO_STORY="false"
                 ;;
               "47 10 * * *")
                 SLOT="evening"; SLOT_ID="s08-1747"; FORMAT="slang-trap"; AUTO_STORY="false"
@@ -167,7 +167,7 @@ jobs:
                 SLOT="evening"; SLOT_ID="s09-1917"; FORMAT="viral-reel"; AUTO_STORY="true"
                 ;;
               *)
-                SLOT="evening"; SLOT_ID="s10-2117"; FORMAT="hanzi-story"; AUTO_STORY="false"
+                SLOT="evening"; SLOT_ID="s10-2117"; FORMAT="motivation-reel"; AUTO_STORY="false"
                 ;;
             esac
           fi
