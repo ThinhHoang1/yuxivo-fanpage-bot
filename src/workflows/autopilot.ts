@@ -227,21 +227,31 @@ export async function runAutopilotSlot(
 
   let draft: PostDraft;
   let actualFormat: DailySlotFormat = resolvedFormat;
-  try {
-    draft = await generateDraftForFormat(orchestrator, resolvedFormat);
-  } catch (err) {
-    // If viral-reel hits a datacenter yt-dlp block on GitHub Actions, seamlessly fall back
-    // to vocab-meme-reel so the 19:30 golden hour NEVER misses a TikTok + FB Reels slot!
-    if (resolvedFormat === 'viral-reel') {
-      console.warn(
-        `⚠️ [Autopilot] viral-reel lỗi trên CI (${(err as Error).message.slice(0, 120)}) -> tự động chuyển sang vocab-meme-reel để không lỡ giờ vàng!`,
-      );
-      actualFormat = 'vocab-meme-reel';
-      draft = await generateDraftForFormat(orchestrator, actualFormat);
-    } else {
-      throw err;
+  const fallbackChain: DailySlotFormat[] =
+    resolvedFormat === 'viral-reel' || resolvedFormat === 'vocab-meme-reel'
+      ? [resolvedFormat, 'native-reel', 'reflex-reel']
+      : [resolvedFormat];
+
+  let lastErr: unknown;
+  let generated: PostDraft | undefined;
+  for (const candidate of fallbackChain) {
+    try {
+      actualFormat = candidate;
+      generated = await generateDraftForFormat(orchestrator, candidate);
+      break;
+    } catch (err) {
+      lastErr = err;
+      if (candidate !== fallbackChain[fallbackChain.length - 1]) {
+        console.warn(
+          `⚠️ [Autopilot] Format "${candidate}" lỗi trên CI (${(err as Error).message.slice(0, 140)}) -> tự động chuyển sang định dạng dự phòng để không lỡ giờ vàng!`,
+        );
+      }
     }
   }
+  if (!generated) {
+    throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
+  }
+  draft = generated;
   await orchestrator.store.markSlotRun(slotKey, draft.id);
 
   if (opts.mode === 'dry-run') {
