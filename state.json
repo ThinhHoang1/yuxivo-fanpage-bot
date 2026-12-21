@@ -3,6 +3,45 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "story-reel",
+      "mediaType": "reel",
+      "title": "Vịt Trắng đi lạc ở Bắc Kinh và bác bảo vệ lạ mặt!",
+      "caption": "Cứ ngỡ là 'cao thủ' tiếng Trung, cho đến khi Vịt Trắng đi tàu điện ở Bắc Kinh... 🤡\n\nChỉ vì nghe nhầm đúng một chữ mà Vịt nhà mình đã có pha 'tấu hài' cực mạnh: đi lố tận 5 bến tàu! 🦆 May mà gặp được 'bác bảo vệ' Gấu Trúc xuất hiện kịp thời để giải cứu. Podcast hôm nay sẽ giúp các bạn 'check' lại trình độ thẩm âm để không rơi vào tình huống dở khóc dở cười như Vịt nhé! 🐼🎧\n\nĐố bạn biết Vịt đã nghe nhầm từ gì mà lạc trôi xa thế? Comment dự đoán hoặc kể kỷ niệm 'muối mặt' vì nghe nhầm của bạn xuống đây cho Gấu và Vịt nghe với! 👇✨\n\n#Yuxivo #PodcastTiengTrung #LuyenNgheTiengTrung #HocTiengTrungGiaoTiep #TiengTrungHSK",
+      "firstComment": "Bỏ túi ngay 3 từ khóa 'cứu mạng' khi đi tàu điện ngầm nhé: 1. 终点站 (Zhōngdiǎnzhàn): Trạm cuối - thấy chữ này là phải xuống ngay! 2. 坐反了 (Zuò fǎn le): Đi ngược hướng. 3. 迷宫 (Mígōng): Mê cung. Chúc các bạn không bị lạc như Vịt Trắng! 😂",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/story-podcast-podcast-gau-vit-1797846372616.mp4"
+      ],
+      "status": "published",
+      "sourceKey": "story-vit-trang-i-lac-o-bac-kinh-va-ba",
+      "aiQualityScore": 8.5,
+      "aiReviewNotes": "Podcast Gấu & Vịt (42.0s • 14 lượt thoại • 2 giọng Nam/Nữ • Studio sạch)",
+      "metadata": {
+        "durationSec": 42.01932,
+        "hskLevel": 2,
+        "genre": "Podcast Gấu & Vịt",
+        "narrator": "female",
+        "bgCategory": "mukbang",
+        "bgSource": "yuxivo-panda-duck-studio",
+        "lineCount": 14,
+        "angleId": "subway-lost-shanghai",
+        "storyFormat": "roleplay",
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": false,
+            "error": "TikTok refresh token (-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC) thất bại: Refresh token is invalid or expired."
+          }
+        ]
+      },
+      "id": "fp_mxx3c7yt_309787",
+      "createdAt": "2026-12-21T09:47:00.053Z",
+      "updatedAt": "2026-12-21T09:47:30.292Z",
+      "publishedAt": "2026-12-21T09:47:30.292Z",
+      "facebookPostId": "1737070158462826",
+      "facebookPermalink": "https://www.facebook.com/reel/1737070158462826/"
+    },
+    {
       "format": "native-reel",
       "mediaType": "reel",
       "title": "Đừng để bị 'lộ' là người mới học qua 4 câu này!",
@@ -5931,7 +5970,8 @@
     "2026-12-20#19:45:viral-reel": "fp_mxvvnxaa_dfff53",
     "2026-12-20#21:30:reflex-reel": "fp_mxvy1vhg_1d7de5",
     "2026-12-21#autopilot:noon": "fp_mxwsw3av_ac70d2",
-    "2026-12-21#autopilot:manual-noon-auto": "fp_mxx1djgo_4b07a5"
+    "2026-12-21#autopilot:manual-noon-auto": "fp_mxx1djgo_4b07a5",
+    "2026-12-21#autopilot:manual-evening-story-reel": "fp_mxx3c7yt_309787"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
