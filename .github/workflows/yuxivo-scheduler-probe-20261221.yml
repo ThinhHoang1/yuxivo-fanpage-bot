@@ -1,0 +1,19 @@
+name: Yuxivo scheduler delivery check
+on:
+  schedule:
+    - cron: '7 15 21 12 *'
+    - cron: '12,17,22 15 21 12 *'
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Record cron delivery without publishing
+        env:
+          PROBE_EVENT: ${{ github.event_name }}
+          PROBE_CRON: ${{ github.event.schedule }}
+        run: |
+          if [ "$(date -u +%F)" = 2026-12-21 ]; then
+            printf 'event=%s cron=%s utc=%s\n' "$PROBE_EVENT" "$PROBE_CRON" "$(date -u +%FT%TZ)"
+          fi
