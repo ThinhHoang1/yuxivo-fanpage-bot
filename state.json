@@ -3,6 +3,49 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "story-reel",
+      "mediaType": "reel",
+      "title": "3 Tiếng Cuối Tuần Hay 10 Phút Mỗi Ngày? Cú Sốc Sau 3 Tháng!",
+      "caption": "3 tiếng cuối tuần hay 10 phút mỗi ngày? 🤔 Gấu Trúc 🐼 và Vịt Trắng 🦆 'đại chiến' tìm ra chân ái học tiếng Trung! 🥊\n\nBạn là 'Chiến thần cuối tuần' hay 'Tay đua bền bỉ'? Đừng để 3 tháng trôi qua trong vô ích chỉ vì chọn sai cách tích lũy. Cùng nghe màn tranh luận cực gắt từ 2 linh vật nhà Yuxivo để xem ai mới là người làm chủ cuộc chơi nhé! 🔥\n\nTeam 10 phút hay Team 3 tiếng? Comment ngay để Gấu & Vịt phân xử! 👇\n\n#Yuxivo #HocTiengTrung #PodcastTiengTrung #LuyenNghe #TiengTrungGiaoTiep",
+      "firstComment": "3 từ vựng 'đắt giá' trong tập này:\n1. 暴饮暴食 (bàoyǐn-bàoshí): Ăn uống quá độ (trong bài dùng ẩn dụ cho việc học dồn ép).\n2. 滴水穿石 (dīshuǐ-chuānshí): Nước chảy đá mòn (thành ngữ về sự kiên trì).\n3. 资源置换 (zīyuán zhìhuàn): Trao đổi tài nguyên (cách nói vui của Gấu Trúc về việc đổi bánh lấy kiến thức).",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/story-podcast-talkshow-motivation-1797890834018.mp4"
+      ],
+      "status": "published",
+      "sourceKey": "story-3-tieng-cuoi-tuan-hay-10-phut-mo",
+      "aiQualityScore": 8.5,
+      "aiReviewNotes": "Podcast Gấu & Vịt (50.6s • 14 lượt thoại • 2 giọng Nam/Nữ • Studio sạch)",
+      "metadata": {
+        "durationSec": 50.60381,
+        "hskLevel": 2,
+        "genre": "Talkshow Motivation",
+        "narrator": "male",
+        "bgCategory": "asmr",
+        "bgSource": "yuxivo-panda-duck-studio",
+        "lineCount": 14,
+        "angleId": "mot-ten-minute-rule",
+        "storyFormat": "debate",
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7721882200412817414",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7721882200412817414",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_mxxtta4m_714a7f",
+      "createdAt": "2026-12-21T22:08:06.022Z",
+      "updatedAt": "2026-12-21T22:09:02.442Z",
+      "publishedAt": "2026-12-21T22:09:02.442Z",
+      "facebookPostId": "1513899620672438",
+      "facebookPermalink": "https://www.facebook.com/reel/1513899620672438/"
+    },
+    {
       "format": "chinese-reel",
       "mediaType": "reel",
       "title": "Đêm khuya gặp đình ma, hát luôn cho máu!",
@@ -6106,7 +6149,8 @@
     "2026-12-21#autopilot:manual-evening-story-reel": "fp_mxx3c7yt_309787",
     "2026-12-21#autopilot:manual-evening-auto": "fp_mxx7c4of_d9d128",
     "2026-12-22#autopilot:manual-morning-slang-trap": "fp_mxxl4vc3_6d9780",
-    "2026-12-22#autopilot:s09-1917": "fp_mxxrlmkg_6484b0"
+    "2026-12-22#autopilot:s09-1917": "fp_mxxrlmkg_6484b0",
+    "2026-12-22#autopilot:s10-2117": "fp_mxxtta4m_714a7f"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
