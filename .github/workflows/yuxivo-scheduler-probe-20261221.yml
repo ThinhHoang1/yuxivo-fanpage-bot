@@ -3,6 +3,7 @@ on:
   schedule:
     - cron: '7 15 21 12 *'
     - cron: '12,17,22 15 21 12 *'
+    - cron: '36 15 21 12 *'
 permissions: {}
 jobs:
   probe:
