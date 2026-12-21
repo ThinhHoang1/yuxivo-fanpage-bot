@@ -3,6 +3,53 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "chinese-reel",
+      "mediaType": "reel",
+      "title": "Chạm tới biển sao cùng Huang Xiaoyun 🌟",
+      "caption": "Bạn đã bao giờ thấy cả bầu trời sao hiện ra ngay trước mắt chỉ qua một câu hát chưa? ✨\n\nNghe 'Tinh Thần Đại Hải', bé Gấu Yuxivo chỉ muốn hóa thành phi hành gia bay vút vào không gian thôi. Giọng chị Vân thực sự quá 'khủng', nghe đến đâu là nổi da gà đến đó, cảm giác như mọi tâm tư đều được vỗ về giữa ngân hà vậy! 🥺🌌\n\nHọc nhanh vài từ vựng 'vibe' vũ trụ cùng Yuxivo nhé:\n- 星辰 (xīngchén): Tinh tú / Ngàn sao\n- 期待 (qīdài): Mong chờ / Kỳ vọng\n- 奔赴 (bēnfù): Dốc lòng đi tới / Lao về phía\n- 守护 (shǒuhù): Bảo vệ / Canh giữ\n\nTrong biển sao của riêng mình, bạn đang 'bôn phó' vì điều gì nhất? Comment cho Yuxivo biết nhé! 👇\n\n#HuangXiaoyun #TinhTranDaiHai #NhacHoaHay #Yuxivo #CungBacCamXuc #HocTiengTrung #Subteam",
+      "firstComment": "Mọi người thích nhất câu hát nào trong bài này? Riêng mình là câu 'Em dốc lòng chạy về phía anh' nghe mà muốn yêu luôn! 👇",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/chinese-reel-cham-toi-bien-sao-cung-huang-xiaoyun-1797852999838.mp4"
+      ],
+      "status": "pending_approval",
+      "sourceUrl": "https://www.bilibili.com/video/BV1YQZxYjEBX?cid=29177742439",
+      "aiQualityScore": 7.5,
+      "aiReviewNotes": "Sub 3 dòng (11 câu) • 55.1s • vertical-fit",
+      "agentTrace": [
+        "Auto-săn FULL clip Bilibili mega-viral (1,041,737 views, 56s): https://www.bilibili.com/video/BV1YQZxYjEBX?cid=29177742439"
+      ],
+      "metadata": {
+        "durationSec": 55.1,
+        "layoutMode": "vertical-fit",
+        "segmentCount": 11,
+        "vocabHighlights": [
+          {
+            "zh": "星辰",
+            "pinyin": "xīngchén",
+            "vi": "Tinh tú, ngàn sao (thường dùng trong văn thơ để chỉ vẻ đẹp lung linh của bầu trời đêm)"
+          },
+          {
+            "zh": "期待",
+            "pinyin": "qīdài",
+            "vi": "Mong chờ, kỳ vọng (trạng thái háo hức chờ đợi một điều gì đó tốt đẹp)"
+          },
+          {
+            "zh": "奔赴",
+            "pinyin": "bēnfù",
+            "vi": "Dốc lòng đi tới, lao về phía (thể hiện sự quyết tâm, không ngại xa xôi)"
+          },
+          {
+            "zh": "守护",
+            "pinyin": "shǒuhù",
+            "vi": "Bảo vệ, canh giữ, che chở (thường dùng cho tình cảm chân thành, bền vững)"
+          }
+        ]
+      },
+      "id": "fp_mxx7c4of_d9d128",
+      "createdAt": "2026-12-21T11:38:54.255Z",
+      "updatedAt": "2026-12-21T11:38:54.255Z"
+    },
+    {
       "format": "story-reel",
       "mediaType": "reel",
       "title": "Vịt Trắng đi lạc ở Bắc Kinh và bác bảo vệ lạ mặt!",
@@ -5971,7 +6018,8 @@
     "2026-12-20#21:30:reflex-reel": "fp_mxvy1vhg_1d7de5",
     "2026-12-21#autopilot:noon": "fp_mxwsw3av_ac70d2",
     "2026-12-21#autopilot:manual-noon-auto": "fp_mxx1djgo_4b07a5",
-    "2026-12-21#autopilot:manual-evening-story-reel": "fp_mxx3c7yt_309787"
+    "2026-12-21#autopilot:manual-evening-story-reel": "fp_mxx3c7yt_309787",
+    "2026-12-21#autopilot:manual-evening-auto": "fp_mxx7c4of_d9d128"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
