@@ -49,14 +49,14 @@ on:
           - schedule
           - dry-run
       seed_comments:
-        description: 'Số bình luận Page tự thả (1 = an toàn hàng ngày, 5 = chạy 1 lần làm nhiệm vụ FB)'
+        description: 'Số bình luận Page tự thả (0 = tắt vì Token chưa có pages_manage_engagement)'
         type: choice
         required: true
-        default: '1'
+        default: '0'
         options:
+          - '0'
           - '1'
           - '5'
-          - '0'
       force:
         description: 'Bỏ qua khóa đã chạy trong ngày (chỉ dùng khi muốn tạo bù)'
         type: boolean
@@ -130,7 +130,7 @@ jobs:
             CRON="${{ github.event.schedule }}"
             FORMAT="auto"
             MODE="publish-now"
-            SEED_COMMENTS="1"
+            SEED_COMMENTS="0"
             FORCE="false"
             case "$CRON" in
               "17 0 * * *"|"47 0 * * *")
