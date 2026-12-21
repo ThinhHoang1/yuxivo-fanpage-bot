@@ -1,11 +1,11 @@
-name: "Yuxivo Growth Autopilot (10 bài/ngày: 7 Reels + 3 Ảnh • FB + Story + TikTok)"
+name: "Yuxivo Growth Autopilot (10 bài/ngày: 9 Reels + 1 Ảnh • FB + Story + TikTok)"
 
 on:
   schedule:
     # GitHub may drop scheduled events. Retry each slot at +5/+10 minutes;
     # all attempts share one slot ID and the persisted anti-duplicate state.
-    # 10 khung giờ/ngày (06:47 -> 21:17 VN): 7 Reels + 3 Ảnh + 5 Stories, phút lẻ :17/:47 tránh cao điểm GitHub
-    # 1) 06:47 VN (23:47 UTC) -> slang-trap (Ảnh #1 • FB Post + Story)
+    # 10 khung giờ/ngày (06:47 -> 21:17 VN): 9 Reels + 1 Ảnh + 5 Stories, phút lẻ :17/:47 tránh cao điểm GitHub
+    # 1) 06:47 VN (23:47 UTC) -> Douyin hát đường phố, Bilibili dự phòng (Reel + Story)
     - cron: '47,52,57 23 * * *'
     # 2) 08:17 VN (01:17 UTC) -> listening-reel (Reel #1 • FB Reels + TikTok)
     - cron: '17,22,27 1 * * *'
@@ -19,7 +19,7 @@ on:
     - cron: '47,52,57 7 * * *'
     # 7) 16:17 VN (09:17 UTC) -> story-reel (Reel #5 • FB Reels + TikTok)
     - cron: '17,22,27 9 * * *'
-    # 8) 17:47 VN (10:47 UTC) -> slang-trap (Ảnh #3 • FB Post)
+    # 8) 17:47 VN (10:47 UTC) -> Douyin hát đường phố, Bilibili dự phòng (Reel)
     - cron: '47,52,57 10 * * *'
     # 9) 19:17 VN (12:17 UTC) -> viral-reel / native-reel (Reel #6 • FB Reels + Story + TikTok)
     - cron: '17,22,27 12 * * *'
@@ -43,7 +43,7 @@ on:
         default: 'auto'
         options:
           - auto
-          - slang-trap
+          - douyin-street-reel
           - hanzi-story
           - vocab-meme-reel
           - native-reel
@@ -142,7 +142,7 @@ jobs:
             FORCE="false"
             case "$CRON" in
               "47,52,57 23 * * *")
-                SLOT="morning"; SLOT_ID="s01-0647"; FORMAT="slang-trap"; AUTO_STORY="true"
+                SLOT="morning"; SLOT_ID="s01-0647"; FORMAT="douyin-street-reel"; AUTO_STORY="true"
                 ;;
               "17,22,27 1 * * *")
                 SLOT="morning"; SLOT_ID="s02-0817"; FORMAT="listening-reel"; AUTO_STORY="false"
@@ -163,7 +163,7 @@ jobs:
                 SLOT="evening"; SLOT_ID="s07-1617"; FORMAT="story-reel"; AUTO_STORY="false"
                 ;;
               "47,52,57 10 * * *")
-                SLOT="evening"; SLOT_ID="s08-1747"; FORMAT="slang-trap"; AUTO_STORY="false"
+                SLOT="evening"; SLOT_ID="s08-1747"; FORMAT="douyin-street-reel"; AUTO_STORY="false"
                 ;;
               "17,22,27 12 * * *")
                 SLOT="evening"; SLOT_ID="s09-1917"; FORMAT="viral-reel"; AUTO_STORY="true"

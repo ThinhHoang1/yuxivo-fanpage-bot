@@ -81,6 +81,7 @@ const FORMAT_LABELS_VI: Record<DailySlotFormat, string> = {
   'native-reel': '🔥 Reels Sách giáo khoa vs. Người Trung nói thật (2 giọng + SFX)',
   'reflex-reel': '⚡ Reels Thử thách Phản xạ 3 giây (đếm ngược + đáp án bản xứ)',
   'viral-reel': '🎤 FULL Video Hát Đường Phố / Học Đường Trung Quốc Viral (sub 3 tầng 9:16)',
+  'douyin-street-reel': '🎤 Reel hát đường phố Douyin (Bilibili dự phòng)',
   agent: '🤖 AI Agent tự chọn định dạng tối ưu',
 };
 

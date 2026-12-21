@@ -1484,11 +1484,44 @@ export class FanpageOrchestrator {
   }
 
   /**
+   * Prefer camera-shot street singing clips found with Chinese Douyin searches.
+   * Douyin may require fresh cookies on CI, so fall back to the existing verified
+   * Bilibili street-singing pipeline rather than publish an unrelated format.
+   */
+  async createDouyinStreetSingingReelDraft(): Promise<PostDraft> {
+    const douyinCandidates = [
+      { title: '街头一响《单身情歌》路人瞬间共情', url: 'https://www.douyin.com/video/7717980117007404322' },
+      { title: '朝东街头偶遇汉服小姐姐唱歌', url: 'https://www.douyin.com/video/7714419268641209289' },
+      { title: '街头白发老人唱歌路人红了眼眶', url: 'https://www.douyin.com/video/7720176202309551744' },
+      { title: '妹子街头唱《阿刁》', url: 'https://www.douyin.com/video/7365495006414540066' },
+      { title: '街头献唱中文歌曲《黄昏》', url: 'https://www.douyin.com/video/7461082561620626722' },
+    ];
+    const usedUrls = new Set(this.store.listDrafts().map((draft) => draft.sourceUrl));
+    for (const candidate of douyinCandidates.filter((item) => !usedUrls.has(item.url)).slice(0, 2)) {
+      try {
+        return await this.createChineseVideoReelDraft({
+          sourceUrl: candidate.url,
+          hintTitle: candidate.title,
+          startSec: 0,
+          maxDurationSec: 180,
+          requireSpokenMandarin: true,
+          rejectStaticVideo: true,
+          agentTrace: [`Nguồn Douyin tìm bằng tiếng Trung (街头唱歌 路人合唱): ${candidate.url}`],
+        });
+      } catch (err) {
+        console.warn(`[DouyinStreetReel] Bỏ qua nguồn Douyin không tải/kiểm duyệt được: ${(err as Error).message.slice(0, 140)}`);
+      }
+    }
+    return this.createViralChineseReelDraft({ topicHint: '街头唱歌 路人合唱 现场', streetOnly: true });
+  }
+
+  /**
    * Pipeline 6B: Auto-hunts a fresh, high-view, standalone spoken-Mandarin viral Chinese video
    * (skipping multi-part clips & previously used URLs) and renders a full 9:16 bilingual Reel.
    */
   async createViralChineseReelDraft(options?: {
     topicHint?: string;
+    streetOnly?: boolean;
     maxDurationSec?: number;
     excludeUrls?: string[];
     agentTrace?: string[];
@@ -1531,7 +1564,7 @@ export class FanpageOrchestrator {
       options?.topicHint?.trim() &&
         !/唱|歌|乐|音|live|街头|校园|弹唱|翻唱|合唱/i.test(options.topicHint),
     );
-    const bilibiliHits = await searchBilibiliPopularChineseVideos({
+    const bilibiliHits = (await searchBilibiliPopularChineseVideos({
       topicKeywords: topicTokens,
       minDurationSec: 35,
       maxDurationSec,
@@ -1539,11 +1572,11 @@ export class FanpageOrchestrator {
       minViewCount: isCustomNonSingingTopic ? 200_000 : 80_000,
       singingOnly: !isCustomNonSingingTopic,
       strictTopicMatch: true,
-    }).catch(() => []);
+    }).catch(() => [])).filter((hit) => !options?.streetOnly || /街头|街唱|路边|路人|街角/.test(hit.title));
 
     // Backup pool: YouTube Chinese street/campus live singing clips if Bilibili has fewer than 3 fresh singing hits
     let ytBackupHits: typeof bilibiliHits = [];
-    if (!isCustomNonSingingTopic && bilibiliHits.filter((v) => !usedUrls.has(v.url)).length < 3) {
+    if (!options?.streetOnly && !isCustomNonSingingTopic && bilibiliHits.filter((v) => !usedUrls.has(v.url)).length < 3) {
       const ytQuery = `${topic} 华语 演唱`;
       ytBackupHits = (await searchViralChineseVideos(ytQuery, 15, { freshness: 'year' }).catch(() => []))
         .filter((v) => isVocalSingingTitle(v.title));

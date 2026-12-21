@@ -28,6 +28,7 @@ export type DailySlotFormat =
   | 'native-reel'
   | 'reflex-reel'
   | 'viral-reel'
+  | 'douyin-street-reel'
   | 'agent';
 
 export type MediaType = 'photo' | 'carousel' | 'reel' | 'text';

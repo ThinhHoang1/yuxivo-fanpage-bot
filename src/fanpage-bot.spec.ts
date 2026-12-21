@@ -1662,6 +1662,28 @@ describe('Zalo Bot Platform Approval Channel', () => {
 });
 
 describe('GitHub Actions Autopilot Helper', () => {
+  it('tries Chinese-searched Douyin street clips before Bilibili street fallback', async () => {
+    const tried: string[] = [];
+    const fallbackOptions: Array<{ streetOnly?: boolean; topicHint?: string } | undefined> = [];
+    const expected = { id: 'street-reel' };
+    const orchestrator = {
+      store: { listDrafts: () => [] },
+      createChineseVideoReelDraft: async (opts: { sourceUrl: string; hintTitle: string }) => {
+        tried.push(opts.sourceUrl);
+        expect(opts.hintTitle).toMatch(/街头|街|唱/);
+        throw new Error('Douyin requires cookies');
+      },
+      createViralChineseReelDraft: async (opts: { streetOnly?: boolean; topicHint?: string }) => {
+        fallbackOptions.push(opts);
+        return expected;
+      },
+    } as unknown as FanpageOrchestrator;
+    const result = await FanpageOrchestrator.prototype.createDouyinStreetSingingReelDraft.call(orchestrator);
+    expect(result).toBe(expected);
+    expect(tried).toHaveLength(2);
+    expect(tried.every((url) => url.startsWith('https://www.douyin.com/video/'))).toBe(true);
+    expect(fallbackOptions).toEqual([{ topicHint: '街头唱歌 路人合唱 现场', streetOnly: true }]);
+  });
   it('rotates CI-safe Zero-AI formats deterministically across consecutive days', () => {
     const day1 = new Date('2026-12-20T00:05:00.000Z'); // 07:05 VN
     const day2 = new Date('2026-12-21T00:05:00.000Z');

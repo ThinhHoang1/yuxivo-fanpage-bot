@@ -198,6 +198,8 @@ async function generateDraftForFormat(
       return orchestrator.createMangaDraft();
     case 'viral-reel':
       return orchestrator.createViralChineseReelDraft();
+    case 'douyin-street-reel':
+      return orchestrator.createDouyinStreetSingingReelDraft();
     default:
       return orchestrator.createVocabDraft();
   }
