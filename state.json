@@ -5,6 +5,26 @@
     {
       "format": "native-reel",
       "mediaType": "reel",
+      "title": "Đừng để bị 'lộ' là người mới học qua 4 câu này!",
+      "caption": "Muốn nói tiếng Trung \"mượt\" như phim Douyin? 🎬 Lưu ngay 4 cách diễn đạt cực ngắn này để không bị \"lạc quẻ\" khi giao tiếp thực tế nhé! Câu số 4 đảm bảo bạn sẽ nghe thấy mỗi ngày luôn. 👇\n\nBạn hay dùng câu nào nhất trong 4 câu trên? Comment cho Yuxivo biết nhé! \n\n#Yuxivo #TiengTrungGiaoTiep #HocTiengTrung",
+      "firstComment": "Bạn có biết 'Nàge...' (那个) là từ cửa miệng 'thần thánh' nhất không? Nó vừa là từ đệm để suy nghĩ, vừa là cách mở lời cực kỳ tự nhiên giúp câu chuyện bớt trang trọng và gần gũi hơn hẳn đấy!",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/native_reel_1797843107807_ung-e-bi-lo-la-nguoi-moi-hoc-q.mp4"
+      ],
+      "status": "pending_approval",
+      "aiQualityScore": 9.4,
+      "aiReviewNotes": "Sách giáo khoa vs Bản xứ (4 cặp câu • 12.2s • 2 giọng + SFX)",
+      "metadata": {
+        "durationSec": 12.239138,
+        "hskLevel": 2
+      },
+      "id": "fp_mxx1djgo_4b07a5",
+      "createdAt": "2026-12-21T08:52:02.376Z",
+      "updatedAt": "2026-12-21T08:52:02.376Z"
+    },
+    {
+      "format": "native-reel",
+      "mediaType": "reel",
       "title": "Đừng nói tiếng Trung như robot! 4 câu cực bản xứ",
       "caption": "Học xong 4 câu này, đảm bảo bạn bè Trung Quốc sẽ hỏi: \"Sao bạn nói giống người bản xứ thế?\". Xem ngay để không bị \"quê\" khi giao tiếp thực tế nhé! 🇨🇳✨\n\nComment câu bạn thấy tâm đắc nhất nào! 👇\n#Yuxivo #TiengTrungGiaoTiep #HocTiengTrung",
       "firstComment": "Chữ '哈' (ha) ở cuối câu '稍等哈' là bí kíp giúp câu nói của bạn trở nên mềm mại và thân thiện hơn rất nhiều so với cách nói cứng nhắc trong sách đấy! Thử dùng ngay nhé!",
@@ -5910,7 +5930,8 @@
     "2026-12-20#16:00:native-reel": "fp_mxvm98wd_70ecb1",
     "2026-12-20#19:45:viral-reel": "fp_mxvvnxaa_dfff53",
     "2026-12-20#21:30:reflex-reel": "fp_mxvy1vhg_1d7de5",
-    "2026-12-21#autopilot:noon": "fp_mxwsw3av_ac70d2"
+    "2026-12-21#autopilot:noon": "fp_mxwsw3av_ac70d2",
+    "2026-12-21#autopilot:manual-noon-auto": "fp_mxx1djgo_4b07a5"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
