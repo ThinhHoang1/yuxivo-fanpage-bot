@@ -1,21 +1,32 @@
-name: Yuxivo Growth Autopilot (FB + Story + TikTok • 3 Giờ Vàng)
+name: Yuxivo Growth Autopilot (10 bài/ngày • FB + Story + TikTok)
 
 on:
   schedule:
-    # Dùng phút lẻ (tránh :00/:30 cao điểm hay bị GitHub Actions drop) + 1 cron dự phòng cách 30p (đã có khóa chống trùng theo ngày!)
-    # Sáng (07:17 VN + dự phòng 07:47 VN) -> slang-trap / hanzi-story (FB Feed + Story)
-    - cron: '17 0 * * *'
-    - cron: '47 0 * * *'
-    # Trưa (11:47 VN + dự phòng 12:17 VN) -> vocab-meme-reel / native-reel / reflex-reel (FB Reels + Story + TikTok)
+    # 10 khung giờ/ngày (06:47 -> 21:17 VN), dùng phút lẻ :17/:47 tránh cao điểm GitHub Actions
+    # 1) 06:47 VN (23:47 UTC) -> slang-trap (FB Post + Story)
+    - cron: '47 23 * * *'
+    # 2) 08:17 VN (01:17 UTC) -> hanzi-story (FB Post)
+    - cron: '17 1 * * *'
+    # 3) 09:47 VN (02:47 UTC) -> listening-reel (FB Reels + Story + TikTok)
+    - cron: '47 2 * * *'
+    # 4) 11:47 VN (04:47 UTC) -> vocab-meme-reel / native-reel (FB Reels + Story + TikTok)
     - cron: '47 4 * * *'
-    - cron: '17 5 * * *'
-    # Tối (19:17 VN + dự phòng 19:47 VN) -> viral-reel / listening-reel / reflex-reel (FB Reels + Story + TikTok)
+    # 5) 13:17 VN (06:17 UTC) -> slang-trap (FB Post)
+    - cron: '17 6 * * *'
+    # 6) 14:47 VN (07:47 UTC) -> hanzi-story (FB Post + Story)
+    - cron: '47 7 * * *'
+    # 7) 16:17 VN (09:17 UTC) -> native-reel (FB Reels + TikTok)
+    - cron: '17 9 * * *'
+    # 8) 17:47 VN (10:47 UTC) -> slang-trap (FB Post)
+    - cron: '47 10 * * *'
+    # 9) 19:17 VN (12:17 UTC) -> viral-reel / reflex-reel (FB Reels + Story + TikTok)
     - cron: '17 12 * * *'
-    - cron: '47 12 * * *'
+    # 10) 21:17 VN (14:17 UTC) -> hanzi-story (FB Post)
+    - cron: '17 14 * * *'
   workflow_dispatch:
     inputs:
       slot:
-        description: 'Khung giờ vàng cần chạy'
+        description: 'Khung giờ cần chạy'
         type: choice
         required: true
         default: 'noon'
@@ -24,7 +35,7 @@ on:
           - noon
           - evening
       format:
-        description: 'Định dạng nội dung (auto = xoay theo chiến lược 10K)'
+        description: 'Định dạng nội dung (auto = xoay tự động)'
         type: choice
         required: true
         default: 'auto'
@@ -48,15 +59,11 @@ on:
           - publish-now
           - schedule
           - dry-run
-      seed_comments:
-        description: 'Số bình luận Page tự thả (0 = tắt vì Token chưa có pages_manage_engagement)'
-        type: choice
-        required: true
-        default: '0'
-        options:
-          - '0'
-          - '1'
-          - '5'
+      auto_story:
+        description: 'Đăng kèm lên Facebook Story'
+        type: boolean
+        required: false
+        default: true
       force:
         description: 'Bỏ qua khóa đã chạy trong ngày (chỉ dùng khi muốn tạo bù)'
         type: boolean
@@ -122,32 +129,53 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             SLOT="${{ inputs.slot }}"
+            SLOT_ID="manual-${{ inputs.slot }}-${{ inputs.format }}"
             FORMAT="${{ inputs.format }}"
             MODE="${{ inputs.mode }}"
-            SEED_COMMENTS="${{ inputs.seed_comments }}"
+            AUTO_STORY="${{ inputs.auto_story }}"
             FORCE="${{ inputs.force }}"
           else
             CRON="${{ github.event.schedule }}"
-            FORMAT="auto"
             MODE="publish-now"
-            SEED_COMMENTS="0"
             FORCE="false"
             case "$CRON" in
-              "17 0 * * *"|"47 0 * * *")
-                SLOT="morning"
+              "47 23 * * *")
+                SLOT="morning"; SLOT_ID="s01-0647"; FORMAT="slang-trap"; AUTO_STORY="true"
                 ;;
-              "47 4 * * *"|"17 5 * * *")
-                SLOT="noon"
+              "17 1 * * *")
+                SLOT="morning"; SLOT_ID="s02-0817"; FORMAT="hanzi-story"; AUTO_STORY="false"
+                ;;
+              "47 2 * * *")
+                SLOT="morning"; SLOT_ID="s03-0947"; FORMAT="listening-reel"; AUTO_STORY="true"
+                ;;
+              "47 4 * * *")
+                SLOT="noon"; SLOT_ID="s04-1147"; FORMAT="vocab-meme-reel"; AUTO_STORY="true"
+                ;;
+              "17 6 * * *")
+                SLOT="noon"; SLOT_ID="s05-1317"; FORMAT="slang-trap"; AUTO_STORY="false"
+                ;;
+              "47 7 * * *")
+                SLOT="noon"; SLOT_ID="s06-1447"; FORMAT="hanzi-story"; AUTO_STORY="true"
+                ;;
+              "17 9 * * *")
+                SLOT="evening"; SLOT_ID="s07-1617"; FORMAT="native-reel"; AUTO_STORY="false"
+                ;;
+              "47 10 * * *")
+                SLOT="evening"; SLOT_ID="s08-1747"; FORMAT="slang-trap"; AUTO_STORY="false"
+                ;;
+              "17 12 * * *")
+                SLOT="evening"; SLOT_ID="s09-1917"; FORMAT="viral-reel"; AUTO_STORY="true"
                 ;;
               *)
-                SLOT="evening"
+                SLOT="evening"; SLOT_ID="s10-2117"; FORMAT="hanzi-story"; AUTO_STORY="false"
                 ;;
             esac
           fi
           echo "slot=$SLOT" >> "$GITHUB_OUTPUT"
+          echo "slot_id=$SLOT_ID" >> "$GITHUB_OUTPUT"
           echo "format=$FORMAT" >> "$GITHUB_OUTPUT"
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
-          echo "seed_comments=$SEED_COMMENTS" >> "$GITHUB_OUTPUT"
+          echo "auto_story=$AUTO_STORY" >> "$GITHUB_OUTPUT"
           echo "force=$FORCE" >> "$GITHUB_OUTPUT"
 
       - name: Run Yuxivo Growth Autopilot (FB + Story + TikTok)
@@ -156,8 +184,8 @@ jobs:
           FANPAGE_DISABLE_AGY_DIRECT: 'true'
           FANPAGE_INCLUDE_APP_LINK: 'false'
           FANPAGE_SHOW_BRAND_STAMP: 'false'
-          FANPAGE_AUTO_STORY: 'true'
-          FANPAGE_AUTO_SEED_COMMENTS: ${{ steps.params.outputs.seed_comments }}
+          FANPAGE_AUTO_STORY: ${{ steps.params.outputs.auto_story }}
+          FANPAGE_AUTO_SEED_COMMENTS: '0'
           FANPAGE_TIMEZONE: 'Asia/Ho_Chi_Minh'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TEXT_MODEL: 'gemini-3.6-flash'
@@ -180,7 +208,7 @@ jobs:
           ZALO_ADMIN_CHAT_IDS: ${{ secrets.ZALO_ADMIN_CHAT_IDS }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: |
-          ARGS=(autopilot --slot "${{ steps.params.outputs.slot }}" --format "${{ steps.params.outputs.format }}" --mode "${{ steps.params.outputs.mode }}" --notify)
+          ARGS=(autopilot --slot "${{ steps.params.outputs.slot }}" --slot-id "${{ steps.params.outputs.slot_id }}" --format "${{ steps.params.outputs.format }}" --mode "${{ steps.params.outputs.mode }}" --notify)
           if [ "${{ steps.params.outputs.force }}" = "true" ]; then
             ARGS+=(--force)
           fi
@@ -208,7 +236,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/data/state.json" "$TMP_DIR/state.json"
           git add state.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(ci-state): sync state after slot=${{ steps.params.outputs.slot }} (${{ steps.params.outputs.mode }})"
+            git commit -m "chore(ci-state): sync state after slot=${{ steps.params.outputs.slot_id }} (${{ steps.params.outputs.mode }})"
             git push origin HEAD:ci-state
             echo "Saved updated state.json to ci-state branch"
           else
@@ -219,7 +247,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: yuxivo-${{ steps.params.outputs.slot }}-${{ github.run_number }}
+          name: yuxivo-${{ steps.params.outputs.slot_id }}-${{ github.run_number }}
           path: |
             data/output/*.png
             data/output/*.mp4

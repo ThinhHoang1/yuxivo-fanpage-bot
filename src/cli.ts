@@ -309,16 +309,18 @@ async function main(): Promise<void> {
         const rawSlot = (getFlag(args, 'slot') || 'morning').toLowerCase();
         const slot: AutopilotSlotName =
           rawSlot === 'noon' || rawSlot === 'evening' ? rawSlot : 'morning';
+        const slotId = getFlag(args, 'slot-id')?.trim() || undefined;
         const formatArg = (getFlag(args, 'format') || 'auto').toLowerCase();
         const scheduleAtHHMM =
           getFlag(args, 'schedule-at') || AUTOPILOT_DEFAULT_SCHEDULE_VN[slot];
 
         console.log(
-          `🚀 [Autopilot] Bắt đầu khung "${slot}" (format=${formatArg}, mode=${mode}, target=${scheduleAtHHMM} VN, force=${force})...`,
+          `🚀 [Autopilot] Bắt đầu khung "${slotId || slot}" (format=${formatArg}, mode=${mode}, target=${scheduleAtHHMM} VN, force=${force})...`,
         );
 
         const result = await runAutopilotSlot(orchestrator, config, {
           slot,
+          slotId,
           format: formatArg as Parameters<typeof runAutopilotSlot>[2]['format'],
           mode,
           scheduleAtHHMM,

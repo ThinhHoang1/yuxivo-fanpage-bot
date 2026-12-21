@@ -147,6 +147,7 @@ export function computeVietnamScheduleIso(
 
 export interface RunAutopilotSlotOptions {
   slot: AutopilotSlotName;
+  slotId?: string;
   format?: DailySlotFormat | 'auto';
   mode: AutopilotPublishMode;
   scheduleAtHHMM?: string;
@@ -214,7 +215,7 @@ export async function runAutopilotSlot(
     !opts.format || opts.format === 'auto'
       ? pickAutopilotFormat(opts.slot, now, tz)
       : opts.format;
-  const slotKey = `${dateKey}#autopilot:${opts.slot}`;
+  const slotKey = `${dateKey}#autopilot:${opts.slotId || opts.slot}`;
 
   if (!opts.force && orchestrator.store.hasSlotRun(slotKey)) {
     return {
