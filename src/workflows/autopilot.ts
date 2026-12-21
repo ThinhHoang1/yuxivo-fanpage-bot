@@ -253,7 +253,6 @@ export async function runAutopilotSlot(
     throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
   }
   draft = generated;
-  await orchestrator.store.markSlotRun(slotKey, draft.id);
 
   if (opts.mode === 'dry-run') {
     return {
@@ -269,6 +268,8 @@ export async function runAutopilotSlot(
       'Chưa cấu hình FB_PAGE_ID / FB_PAGE_ACCESS_TOKEN nên không thể đăng/hẹn giờ lên Facebook.',
     );
   }
+
+  await orchestrator.store.markSlotRun(slotKey, draft.id);
 
   const autoStory = process.env.FANPAGE_AUTO_STORY?.toLowerCase() === 'true';
   const seedCommentCount = Math.max(
