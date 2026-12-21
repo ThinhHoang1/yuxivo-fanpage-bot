@@ -354,7 +354,10 @@ async function main(): Promise<void> {
                 ? `Link: ${result.publishResult.permalink}`
                 : `Post ID: ${result.publishResult.postId}`,
             ];
-            await approvalChannel.broadcastText(msgLines.join('\n')).catch(() => {});
+            await Promise.race([
+              approvalChannel.broadcastText(msgLines.join('\n')).catch(() => {}),
+              new Promise((r) => setTimeout(r, 10_000)),
+            ]);
           }
         } else if (shouldNotify) {
           await approvalChannel.sendDraftForApproval(draft);
@@ -905,11 +908,21 @@ async function main(): Promise<void> {
         process.exitCode = 1;
     }
   } finally {
-    await orchestrator.close();
+    await Promise.race([
+      orchestrator.close().catch(() => {}),
+      new Promise((r) => setTimeout(r, 8_000)),
+    ]);
   }
 }
 
-main().catch((err) => {
-  console.error(`❌ Lỗi nghiêm trọng: ${(err as Error).message}`);
-  process.exit(1);
-});
+main()
+  .then(() => {
+    // Ensure one-shot CLI commands (especially CI autopilot) never hang on stray HTTP/Chromium handles
+    if (process.argv[2]?.toLowerCase() === 'autopilot') {
+      process.exit(process.exitCode ?? 0);
+    }
+  })
+  .catch((err) => {
+    console.error(`❌ Lỗi nghiêm trọng: ${(err as Error).message}`);
+    process.exit(1);
+  });
