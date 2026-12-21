@@ -2,12 +2,16 @@ name: Yuxivo Growth Autopilot (FB + Story + TikTok • 3 Giờ Vàng)
 
 on:
   schedule:
-    # 07:30 VN (00:30 UTC) -> Sáng: slang-trap / hanzi-story (FB Feed + Story)
-    - cron: '30 0 * * *'
-    # 12:00 VN (05:00 UTC) -> Trưa: vocab-meme-reel / native-reel / reflex-reel (FB Reels + Story + TikTok)
-    - cron: '0 5 * * *'
-    # 19:30 VN (12:30 UTC) -> Tối: viral-reel / listening-reel / reflex-reel (FB Reels + Story + TikTok)
-    - cron: '30 12 * * *'
+    # Dùng phút lẻ (tránh :00/:30 cao điểm hay bị GitHub Actions drop) + 1 cron dự phòng cách 30p (đã có khóa chống trùng theo ngày!)
+    # Sáng (07:17 VN + dự phòng 07:47 VN) -> slang-trap / hanzi-story (FB Feed + Story)
+    - cron: '17 0 * * *'
+    - cron: '47 0 * * *'
+    # Trưa (11:47 VN + dự phòng 12:17 VN) -> vocab-meme-reel / native-reel / reflex-reel (FB Reels + Story + TikTok)
+    - cron: '47 4 * * *'
+    - cron: '17 5 * * *'
+    # Tối (19:17 VN + dự phòng 19:47 VN) -> viral-reel / listening-reel / reflex-reel (FB Reels + Story + TikTok)
+    - cron: '17 12 * * *'
+    - cron: '47 12 * * *'
   workflow_dispatch:
     inputs:
       slot:
@@ -129,10 +133,10 @@ jobs:
             SEED_COMMENTS="1"
             FORCE="false"
             case "$CRON" in
-              "30 0 * * *")
+              "17 0 * * *"|"47 0 * * *")
                 SLOT="morning"
                 ;;
-              "0 5 * * *")
+              "47 4 * * *"|"17 5 * * *")
                 SLOT="noon"
                 ;;
               *)

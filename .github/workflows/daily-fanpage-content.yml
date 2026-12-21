@@ -1,13 +1,6 @@
-name: Yuxivo Daily Fanpage Content Workflow
+name: Yuxivo Daily Fanpage Content Workflow (Legacy - Manual Only)
 
 on:
-  schedule:
-    # 00:30 UTC = 07:30 sáng giờ Việt Nam (chuẩn bị Manga Yuxivo cho khung 08:00)
-    - cron: '30 0 * * *'
-    # 04:30 UTC = 11:30 trưa giờ Việt Nam (chuẩn bị Mini Quiz cho khung 12:00)
-    - cron: '30 4 * * *'
-    # 12:00 UTC = 19:00 tối giờ Việt Nam (AI Agent sáng tạo bài tối + quét Reels cho khung 19:30)
-    - cron: '0 12 * * *'
   workflow_dispatch:
     inputs:
       slot:
