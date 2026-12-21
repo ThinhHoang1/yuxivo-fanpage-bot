@@ -3,6 +3,41 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "native-reel",
+      "mediaType": "reel",
+      "title": "Đừng nói tiếng Trung như robot! 4 câu cực bản xứ",
+      "caption": "Học xong 4 câu này, đảm bảo bạn bè Trung Quốc sẽ hỏi: \"Sao bạn nói giống người bản xứ thế?\". Xem ngay để không bị \"quê\" khi giao tiếp thực tế nhé! 🇨🇳✨\n\nComment câu bạn thấy tâm đắc nhất nào! 👇\n#Yuxivo #TiengTrungGiaoTiep #HocTiengTrung",
+      "firstComment": "Chữ '哈' (ha) ở cuối câu '稍等哈' là bí kíp giúp câu nói của bạn trở nên mềm mại và thân thiện hơn rất nhiều so với cách nói cứng nhắc trong sách đấy! Thử dùng ngay nhé!",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/native_reel_1797828851413_ung-noi-tieng-trung-nhu-robot-.mp4"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.4,
+      "aiReviewNotes": "Sách giáo khoa vs Bản xứ (4 cặp câu • 12.4s • 2 giọng + SFX)",
+      "metadata": {
+        "durationSec": 12.387347,
+        "hskLevel": 2,
+        "tiktokChannels": [
+          {
+            "openId": "-000CXa12GLisQieCjHv8Gj3t-mAICkKE356",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7721615304656455687",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7721615304656455687",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_mxwsw3av_ac70d2",
+      "createdAt": "2026-12-21T04:54:31.351Z",
+      "updatedAt": "2026-12-21T04:55:11.592Z",
+      "publishedAt": "2026-12-21T04:55:11.592Z",
+      "facebookPostId": "1866250281189506",
+      "facebookPermalink": "https://www.facebook.com/reel/1866250281189506/"
+    },
+    {
       "format": "reflex-reel",
       "mediaType": "reel",
       "title": "Phản xạ 3 giây khi hẹn gặp: Bạn nói kịp 3 câu này không?",
@@ -5874,7 +5909,8 @@
     "2026-12-19#23:00:motivation-reel": "fp_mxultwc2_521d4d",
     "2026-12-20#16:00:native-reel": "fp_mxvm98wd_70ecb1",
     "2026-12-20#19:45:viral-reel": "fp_mxvvnxaa_dfff53",
-    "2026-12-20#21:30:reflex-reel": "fp_mxvy1vhg_1d7de5"
+    "2026-12-20#21:30:reflex-reel": "fp_mxvy1vhg_1d7de5",
+    "2026-12-21#autopilot:noon": "fp_mxwsw3av_ac70d2"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
