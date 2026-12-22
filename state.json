@@ -3,6 +3,37 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "native-reel",
+      "mediaType": "reel",
+      "title": "Bí kíp nói tiếng Trung tự nhiên như người bản xứ",
+      "caption": "Bạn có đang nói tiếng Trung giống như một chú robot được lập trình sẵn? 🤖 Người Trung Quốc thực tế sẽ dùng những từ 'lạ' và ngắn gọn hơn nhiều đó! \n\nXem hết video để không bị 'ngơ' khi bắt chuyện với bạn bè bản xứ nhé! 👇\n\n#Yuxivo #TiengTrungGiaoTiep #HocTiengTrung",
+      "firstComment": "Từ '撤' (chè) vốn có nghĩa là 'rút quân'. Trong khẩu ngữ đời thường, dùng '先撤了' nghe cực ngầu và tự nhiên, tạo cảm giác thân thiết hơn hẳn so với câu '我要走了' đấy!",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/native_reel_1797941425861_bi-kip-noi-tieng-trung-tu-nhie.mp4"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.4,
+      "aiReviewNotes": "Sách giáo khoa vs Bản xứ (4 cặp câu • 12.1s • 2 giọng + SFX)",
+      "metadata": {
+        "durationSec": 12.119751,
+        "hskLevel": 2,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": false,
+            "error": "TikTok refresh token (-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC) thất bại: Refresh token is invalid or expired."
+          }
+        ]
+      },
+      "id": "fp_mxynx1rs_5ce2d0",
+      "createdAt": "2026-12-22T12:10:50.296Z",
+      "updatedAt": "2026-12-22T12:11:12.360Z",
+      "publishedAt": "2026-12-22T12:11:12.360Z",
+      "facebookPostId": "4496816473876559",
+      "facebookPermalink": "https://www.facebook.com/reel/4496816473876559/"
+    },
+    {
       "format": "story-reel",
       "mediaType": "reel",
       "title": "3 Tiếng Cuối Tuần Hay 10 Phút Mỗi Ngày? Cú Sốc Sau 3 Tháng!",
@@ -6150,7 +6181,8 @@
     "2026-12-21#autopilot:manual-evening-auto": "fp_mxx7c4of_d9d128",
     "2026-12-22#autopilot:manual-morning-slang-trap": "fp_mxxl4vc3_6d9780",
     "2026-12-21#autopilot:s09-1917": "fp_mxxrlmkg_6484b0",
-    "2026-12-21#autopilot:s10-2117": "fp_mxxtta4m_714a7f"
+    "2026-12-21#autopilot:s10-2117": "fp_mxxtta4m_714a7f",
+    "2026-12-22#autopilot:s04-1147": "fp_mxynx1rs_5ce2d0"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
