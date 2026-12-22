@@ -129,6 +129,7 @@ jobs:
       - name: Resolve slot & mode parameters
         id: params
         run: |
+          RUN_SLOT=true
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             SLOT="${{ inputs.slot }}"
             SLOT_ID="manual-${{ inputs.slot }}-${{ inputs.format }}"
@@ -168,11 +169,24 @@ jobs:
               "17,22,27 12 * * *")
                 SLOT="evening"; SLOT_ID="s09-1917"; FORMAT="viral-reel"; AUTO_STORY="true"
                 ;;
-              *)
+              "17,22,27 14 * * *")
                 SLOT="evening"; SLOT_ID="s10-2117"; FORMAT="motivation-reel"; AUTO_STORY="false"
                 ;;
+              *)
+                echo "Unknown scheduled expression; no publication" >&2; exit 1
+                ;;
             esac
+            # Do not let an overnight scheduler delay book the next day's slot.
+            SLOT_HHMM="${SLOT_ID##*-}"
+            NOW_HHMM="$(TZ=Asia/Ho_Chi_Minh date +%H%M)"
+            SLOT_MIN=$((10#${SLOT_HHMM:0:2} * 60 + 10#${SLOT_HHMM:2:2}))
+            NOW_MIN=$((10#${NOW_HHMM:0:2} * 60 + 10#${NOW_HHMM:2:2}))
+            if (( NOW_MIN < SLOT_MIN || NOW_MIN >= SLOT_MIN + 60 )); then
+              RUN_SLOT=false
+              echo "Skipping stale schedule for $SLOT_ID at $NOW_HHMM VN"
+            fi
           fi
+          echo "run_slot=$RUN_SLOT" >> "$GITHUB_OUTPUT"
           echo "slot=$SLOT" >> "$GITHUB_OUTPUT"
           echo "slot_id=$SLOT_ID" >> "$GITHUB_OUTPUT"
           echo "format=$FORMAT" >> "$GITHUB_OUTPUT"
@@ -181,6 +195,7 @@ jobs:
           echo "force=$FORCE" >> "$GITHUB_OUTPUT"
 
       - name: Run Yuxivo Growth Autopilot (FB + Story + TikTok)
+        if: steps.params.outputs.run_slot == 'true'
         env:
           FANPAGE_AGENT_BACKEND: gemini
           FANPAGE_DISABLE_AGY_DIRECT: 'true'
@@ -217,7 +232,7 @@ jobs:
           pnpm cli "${ARGS[@]}"
 
       - name: Persist anti-duplicate state to ci-state branch
-        if: always() && hashFiles('data/state.json') != ''
+        if: always() && steps.params.outputs.run_slot == 'true' && hashFiles('data/state.json') != ''
         run: |
           git config user.name "yuxivo-autopilot[bot]"
           git config user.email "yuxivo-autopilot[bot]@users.noreply.github.com"
@@ -246,7 +261,7 @@ jobs:
           fi
 
       - name: Upload generated media preview (3 days)
-        if: always()
+        if: always() && steps.params.outputs.run_slot == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: yuxivo-${{ steps.params.outputs.slot_id }}-${{ github.run_number }}
