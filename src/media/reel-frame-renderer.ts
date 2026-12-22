@@ -4,6 +4,7 @@ import { chromium } from 'playwright-core';
 import type { BotConfig } from '../config/env.js';
 import { escapeHtml } from '../core/security.js';
 import { detectChromiumExecutable } from './card-renderer.js';
+import { REEL_FRAME_LAYOUT, REEL_SUBTITLE_HEIGHT, REEL_VIDEO_WIDTH } from './reel-frame-layout.js';
 
 export interface ReelFrameOptions {
   layoutMode: 'landscape-framed' | 'vertical-framed';
@@ -40,8 +41,7 @@ export async function renderYuxivoReelFramePng(
   const hookTitle = escapeHtml(options.hookTitleVi.trim());
 
   const isLandscape = options.layoutMode === 'landscape-framed';
-  const subTop = isLandscape ? 1054 : 1265;
-  const subHeight = isLandscape ? 256 : 256;
+  const { videoTop, videoHeight, subtitleTop } = REEL_FRAME_LAYOUT[options.layoutMode];
   const subBg = 'rgba(252, 248, 240, 0.96)';
 
   const html = `<!DOCTYPE html>
@@ -56,7 +56,7 @@ export async function renderYuxivoReelFramePng(
     background: ${
       isLandscape
         ? 'linear-gradient(180deg, rgba(45, 38, 32, 0.36) 0%, rgba(45, 38, 32, 0.14) 24.2%, rgba(45, 38, 32, 0) 24.5%, rgba(45, 38, 32, 0) 54.4%, rgba(45, 38, 32, 0.16) 54.8%, rgba(45, 38, 32, 0.44) 100%)'
-        : 'linear-gradient(180deg, rgba(28, 25, 23, 0.34) 0%, rgba(28, 25, 23, 0.12) 13%, rgba(28, 25, 23, 0) 20%, rgba(28, 25, 23, 0) 76%, rgba(28, 25, 23, 0.24) 100%)'
+        : 'transparent'
     };
     overflow: hidden;
     position: relative;
@@ -67,9 +67,9 @@ export async function renderYuxivoReelFramePng(
   /* Warm, friendly ivory-cream Yuxivo Header: full postcard on landscape, ultra-slim pill on vertical so it NEVER crowds faces */
   .header-card {
     position: absolute;
-    ${isLandscape ? 'bottom: 1464px;' : 'top: 58px;'}
-    left: ${isLandscape ? '30px' : '44px'};
-    right: ${isLandscape ? '30px' : '44px'};
+    bottom: ${1920 - videoTop + 14}px;
+    left: 30px;
+    right: 30px;
     background: linear-gradient(135deg, rgba(255, 253, 247, ${isLandscape ? '0.97' : '0.91'}) 0%, rgba(240, 253, 244, ${isLandscape ? '0.96' : '0.90'}) 100%);
     border: 2px solid rgba(52, 211, 153, 0.65);
     border-radius: ${isLandscape ? '24px' : '20px'};
@@ -116,9 +116,9 @@ export async function renderYuxivoReelFramePng(
   .video-border {
     position: absolute;
     left: 26px;
-    top: 466px;
-    width: 1028px;
-    height: 582px;
+    top: ${videoTop - 4}px;
+    width: ${REEL_VIDEO_WIDTH + 8}px;
+    height: ${videoHeight + 8}px;
     border: 4px solid rgba(252, 248, 240, 0.92);
     border-radius: 8px;
     box-shadow: 0 14px 36px rgba(28, 25, 23, 0.30);
@@ -130,8 +130,8 @@ export async function renderYuxivoReelFramePng(
     position: absolute;
     left: 30px;
     right: 30px;
-    top: ${subTop}px;
-    height: ${subHeight}px;
+    top: ${subtitleTop}px;
+    height: ${REEL_SUBTITLE_HEIGHT}px;
     background: ${subBg};
     border: 2.5px solid rgba(52, 211, 153, 0.58);
     border-radius: 24px;
@@ -150,9 +150,8 @@ export async function renderYuxivoReelFramePng(
     </div>
   </div>
 
-  ${isLandscape ? '<div class="video-border"></div>' : ''}
-
-  ${isLandscape ? '<div class="sub-strip"></div>' : ''}
+  <div class="video-border"></div>
+  <div class="sub-strip"></div>
 </body>
 </html>`;
 

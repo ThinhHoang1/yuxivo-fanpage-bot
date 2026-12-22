@@ -6,6 +6,7 @@ import type { BotConfig } from '../config/env.js';
 import { escapeFfmpegFilterPath } from '../core/security.js';
 import type { SubtitleSegment } from '../core/types.js';
 import { renderYuxivoReelFramePng } from './reel-frame-renderer.js';
+import { REEL_FRAME_LAYOUT, REEL_VIDEO_WIDTH } from './reel-frame-layout.js';
 import { writeAssFile } from './subtitle-ass.js';
 import { probeVideo, type VideoProbeInfo } from './video-downloader.js';
 
@@ -42,6 +43,7 @@ export function buildReelFilterComplex(params: {
 }): { filterComplex: string; hasFrameInput: boolean } {
   const escapedAss = escapeFfmpegFilterPath(params.assPath);
   const hasFrame = Boolean(params.framePngPath && fs.existsSync(params.framePngPath));
+  const { videoTop, videoHeight } = REEL_FRAME_LAYOUT['vertical-framed'];
 
   // Cleanly trim outer channel-watermark margins (top 7% + left/right 3.5%) while anchoring 100%
   // to the bottom edge so burnt-in Chinese subtitles remain completely intact and aspect ratio stays exact!
@@ -53,7 +55,10 @@ export function buildReelFilterComplex(params: {
         '[bgblur][fgscaled]overlay=30:470[composed]',
       ].join(';')
     : [
-        '[0:v]crop=iw*0.94:ih*0.93:iw*0.03:ih*0.05,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,unsharp=5:5:0.35:5:5:0.0,setsar=1[composed]',
+        '[0:v]split=2[bg][fg]',
+        '[bg]scale=540:960:force_original_aspect_ratio=increase,crop=540:960,boxblur=20:3,eq=brightness=-0.12:saturation=0.74,scale=1080:1920,setsar=1[bgblur]',
+        `[fg]scale=${REEL_VIDEO_WIDTH}:${videoHeight}:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1[fgscaled]`,
+        `[bgblur][fgscaled]overlay=x=(main_w-overlay_w)/2:y=${videoTop}+(${videoHeight}-overlay_h)/2[composed]`,
       ].join(';');
 
   if (hasFrame) {

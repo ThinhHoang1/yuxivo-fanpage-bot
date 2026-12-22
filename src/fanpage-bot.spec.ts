@@ -1142,14 +1142,15 @@ describe('Zalo Bot Platform Approval Channel', () => {
     const offlineComplaint = await agent.run('dẹp video này đi, edit chán quá');
     expect(offlineComplaint.createdDrafts).toHaveLength(0);
 
-    // Vertical ASS layout uses unobstructed compact lower-third dark-glass pill (y=1574)
+    // Vertical subtitles use the same ivory card styling as landscape.
     const verticalAss = buildBilingualReelsAss({
       durationSec: 20,
       frameLayout: 'vertical-framed',
       segments: [{ startSec: 1, endSec: 3, zh: '吃醋', pinyin: 'chī cù', vi: 'Ghen tuông' }],
     });
-    expect(verticalAss).toContain('\\pos(540,1574)');
-    expect(verticalAss).toContain('SubCardBg');
+    expect(verticalAss).toContain('\\pos(540,1414)');
+    expect(verticalAss).toContain('\\c&H00577804&');
+    expect(verticalAss).not.toContain('SubCardBg');
 
     await orch.close();
   });
