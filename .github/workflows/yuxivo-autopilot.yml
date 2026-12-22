@@ -1,28 +1,22 @@
-name: "Yuxivo Growth Autopilot (10 bài/ngày: 9 Reels + 1 Ảnh • FB + Story + TikTok)"
+name: "Yuxivo — Lịch nội dung học tiếng Trung (6 Reels + 1 ảnh)"
 
 on:
   schedule:
     # One fresh attempt per slot. Delayed events are skipped by the time guard below.
-    # 10 khung giờ/ngày (06:47 -> 21:17 VN): 9 Reels + 1 Ảnh + 5 Stories, phút lẻ :17/:47 tránh cao điểm GitHub
-    # 1) 06:47 VN (23:47 UTC) -> Douyin hát đường phố, Bilibili dự phòng (Reel + Story)
-    - cron: '47 23 * * *'
-    # 2) 08:17 VN (01:17 UTC) -> listening-reel (Reel #1 • FB Reels + TikTok)
+    # Viral videos are submitted by link. The calendar only runs educational formats.
+    # 08:17 VN — luyện nghe
     - cron: '17 1 * * *'
-    # 3) 09:47 VN (02:47 UTC) -> native-reel (Reel #2 • FB Reels + Story + TikTok)
+    # 09:47 VN — tiếng Trung tự nhiên
     - cron: '47 2 * * *'
-    # 4) 11:47 VN (04:47 UTC) -> vocab-meme-reel / reflex-reel (Reel #3 • FB Reels + Story + TikTok)
+    # 11:47 VN — từ vựng
     - cron: '47 4 * * *'
-    # 5) 13:17 VN (06:17 UTC) -> hanzi-story (Ảnh #2 • FB Post)
+    # 13:17 VN — ảnh kể chuyện chữ Hán
     - cron: '17 6 * * *'
-    # 6) 14:47 VN (07:47 UTC) -> reflex-reel (Reel #4 • FB Reels + Story + TikTok)
+    # 14:47 VN — phản xạ
     - cron: '47 7 * * *'
-    # 7) 16:17 VN (09:17 UTC) -> story-reel (Reel #5 • FB Reels + TikTok)
+    # 16:17 VN — kể chuyện
     - cron: '17 9 * * *'
-    # 8) 17:47 VN (10:47 UTC) -> Douyin hát đường phố, Bilibili dự phòng (Reel)
-    - cron: '47 10 * * *'
-    # 9) 19:17 VN (12:17 UTC) -> viral-reel / native-reel (Reel #6 • FB Reels + Story + TikTok)
-    - cron: '17 12 * * *'
-    # 10) 21:17 VN (14:17 UTC) -> motivation-reel (Reel #7 • FB Reels + TikTok)
+    # 21:17 VN — video truyền động lực
     - cron: '17 14 * * *'
   workflow_dispatch:
     inputs:
@@ -36,18 +30,15 @@ on:
           - noon
           - evening
       format:
-        description: 'Định dạng nội dung (auto = xoay tự động)'
+        description: 'Định dạng nội dung học tiếng Trung'
         type: choice
         required: true
-        default: 'auto'
+        default: 'listening-reel'
         options:
-          - auto
-          - douyin-street-reel
           - hanzi-story
           - vocab-meme-reel
           - native-reel
           - reflex-reel
-          - viral-reel
           - listening-reel
           - story-reel
           - motivation-reel
@@ -65,11 +56,6 @@ on:
         type: boolean
         required: false
         default: true
-      force:
-        description: 'Bỏ qua khóa đã chạy trong ngày (chỉ dùng khi muốn tạo bù)'
-        type: boolean
-        required: false
-        default: false
 
 permissions:
   contents: write
@@ -135,15 +121,12 @@ jobs:
             FORMAT="${{ inputs.format }}"
             MODE="${{ inputs.mode }}"
             AUTO_STORY="${{ inputs.auto_story }}"
-            FORCE="${{ inputs.force }}"
+            FORCE="false"
           else
             CRON="${{ github.event.schedule }}"
             MODE="publish-now"
             FORCE="false"
             case "$CRON" in
-              "47 23 * * *")
-                SLOT="morning"; SLOT_ID="s01-0647"; FORMAT="douyin-street-reel"; AUTO_STORY="true"
-                ;;
               "17 1 * * *")
                 SLOT="morning"; SLOT_ID="s02-0817"; FORMAT="listening-reel"; AUTO_STORY="false"
                 ;;
@@ -161,12 +144,6 @@ jobs:
                 ;;
               "17 9 * * *")
                 SLOT="evening"; SLOT_ID="s07-1617"; FORMAT="story-reel"; AUTO_STORY="false"
-                ;;
-              "47 10 * * *")
-                SLOT="evening"; SLOT_ID="s08-1747"; FORMAT="douyin-street-reel"; AUTO_STORY="false"
-                ;;
-              "17 12 * * *")
-                SLOT="evening"; SLOT_ID="s09-1917"; FORMAT="viral-reel"; AUTO_STORY="true"
                 ;;
               "17 14 * * *")
                 SLOT="evening"; SLOT_ID="s10-2117"; FORMAT="motivation-reel"; AUTO_STORY="false"
