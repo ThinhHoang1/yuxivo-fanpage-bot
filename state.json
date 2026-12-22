@@ -3,6 +3,63 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "chinese-reel",
+      "mediaType": "reel",
+      "title": "Mưa Yêu bản Anh - Trung nghe cuốn thực sự!",
+      "caption": "Mưa Yêu bản Anh - Trung mix Beatbox: Khi thanh xuân bỗng 'vừa lạ vừa quen'! 🌧️🐼\n\nCảm giác nghe lại bản hit huyền thoại 'Rainie Love' phiên bản mới lạ này thực sự rất 'dính'. Từng lời ca du dương hòa cùng tiếng mưa rơi và nhịp beatbox tạo nên một không gian cực chill cho ngày mưa. Nhà Yu nghe xong mà chỉ muốn 'tan chảy' luôn thôi!\n\nHọc lẹ vài từ vựng 'thơ thẩn' để đi thả thính cùng Yuxivo nhé:\n✨ 抽离 (chōu lí): Rút lui, buông bỏ cảm xúc\n✨ 渗入 (shèn rù): Thấm đẫm, len lỏi vào\n✨ 延续 (yán xù): Tiếp nối, kéo dài mãi\n\nBạn chấm bản cover này mấy điểm? Hay còn muốn nhà Yu làm sub cho bài 'thanh xuân' nào nữa không, cmt ngay bên dưới nhé! 👇\n\n#nhactrung #muayeu #rainielove #vietsub #douyin #coverhay #yuxivo #tiengtrung",
+      "firstComment": "Nghe bản này vào một ngày mưa buồn đúng là chạm đáy nỗi đau luôn á... Có ai bị nghiện đoạn điệp khúc giống mình không?",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/chinese-reel-mua-yeu-ban-anh-trung-nghe-cuon-thuc-su-1797942634222.mp4"
+      ],
+      "status": "published",
+      "sourceUrl": "https://www.bilibili.com/video/BV1dHUtzrEwc?cid=44537612684",
+      "aiQualityScore": 7.5,
+      "aiReviewNotes": "Sub 3 dòng (55 câu) • 102.2s • landscape-blur-bg",
+      "agentTrace": [
+        "Auto-săn FULL clip Bilibili mega-viral (1,251,253 views, 103s): https://www.bilibili.com/video/BV1dHUtzrEwc?cid=44537612684"
+      ],
+      "metadata": {
+        "durationSec": 102.2,
+        "layoutMode": "landscape-blur-bg",
+        "segmentCount": 55,
+        "vocabHighlights": [
+          {
+            "zh": "抽离",
+            "pinyin": "chōu lí",
+            "vi": "Rút lui, tách mình ra khỏi một mối quan hệ hay cảm xúc"
+          },
+          {
+            "zh": "渗入",
+            "pinyin": "shèn rù",
+            "vi": "Thấm vào, ngấm sâu và len lỏi vào bên trong"
+          },
+          {
+            "zh": "延续",
+            "pinyin": "yán xù",
+            "vi": "Tiếp diễn, kéo dài không dứt"
+          }
+        ],
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7722105460442859572",
+            "status": "PROCESSING_UPLOAD"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7722105460442859572",
+        "tiktokStatus": "PROCESSING_UPLOAD",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_mxyopueg_8f80e6",
+      "createdAt": "2026-12-22T12:33:13.768Z",
+      "updatedAt": "2026-12-22T12:34:49.912Z",
+      "publishedAt": "2026-12-22T12:34:49.912Z",
+      "facebookPostId": "3034764823547512",
+      "facebookPermalink": "https://www.facebook.com/reel/3034764823547512/"
+    },
+    {
       "format": "native-reel",
       "mediaType": "reel",
       "title": "Bí kíp nói tiếng Trung tự nhiên như người bản xứ",
@@ -6182,7 +6239,8 @@
     "2026-12-22#autopilot:manual-morning-slang-trap": "fp_mxxl4vc3_6d9780",
     "2026-12-21#autopilot:s09-1917": "fp_mxxrlmkg_6484b0",
     "2026-12-21#autopilot:s10-2117": "fp_mxxtta4m_714a7f",
-    "2026-12-22#autopilot:s04-1147": "fp_mxynx1rs_5ce2d0"
+    "2026-12-22#autopilot:s04-1147": "fp_mxynx1rs_5ce2d0",
+    "2026-12-22#autopilot:s09-1917": "fp_mxyopueg_8f80e6"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
