@@ -266,6 +266,13 @@ jobs:
           fi
           pnpm cli "${ARGS[@]}"
 
+      - name: Persist rotated TikTok token to GitHub secrets
+        if: always() && steps.params.outputs.run_slot == 'true' && hashFiles('data/tiktok-accounts.json') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          TIKTOK_OPEN_ID: ${{ secrets.TIKTOK_OPEN_ID }}
+        run: node scripts/ci/sync-tiktok-secrets.mjs
+
       - name: Persist anti-duplicate state to ci-state branch
         if: always() && steps.params.outputs.run_slot == 'true' && hashFiles('data/state.json') != ''
         run: |
