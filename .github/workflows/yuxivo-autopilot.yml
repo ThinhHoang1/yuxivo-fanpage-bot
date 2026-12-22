@@ -2,48 +2,30 @@ name: "Yuxivo Growth Autopilot (10 bài/ngày: 9 Reels + 1 Ảnh • FB + Story 
 
 on:
   schedule:
-    # GitHub may drop scheduled events. Retry each slot at +5/+10 minutes;
-    # all attempts share one slot ID and the persisted anti-duplicate state.
+    # One fresh attempt per slot. Delayed events are skipped by the time guard below.
     # 10 khung giờ/ngày (06:47 -> 21:17 VN): 9 Reels + 1 Ảnh + 5 Stories, phút lẻ :17/:47 tránh cao điểm GitHub
     # 1) 06:47 VN (23:47 UTC) -> Douyin hát đường phố, Bilibili dự phòng (Reel + Story)
-    - cron: '47,52,57 23 * * *'
+    - cron: '47 23 * * *'
     # 2) 08:17 VN (01:17 UTC) -> listening-reel (Reel #1 • FB Reels + TikTok)
-    - cron: '17,22,27 1 * * *'
+    - cron: '17 1 * * *'
     # 3) 09:47 VN (02:47 UTC) -> native-reel (Reel #2 • FB Reels + Story + TikTok)
-    - cron: '47,52,57 2 * * *'
+    - cron: '47 2 * * *'
     # 4) 11:47 VN (04:47 UTC) -> vocab-meme-reel / reflex-reel (Reel #3 • FB Reels + Story + TikTok)
-    - cron: '47,52,57 4 * * *'
+    - cron: '47 4 * * *'
     # 5) 13:17 VN (06:17 UTC) -> hanzi-story (Ảnh #2 • FB Post)
-    - cron: '17,22,27 6 * * *'
+    - cron: '17 6 * * *'
     # 6) 14:47 VN (07:47 UTC) -> reflex-reel (Reel #4 • FB Reels + Story + TikTok)
-    - cron: '47,52,57 7 * * *'
+    - cron: '47 7 * * *'
     # 7) 16:17 VN (09:17 UTC) -> story-reel (Reel #5 • FB Reels + TikTok)
-    - cron: '17,22,27 9 * * *'
+    - cron: '17 9 * * *'
     # 8) 17:47 VN (10:47 UTC) -> Douyin hát đường phố, Bilibili dự phòng (Reel)
-    - cron: '47,52,57 10 * * *'
+    - cron: '47 10 * * *'
     # 9) 19:17 VN (12:17 UTC) -> viral-reel / native-reel (Reel #6 • FB Reels + Story + TikTok)
-    - cron: '17,22,27 12 * * *'
+    - cron: '17 12 * * *'
     # 10) 21:17 VN (14:17 UTC) -> motivation-reel (Reel #7 • FB Reels + TikTok)
-    - cron: '17,22,27 14 * * *'
+    - cron: '17 14 * * *'
   workflow_dispatch:
     inputs:
-      recover_slot:
-        description: 'Chạy bù khung lịch thật, dùng chung khóa chống đăng trùng'
-        type: choice
-        required: false
-        default: 'none'
-        options:
-          - none
-          - s01-0647
-          - s02-0817
-          - s03-0947
-          - s04-1147
-          - s05-1317
-          - s06-1447
-          - s07-1617
-          - s08-1747
-          - s09-1917
-          - s10-2117
       slot:
         description: 'Khung giờ cần chạy'
         type: choice
@@ -147,7 +129,7 @@ jobs:
         id: params
         run: |
           RUN_SLOT=true
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.recover_slot }}" = "none" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             SLOT="${{ inputs.slot }}"
             SLOT_ID="manual-${{ inputs.slot }}-${{ inputs.format }}"
             FORMAT="${{ inputs.format }}"
@@ -155,70 +137,52 @@ jobs:
             AUTO_STORY="${{ inputs.auto_story }}"
             FORCE="${{ inputs.force }}"
           else
-            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-              case "${{ inputs.recover_slot }}" in
-                s01-0647) CRON="47,52,57 23 * * *" ;;
-                s02-0817) CRON="17,22,27 1 * * *" ;;
-                s03-0947) CRON="47,52,57 2 * * *" ;;
-                s04-1147) CRON="47,52,57 4 * * *" ;;
-                s05-1317) CRON="17,22,27 6 * * *" ;;
-                s06-1447) CRON="47,52,57 7 * * *" ;;
-                s07-1617) CRON="17,22,27 9 * * *" ;;
-                s08-1747) CRON="47,52,57 10 * * *" ;;
-                s09-1917) CRON="17,22,27 12 * * *" ;;
-                s10-2117) CRON="17,22,27 14 * * *" ;;
-                *) echo "Unknown recovery slot" >&2; exit 1 ;;
-              esac
-            else
-              CRON="${{ github.event.schedule }}"
-            fi
+            CRON="${{ github.event.schedule }}"
             MODE="publish-now"
             FORCE="false"
             case "$CRON" in
-              "47,52,57 23 * * *")
+              "47 23 * * *")
                 SLOT="morning"; SLOT_ID="s01-0647"; FORMAT="douyin-street-reel"; AUTO_STORY="true"
                 ;;
-              "17,22,27 1 * * *")
+              "17 1 * * *")
                 SLOT="morning"; SLOT_ID="s02-0817"; FORMAT="listening-reel"; AUTO_STORY="false"
                 ;;
-              "47,52,57 2 * * *")
+              "47 2 * * *")
                 SLOT="morning"; SLOT_ID="s03-0947"; FORMAT="native-reel"; AUTO_STORY="true"
                 ;;
-              "47,52,57 4 * * *")
+              "47 4 * * *")
                 SLOT="noon"; SLOT_ID="s04-1147"; FORMAT="vocab-meme-reel"; AUTO_STORY="true"
                 ;;
-              "17,22,27 6 * * *")
+              "17 6 * * *")
                 SLOT="noon"; SLOT_ID="s05-1317"; FORMAT="hanzi-story"; AUTO_STORY="false"
                 ;;
-              "47,52,57 7 * * *")
+              "47 7 * * *")
                 SLOT="noon"; SLOT_ID="s06-1447"; FORMAT="reflex-reel"; AUTO_STORY="true"
                 ;;
-              "17,22,27 9 * * *")
+              "17 9 * * *")
                 SLOT="evening"; SLOT_ID="s07-1617"; FORMAT="story-reel"; AUTO_STORY="false"
                 ;;
-              "47,52,57 10 * * *")
+              "47 10 * * *")
                 SLOT="evening"; SLOT_ID="s08-1747"; FORMAT="douyin-street-reel"; AUTO_STORY="false"
                 ;;
-              "17,22,27 12 * * *")
+              "17 12 * * *")
                 SLOT="evening"; SLOT_ID="s09-1917"; FORMAT="viral-reel"; AUTO_STORY="true"
                 ;;
-              "17,22,27 14 * * *")
+              "17 14 * * *")
                 SLOT="evening"; SLOT_ID="s10-2117"; FORMAT="motivation-reel"; AUTO_STORY="false"
                 ;;
               *)
                 echo "Unknown scheduled expression; no publication" >&2; exit 1
                 ;;
             esac
-            # Allow same-day catch-up when GitHub Actions delays scheduled crons.
-            # The persisted ci-state branch prevents duplicate posts for the same slot.
-            # Only skip if a run was delayed past midnight into the next VN day.
+            # Never publish an old slot. GitHub's delayed cron must wait for the next fresh slot.
             SLOT_HHMM="${SLOT_ID##*-}"
             NOW_HHMM="$(TZ=Asia/Ho_Chi_Minh date +%H%M)"
             SLOT_MIN=$((10#${SLOT_HHMM:0:2} * 60 + 10#${SLOT_HHMM:2:2}))
             NOW_MIN=$((10#${NOW_HHMM:0:2} * 60 + 10#${NOW_HHMM:2:2}))
-            if (( NOW_MIN + 120 < SLOT_MIN )); then
+            if (( NOW_MIN < SLOT_MIN || NOW_MIN - SLOT_MIN > 15 )); then
               RUN_SLOT=false
-              echo "SKIPPED_STALE_SCHEDULE: $SLOT_ID at $NOW_HHMM VN (rolled past midnight)"
+              echo "SKIPPED_STALE_SCHEDULE: $SLOT_ID at $NOW_HHMM VN (outside fresh 15-minute window)"
             fi
           fi
           echo "run_slot=$RUN_SLOT" >> "$GITHUB_OUTPUT"
