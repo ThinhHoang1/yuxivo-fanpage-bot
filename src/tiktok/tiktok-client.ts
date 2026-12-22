@@ -246,7 +246,7 @@ export class TikTokClient {
         accessToken: tokens.accessToken,
         refreshToken: tokens.refreshToken,
         expiresAtMs: tokens.expiresAtMs,
-        enabled: true,
+        enabled: tokens.openId === this.config.tiktok.openId,
         addedAt: nowIso,
         updatedAt: nowIso,
       });
@@ -294,7 +294,7 @@ export class TikTokClient {
     }
   }
 
-  async exchangeCodeForTokens(code: string): Promise<TikTokTokenResponse> {
+  async exchangeCodeForTokens(code: string, expectedOpenId?: string): Promise<TikTokTokenResponse> {
     if (!this.config.tiktok.hasAppCredentials) {
       throw new Error('Thiếu TIKTOK_CLIENT_KEY hoặc TIKTOK_CLIENT_SECRET trong .env.');
     }
@@ -326,7 +326,12 @@ export class TikTokClient {
       openId: String(raw.open_id || ''),
       scope: String(raw.scope || ''),
     };
-    this.persistTokens(tokens);
+    if (expectedOpenId && tokens.openId !== expectedOpenId) {
+      throw new Error('TikTok account does not match selected channel');
+    }
+    if (!this.config.tiktok.openId || tokens.openId === this.config.tiktok.openId) {
+      this.persistTokens(tokens);
+    }
     this.upsertAccountTokens(tokens);
     return tokens;
   }

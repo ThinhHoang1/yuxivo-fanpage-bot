@@ -1015,6 +1015,7 @@ export class TikTokStudioBridgeServer {
         const body = await readJsonBody(req);
         const code = String(body.code || '').trim();
         const state = String(body.state || '').trim();
+        const expectedOpenId = String(body.expectedOpenId || '').trim();
         if (!code) {
           sendJson(res, 400, { ok: false, error: 'Missing authorization code' });
           return;
@@ -1025,7 +1026,7 @@ export class TikTokStudioBridgeServer {
         }
         if (state) this.pendingStates.delete(state);
 
-        const tokens = await this.client.exchangeCodeForTokens(code);
+        const tokens = await this.client.exchangeCodeForTokens(code, expectedOpenId || undefined);
         const profile = await this.client.getUserProfile(tokens.openId);
         const creatorInfo = await this.client.queryCreatorInfo(tokens.openId).catch(() => null);
         const accounts = this.client.listAccounts();

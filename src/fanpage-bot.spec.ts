@@ -631,6 +631,35 @@ describe('StateStore & Meta Graph API Client', () => {
     expect(draftRes.mode).toBe('draft');
     expect(ttCalls.some((c) => c.url.includes('/inbox/video/init/'))).toBe(true);
   });
+
+  it('rejects the wrong TikTok account before saving and preserves the primary channel', async () => {
+    const dataDir = path.join(tmpDir, 'multi-account');
+    const cfg = loadConfig({
+      TIKTOK_CLIENT_KEY: 'test_client_key',
+      TIKTOK_CLIENT_SECRET: 'test_client_secret',
+      TIKTOK_OPEN_ID: 'primary_yuxivo',
+      TIKTOK_ACCESS_TOKEN: 'primary_access_token_123',
+      TIKTOK_REFRESH_TOKEN: 'primary_refresh_token_123',
+      FANPAGE_DATA_DIR: dataDir,
+    });
+    cfg.paths.repoRoot = dataDir;
+    const client = new TikTokClient(cfg, async () => new Response(JSON.stringify({
+      access_token: 'other_access_token_123',
+      refresh_token: 'other_refresh_token_123',
+      expires_in: 86400,
+      open_id: 'other_channel',
+      scope: 'user.info.basic,video.upload,video.publish',
+    }), { status: 200 }));
+
+    await expect(client.exchangeCodeForTokens('code_1', 'expected_channel')).rejects.toThrow(/does not match/);
+    expect(fs.existsSync(path.join(dataDir, 'tiktok-accounts.json'))).toBe(false);
+    expect(cfg.tiktok.openId).toBe('primary_yuxivo');
+
+    await client.exchangeCodeForTokens('code_2', 'other_channel');
+    expect(cfg.tiktok.openId).toBe('primary_yuxivo');
+    const other = client.listAccounts().find(a => a.openId === 'other_channel');
+    expect(other?.enabled).toBe(false);
+  });
 });
 
 describe('End-to-End Local Rendering (Yuxivo Manga PNG + FFmpeg 9:16 Bilingual Reel)', () => {
