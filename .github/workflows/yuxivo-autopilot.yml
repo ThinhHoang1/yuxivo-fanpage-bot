@@ -27,6 +27,23 @@ on:
     - cron: '17,22,27 14 * * *'
   workflow_dispatch:
     inputs:
+      recover_slot:
+        description: 'Chạy bù khung lịch thật, dùng chung khóa chống đăng trùng'
+        type: choice
+        required: false
+        default: 'none'
+        options:
+          - none
+          - s01-0647
+          - s02-0817
+          - s03-0947
+          - s04-1147
+          - s05-1317
+          - s06-1447
+          - s07-1617
+          - s08-1747
+          - s09-1917
+          - s10-2117
       slot:
         description: 'Khung giờ cần chạy'
         type: choice
@@ -130,7 +147,7 @@ jobs:
         id: params
         run: |
           RUN_SLOT=true
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.recover_slot }}" = "none" ]; then
             SLOT="${{ inputs.slot }}"
             SLOT_ID="manual-${{ inputs.slot }}-${{ inputs.format }}"
             FORMAT="${{ inputs.format }}"
@@ -138,7 +155,23 @@ jobs:
             AUTO_STORY="${{ inputs.auto_story }}"
             FORCE="${{ inputs.force }}"
           else
-            CRON="${{ github.event.schedule }}"
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              case "${{ inputs.recover_slot }}" in
+                s01-0647) CRON="47,52,57 23 * * *" ;;
+                s02-0817) CRON="17,22,27 1 * * *" ;;
+                s03-0947) CRON="47,52,57 2 * * *" ;;
+                s04-1147) CRON="47,52,57 4 * * *" ;;
+                s05-1317) CRON="17,22,27 6 * * *" ;;
+                s06-1447) CRON="47,52,57 7 * * *" ;;
+                s07-1617) CRON="17,22,27 9 * * *" ;;
+                s08-1747) CRON="47,52,57 10 * * *" ;;
+                s09-1917) CRON="17,22,27 12 * * *" ;;
+                s10-2117) CRON="17,22,27 14 * * *" ;;
+                *) echo "Unknown recovery slot" >&2; exit 1 ;;
+              esac
+            else
+              CRON="${{ github.event.schedule }}"
+            fi
             MODE="publish-now"
             FORCE="false"
             case "$CRON" in
