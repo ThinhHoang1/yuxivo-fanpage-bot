@@ -234,6 +234,72 @@ export async function downloadBilibiliPublicHtml5Mp4(
   return null;
 }
 
+/** Douyin public share links often need fresh cookies in yt-dlp. */
+export async function downloadDouyinPublicMp4(
+  safeUrl: string,
+  workDir: string,
+): Promise<DownloadedVideoResult | null> {
+  const sourceHost = new URL(safeUrl).hostname.toLowerCase();
+  if (sourceHost !== 'douyin.com' && !sourceHost.endsWith('.douyin.com')) return null;
+
+  try {
+    const parsed = await fetch('https://douyinsaver.com/api/parse', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        Origin: 'https://douyinsaver.com',
+        Referer: 'https://douyinsaver.com/',
+      },
+      body: JSON.stringify({ url: safeUrl }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!parsed.ok || !(parsed.headers.get('content-type') || '').includes('json')) return null;
+    const payload = (await parsed.json()) as {
+      title?: string;
+      qualities?: Array<{ url?: string; height?: number; bitrate?: number; size?: number }>;
+    };
+    const qualities = (payload.qualities || [])
+      .filter((q) => q.url && (!q.size || q.size <= 150 * 1024 * 1024))
+      .sort((a, b) => (b.height || 0) - (a.height || 0) || (b.bitrate || 0) - (a.bitrate || 0));
+    const videoId = /(?:\/video\/|\/note\/|modal_id=)(\d+)/.exec(safeUrl)?.[1] || `douyin_${Date.now()}`;
+    const outPath = path.join(workDir, `dl_${Date.now()}_${videoId}.mp4`);
+
+    for (const quality of qualities) {
+      try {
+        const mediaUrl = assertSafePublicUrl(quality.url!);
+        if (!mediaUrl.hostname.toLowerCase().endsWith('.zjcdn.com')) continue;
+        const response = await fetch(mediaUrl, {
+          headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://www.douyin.com/' },
+          redirect: 'manual',
+          signal: AbortSignal.timeout(120_000),
+        });
+        if (!response.ok || response.redirected || !response.body) continue;
+        const contentLength = Number(response.headers.get('content-length') || 0);
+        if (contentLength > 150 * 1024 * 1024) continue;
+        const chunks: Buffer[] = [];
+        let bytes = 0;
+        for await (const chunk of response.body) {
+          const buffer = Buffer.from(chunk);
+          bytes += buffer.length;
+          if (bytes > 150 * 1024 * 1024) throw new Error('Video Douyin vượt quá 150 MB.');
+          chunks.push(buffer);
+        }
+        if (bytes < 50_000) continue;
+        fs.writeFileSync(outPath, Buffer.concat(chunks));
+        const probe = await probeVideo(outPath);
+        return { filePath: outPath, sourceUrl: safeUrl, title: payload.title || videoId,
+          videoId, extractor: 'douyinsaver', probe };
+      } catch {
+        if (fs.existsSync(outPath)) fs.rmSync(outPath, { force: true });
+      }
+    }
+  } catch {
+    // The existing yt-dlp path remains available if the public parser is down.
+  }
+  return null;
+}
+
 /**
  * Downloads a public Chinese video URL safely via Bilibili's public HTML5 MP4 endpoint (for Bilibili)
  * or yt-dlp (shell: false, SSRF-checked). Never attempts to bypass CAPTCHAs or login walls.
@@ -251,6 +317,9 @@ export async function downloadChineseVideo(
       return biliResult;
     }
   }
+
+  const douyinResult = await downloadDouyinPublicMp4(safeUrl, workDir);
+  if (douyinResult) return douyinResult;
 
   const jobPrefix = `dl_${Date.now()}`;
   const outTemplate = path.join(workDir, `${jobPrefix}_%(id)s.%(ext)s`);
