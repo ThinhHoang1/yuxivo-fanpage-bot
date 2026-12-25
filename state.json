@@ -3,6 +3,41 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "reflex-reel",
+      "mediaType": "reel",
+      "title": "Thử thách phản xạ 3s: Bật ngay 3 câu tiếng Trung siêu dùng!",
+      "caption": "Bạn có bật ra ngay lập tức 3 câu giao tiếp siêu quen thuộc này trong 3 giây không? 🤔\nThử sức ngay cùng Yuxivo xem mình đạt được mấy điểm nhé! 👇\n#Yuxivo #PhanXaTiengTrung #HocTiengTrung",
+      "firstComment": "Mẫu câu mở rộng cực hay dùng khi nhờ vả: '你能帮我一下吗？' (Nǐ néng bāng wǒ yíxià ma? - Bạn có thể giúp tôi một chút không?). Lưu lại dùng ngay nhé!",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/reflex_reel_1798211775288_thu-thach-phan-xa-3s-bat-ngay-.mp4"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.4,
+      "aiReviewNotes": "Thử thách phản xạ 3 giây (3 tình huống • 22.1s • tick + DING + 2 giọng)",
+      "metadata": {
+        "durationSec": 22.091563999999995,
+        "hskLevel": 1,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7723260709458724872",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7723260709458724872",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_my34vq5p_6b0216",
+      "createdAt": "2026-12-25T15:16:46.765Z",
+      "updatedAt": "2026-12-25T15:17:34.259Z",
+      "publishedAt": "2026-12-25T15:17:34.259Z",
+      "facebookPostId": "1180557161273300",
+      "facebookPermalink": "https://www.facebook.com/reel/1180557161273300/"
+    },
+    {
       "format": "story-reel",
       "mediaType": "reel",
       "title": "Tuyệt chiêu từ chối 'ngọt ngào' khiến đối phương không thể giận!",
@@ -6284,7 +6319,8 @@
     "2026-12-21#autopilot:s10-2117": "fp_mxxtta4m_714a7f",
     "2026-12-22#autopilot:s04-1147": "fp_mxynx1rs_5ce2d0",
     "2026-12-22#autopilot:s09-1917": "fp_mxyopueg_8f80e6",
-    "2026-12-25#autopilot:manual-evening-motivation-reel": "fp_my32r6mn_b3fa7e"
+    "2026-12-25#autopilot:manual-evening-motivation-reel": "fp_my32r6mn_b3fa7e",
+    "2026-12-25#autopilot:s06-1447": "fp_my34vq5p_6b0216"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
