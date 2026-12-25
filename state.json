@@ -3,6 +3,49 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "story-reel",
+      "mediaType": "reel",
+      "title": "Thám Tử Gấu Trúc Phá Án: Vụ Mất Tích Của Miếng Bánh Ngọt Cuối Cùng!",
+      "caption": "🕵️‍♂️ Vụ án 'bốc hơi' miếng bánh dâu 草莓蛋糕 chấn động phòng thu Yuxivo! 🍓\n\nThám tử Gấu Trúc đã tung bẫy tâm lý cực gắt để bắt quả tang bạn cùng nhà Vịt Trắng 'ăn vụng'. Liệu hung thủ có nhận tội hay vẫn chối bay chối biến? Cùng luyện nghe Podcast tập này để học ngay những mẫu câu đối thoại cực 'chill' và tự nhiên của người bản xứ nhé! 🎧🐼\n\n👉 Từ vựng 'bắt quả tang': 偷吃 /tōuchī/ (Ăn vụng)\n\nỞ nhà bạn có đứa bạn nào hay '偷吃' thế này không? Tag ngay 'hung thủ' vào đây để thám tử Gấu xử lý nhé! 👇\n\n#Yuxivo #PodcastTiengTrung #LuyenNgheTiengTrung #HocTiengTrung #MangaChinese",
+      "firstComment": "Bỏ túi 3 từ vựng phá án cực hay trong tập hôm nay:\n1. 不见了 (bú jiàn le): biến mất, không thấy đâu\n2. 纸巾 (zhǐjīn): khăn giấy\n3. 真相大白 (zhēnxiàng dàbái): chân tướng đã rõ, sự thật phơi bày",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/story-podcast-podcast-gau-vit-1798216758478.mp4"
+      ],
+      "status": "published",
+      "sourceKey": "story-tham-tu-gau-truc-pha-an-vu-mat-t",
+      "aiQualityScore": 7.5,
+      "aiReviewNotes": "Podcast Gấu & Vịt (37.2s • 14 lượt thoại • 2 giọng Nam/Nữ • Studio sạch)",
+      "metadata": {
+        "durationSec": 37.184535,
+        "hskLevel": 2,
+        "genre": "Podcast Gấu & Vịt",
+        "narrator": "male",
+        "bgCategory": "mukbang",
+        "bgSource": "yuxivo-panda-duck-studio",
+        "lineCount": 14,
+        "angleId": "fridge-detective",
+        "storyFormat": "detective",
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7723279932578924562",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7723279932578924562",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_my37wc2j_09e865",
+      "createdAt": "2026-12-25T16:41:14.011Z",
+      "updatedAt": "2026-12-25T16:42:12.235Z",
+      "publishedAt": "2026-12-25T16:42:12.235Z",
+      "facebookPostId": "2070920856909335",
+      "facebookPermalink": "https://www.facebook.com/reel/2070920856909335/"
+    },
+    {
       "format": "reflex-reel",
       "mediaType": "reel",
       "title": "Thử thách phản xạ 3s: Bật ngay 3 câu tiếng Trung siêu dùng!",
@@ -6320,7 +6363,8 @@
     "2026-12-22#autopilot:s04-1147": "fp_mxynx1rs_5ce2d0",
     "2026-12-22#autopilot:s09-1917": "fp_mxyopueg_8f80e6",
     "2026-12-25#autopilot:manual-evening-motivation-reel": "fp_my32r6mn_b3fa7e",
-    "2026-12-25#autopilot:s06-1447": "fp_my34vq5p_6b0216"
+    "2026-12-25#autopilot:s06-1447": "fp_my34vq5p_6b0216",
+    "2026-12-25#autopilot:s07-1617": "fp_my37wc2j_09e865"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
