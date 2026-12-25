@@ -3,6 +3,49 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "story-reel",
+      "mediaType": "reel",
+      "title": "Tuyệt chiêu từ chối 'ngọt ngào' khiến đối phương không thể giận!",
+      "caption": "Cả nể chỉ thấy mệt thân, biết cách nói 'Không' mới là chân ái! 🤚✨\n\nBạn có đang kiệt sức vì lúc nào cũng phải gật đầu không? 😫 Hôm nay Vịt Trắng nhà Yuxivo đã chính thức 'tầm sư học đạo' Gấu Trúc để luyện tuyệt chiêu từ chối cực 'ngọt'. Từ chối không phải là ích kỷ, mà là học cách ưu tiên bản thân mình hơn đấy!\n\nXem ngay video để xem Vịt đã áp dụng bài học 'từ chối tinh tế' với Gấu Trúc như thế nào nhé! 😂\n\nTeam 'không biết nói không' điểm danh nào! Bạn thấy việc từ chối khó nhất là với ai? Comment chia sẻ cùng Gấu và Vịt nha! 👇\n#Yuxivo #PodcastTiengTrung #LuyenNgheTiengTrung #HocTiengTrung #RefusePolitely #GiaoTiepThongMinh",
+      "firstComment": "3 từ vựng 'vàng' để từ chối khéo léo:\n1. 拒绝 (jùjué): Từ chối\n2. 夸奖 (kuājiǎng): Khen ngợi (Dùng để nhận lời khen trước khi từ chối cho lịch sự)\n3. 遗憾 (yíhàn): Tiếc nuối/Rất tiếc (Cụm '很遗憾' dùng để mở đầu câu từ chối cực kỳ tinh tế)",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/story-podcast-talkshow-motivation-1798208186436.mp4"
+      ],
+      "status": "published",
+      "sourceKey": "story-tuyet-chieu-tu-choi-ngot-ngao-kh",
+      "aiQualityScore": 8.5,
+      "aiReviewNotes": "Podcast Gấu & Vịt (52.8s • 14 lượt thoại • 2 giọng Nam/Nữ • Studio sạch)",
+      "metadata": {
+        "durationSec": 52.768549,
+        "hskLevel": 2,
+        "genre": "Talkshow Motivation",
+        "narrator": "female",
+        "bgCategory": "gameplay",
+        "bgSource": "yuxivo-panda-duck-studio",
+        "lineCount": 14,
+        "angleId": "mot-saying-no-politely",
+        "storyFormat": "roleplay",
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7723245409385859079",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7723245409385859079",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_my32r6mn_b3fa7e",
+      "createdAt": "2026-12-25T14:17:15.599Z",
+      "updatedAt": "2026-12-25T14:18:26.348Z",
+      "publishedAt": "2026-12-25T14:18:26.348Z",
+      "facebookPostId": "1164516703156668",
+      "facebookPermalink": "https://www.facebook.com/reel/1164516703156668/"
+    },
+    {
       "format": "chinese-reel",
       "mediaType": "reel",
       "title": "Mưa Yêu bản Anh - Trung nghe cuốn thực sự!",
@@ -6240,7 +6283,8 @@
     "2026-12-21#autopilot:s09-1917": "fp_mxxrlmkg_6484b0",
     "2026-12-21#autopilot:s10-2117": "fp_mxxtta4m_714a7f",
     "2026-12-22#autopilot:s04-1147": "fp_mxynx1rs_5ce2d0",
-    "2026-12-22#autopilot:s09-1917": "fp_mxyopueg_8f80e6"
+    "2026-12-22#autopilot:s09-1917": "fp_mxyopueg_8f80e6",
+    "2026-12-25#autopilot:manual-evening-motivation-reel": "fp_my32r6mn_b3fa7e"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
