@@ -3,6 +3,33 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "hanzi-story",
+      "mediaType": "photo",
+      "title": "Bí Kíp Nhớ Nhanh 3 Chữ Hán Hành Động",
+      "caption": "Học chữ Hán không cần chép phạt cả trang, chỉ cần hiểu đúng cấu tạo bộ thủ là nhớ ngay!\n\nHôm nay cùng Yuxivo bỏ túi 3 chữ Hán hành động cực dễ:\n1. 看 (kàn): Nhìn, xem = 手 (tay) + 目 (mắt)\n2. 问 (wèn): Hỏi = 门 (cửa) + 口 (miệng)\n3. 休 (xiū): Nghỉ ngơi = 亻 (người) + 木 (cây)\n\nLưu ngay bài viết để ôn lại mỗi ngày và bình luận chữ Hán bạn muốn chiết tự tiếp theo nhé!\n#Yuxivo #ChietTuChuHan #HocTiengTrung",
+      "firstComment": "Bỏ túi ngay 3 từ ghép ứng dụng cực hay từ 3 chữ trên nè:\n1. 看书 (kànshū): Đọc sách\n2. 请问 (qǐngwèn): Xin hỏi\n3. 休息 (xiūxi): Nghỉ ngơi\nThử đặt một câu đơn giản với 1 trong 3 từ này bên dưới nhé!",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/hanzi_1798291245616_bi-kip-nho-nhanh-3-chu-han-hanh-.png"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.3,
+      "aiReviewNotes": "Chiết tự 3 chữ Hán (看, 问, 休) • Vector HTML/CSS 0 nhãn AI",
+      "metadata": {
+        "chars": [
+          "看",
+          "问",
+          "休"
+        ],
+        "hskLevel": 2
+      },
+      "id": "fp_my4g6kwe_0e1a69",
+      "createdAt": "2026-12-26T13:20:55.118Z",
+      "updatedAt": "2026-12-26T13:20:58.957Z",
+      "publishedAt": "2026-12-26T13:20:58.957Z",
+      "facebookPostId": "1580204405168393_122109644943581128",
+      "facebookPermalink": "https://www.facebook.com/1580204405168393_122109644943581128"
+    },
+    {
       "format": "native-reel",
       "mediaType": "reel",
       "title": "4 Câu Giao Tiếp Tiếng Trung Chuẩn Bản Xứ Không Có Trong Sách",
@@ -6471,7 +6498,8 @@
     "2026-12-25#autopilot:s07-1617": "fp_my37wc2j_09e865",
     "2026-12-26#autopilot:s02-0817": "fp_my43amod_5216e4",
     "2026-12-26#autopilot:s03-0947": "fp_my475mfg_52701b",
-    "2026-12-26#autopilot:s04-1147": "fp_my4bw0gh_2760ab"
+    "2026-12-26#autopilot:s04-1147": "fp_my4bw0gh_2760ab",
+    "2026-12-26#autopilot:s05-1317": "fp_my4g6kwe_0e1a69"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
