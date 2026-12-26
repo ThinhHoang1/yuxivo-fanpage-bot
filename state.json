@@ -3,6 +3,44 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "listening-reel",
+      "mediaType": "reel",
+      "title": "Chỉ 30s Luyện Nghe HSK 1: Đi Gặp Người Bạn Trung Quốc",
+      "caption": "Nghe HSK 1 mà cứ ngỡ đang xem Anime? 🐼✨\n\nHôm nay cùng Gấu Yuxivo đi 'hẹn hò' với một người bạn bí ẩn nha! ☕️ Đố cả nhà nghe ra bạn của Yuxivo là người nước nào đấy? \n\nComment ngay đáp án để xem ai có đôi tai 'vàng' nhé! Đừng quên Lưu video để cùng Yuxivo luyện nghe mỗi ngày nha! 👇\n\n#Yuxivo #TiengTrung #LuyenNgheHSK #HSK1 #HocTiengTrung",
+      "firstComment": "Ghi chú từ vựng đắt giá cho bạn nè: \n1. 见 (jiàn): Gặp mặt\n2. 留学生 (liúxuéshēng): Du học sinh\n3. 说话 (shuōhuà): Nói chuyện",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/listening-reel-hsk1-giao-tiep-ban-be-1798269585434.mp4"
+      ],
+      "status": "published",
+      "sourceKey": "listening-hsk1-giao-tiep-ban-be",
+      "aiQualityScore": 9,
+      "aiReviewNotes": "Reels Luyện nghe 30s HSK 1 (15.5s • 9 câu • 0ms sync + sóng âm thật)",
+      "metadata": {
+        "durationSec": 15.517982,
+        "hskLevel": 1,
+        "themeTag": "Giao tiếp bạn bè",
+        "phraseCount": 9,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7723508695010658305",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7723508695010658305",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_my43amod_5216e4",
+      "createdAt": "2026-12-26T07:20:09.037Z",
+      "updatedAt": "2026-12-26T07:20:51.988Z",
+      "publishedAt": "2026-12-26T07:20:51.988Z",
+      "facebookPostId": "1172210592394901",
+      "facebookPermalink": "https://www.facebook.com/reel/1172210592394901/"
+    },
+    {
       "format": "story-reel",
       "mediaType": "reel",
       "title": "Thám Tử Gấu Trúc Phá Án: Vụ Mất Tích Của Miếng Bánh Ngọt Cuối Cùng!",
@@ -6364,7 +6402,8 @@
     "2026-12-22#autopilot:s09-1917": "fp_mxyopueg_8f80e6",
     "2026-12-25#autopilot:manual-evening-motivation-reel": "fp_my32r6mn_b3fa7e",
     "2026-12-25#autopilot:s06-1447": "fp_my34vq5p_6b0216",
-    "2026-12-25#autopilot:s07-1617": "fp_my37wc2j_09e865"
+    "2026-12-25#autopilot:s07-1617": "fp_my37wc2j_09e865",
+    "2026-12-26#autopilot:s02-0817": "fp_my43amod_5216e4"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
