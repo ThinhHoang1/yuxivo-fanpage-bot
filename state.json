@@ -3,6 +3,49 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "story-reel",
+      "mediaType": "reel",
+      "title": "Khi Chuyên Gia Thời Tiết Gấu Trúc Gặp Hạn",
+      "caption": "Đừng tin vào dự báo thời tiết, hãy tin vào... chiếc ô của bạn! 🌧️🐼\n\n'Thiên linh linh, địa linh linh', sao app báo nắng mà người Gấu lại thành 'chuột lột' thế này? 🤡 Cùng nghe Podcast Gấu & Vịt hôm nay để xem 'chuyên gia' Yuxivo đã 'gặp hạn' như thế nào nhé!\n\n💡 Từ vựng 'bỏ túi' từ Podcast:\n- 天气预报 (Tiānqì yùbào): Dự báo thời tiết\n- 落汤鸡 (Luòtāngjī): Ướt như chuột lột (thành ngữ cực hay!)\n\nCác bạn thuộc team 'tin vào app' hay team 'tin vào linh cảm'? Comment cho Gấu và Vịt biết với nhé! 👇\n\n#Yuxivo #HocTiengTrung #PodcastTiengTrung #LuyenNgheTiengTrung #TiengTrungGiaoTiep",
+      "firstComment": "3 cụm từ 'chữa thẹn' cực hay trong tập này:\n1. 天气预报 (tiānqì yùbào): Dự báo thời tiết.\n2. 开玩笑 (kāi wánxiào): Nói đùa, tấu hài.\n3. 睁眼说瞎话 (zhēngyǎn shuō xiāhuà): Mở mắt nói điêu/nói dối không chớp mắt (thành ngữ rất hay dùng để trêu bạn bè).",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/story-podcast-podcast-gau-vit-1798300009336.mp4"
+      ],
+      "status": "published",
+      "sourceKey": "story-khi-chuyen-gia-thoi-tiet-gau-tru",
+      "aiQualityScore": 8.5,
+      "aiReviewNotes": "Podcast Gấu & Vịt (41.6s • 15 lượt thoại • 2 giọng Nam/Nữ • Studio sạch)",
+      "metadata": {
+        "durationSec": 41.635102,
+        "hskLevel": 2,
+        "genre": "Podcast Gấu & Vịt",
+        "narrator": "female",
+        "bgCategory": "asmr",
+        "bgSource": "yuxivo-panda-duck-studio",
+        "lineCount": 15,
+        "angleId": "weather-forecast-betrayal",
+        "storyFormat": "role-reversal",
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7723639903346657300",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7723639903346657300",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_my4lfcdu_b3318a",
+      "createdAt": "2026-12-26T15:47:42.066Z",
+      "updatedAt": "2026-12-26T15:48:37.745Z",
+      "publishedAt": "2026-12-26T15:48:37.744Z",
+      "facebookPostId": "29189445334089984",
+      "facebookPermalink": "https://www.facebook.com/reel/29189445334089984/"
+    },
+    {
       "format": "reflex-reel",
       "mediaType": "reel",
       "title": "Thử thách phản xạ 3s: Bật ngay 3 câu cực đời thường!",
@@ -6535,7 +6578,8 @@
     "2026-12-26#autopilot:s03-0947": "fp_my475mfg_52701b",
     "2026-12-26#autopilot:s04-1147": "fp_my4bw0gh_2760ab",
     "2026-12-26#autopilot:s05-1317": "fp_my4g6kwe_0e1a69",
-    "2026-12-26#autopilot:s06-1447": "fp_my4in685_5f978d"
+    "2026-12-26#autopilot:s06-1447": "fp_my4in685_5f978d",
+    "2026-12-26#autopilot:s07-1617": "fp_my4lfcdu_b3318a"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
