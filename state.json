@@ -5,6 +5,37 @@
     {
       "format": "native-reel",
       "mediaType": "reel",
+      "title": "4 Câu Giao Tiếp Tiếng Trung Chuẩn Bản Xứ Không Có Trong Sách",
+      "caption": "Học tiếng Trung bao lâu nhưng nói chuyện với người bản xứ vẫn thấy 'sai sai'? 😳 Xem ngay video này để biết 4 thay đổi nhỏ giúp bạn giao tiếp tự nhiên chuẩn người bản địa nhé!\n\n👉 Bạn hay dùng câu nào nhất? Comment cho Yuxivo biết nha!\n#Yuxivo #TiengTrungGiaoTiep #HocTiengTrung",
+      "firstComment": "Cụm '多大点事儿' (Duō dà diǎn shìr) trong khẩu ngữ người Trung rất hay dùng để xua tay ý bảo 'Chuyện nhỏ như con muỗi, chấp nhặt làm gì!'. Âm uốn lưỡi '儿' (r) giúp câu nói trở nên cực kỳ thân mật, đời thường đó nhé!",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/native_reel_1798284022760_4-cau-giao-tiep-tieng-trung-ch.mp4"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.4,
+      "aiReviewNotes": "Sách giáo khoa vs Bản xứ (4 cặp câu • 13.7s • 2 giọng + SFX)",
+      "metadata": {
+        "durationSec": 13.69755,
+        "hskLevel": 2,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": false,
+            "error": "TikTok init upload (draft) lỗi [spam_risk_too_many_pending_share]: spam_risk_too_many_pending_share"
+          }
+        ]
+      },
+      "id": "fp_my4bw0gh_2760ab",
+      "createdAt": "2026-12-26T11:20:43.601Z",
+      "updatedAt": "2026-12-26T11:21:10.323Z",
+      "publishedAt": "2026-12-26T11:21:10.323Z",
+      "facebookPostId": "1491097899895614",
+      "facebookPermalink": "https://www.facebook.com/reel/1491097899895614/"
+    },
+    {
+      "format": "native-reel",
+      "mediaType": "reel",
       "title": "4 cách đổi từ 'Sách vở' sang 'Đời thực' cực chất",
       "caption": "Bạn đã bao giờ thấy người Trung Quốc nói khác hẳn sách giáo khoa chưa? 😲 Xem ngay 4 câu này để không bị 'lộ' là người mới học nhé! Đảm bảo dùng là ghi điểm tự nhiên ngay lập tức! 👇\n\nBạn thích cách nói nào nhất trong 4 câu trên? Comment cho Yuxivo biết nhé!\n#Yuxivo #TiengTrungGiaoTiep #HocTiengTrung",
       "firstComment": "Cụm '怎么卖' (zěnme mài) không phải hỏi về cách thức bán đâu, mà là cách hỏi giá cực kỳ 'vibe' bản xứ tại các sạp hàng hay chợ đó các bạn ơi!",
@@ -6439,7 +6470,8 @@
     "2026-12-25#autopilot:s06-1447": "fp_my34vq5p_6b0216",
     "2026-12-25#autopilot:s07-1617": "fp_my37wc2j_09e865",
     "2026-12-26#autopilot:s02-0817": "fp_my43amod_5216e4",
-    "2026-12-26#autopilot:s03-0947": "fp_my475mfg_52701b"
+    "2026-12-26#autopilot:s03-0947": "fp_my475mfg_52701b",
+    "2026-12-26#autopilot:s04-1147": "fp_my4bw0gh_2760ab"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
