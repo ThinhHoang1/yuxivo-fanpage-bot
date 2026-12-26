@@ -3,6 +3,41 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "reflex-reel",
+      "mediaType": "reel",
+      "title": "Thử thách phản xạ 3s: Bật ngay 3 câu cực đời thường!",
+      "caption": "Chỉ 3 giây để bật ra đáp án, bạn có tự tin mình làm được không? Thử ngay để kiểm tra tốc độ phản xạ tiếng Trung của mình nhé! 🔥🔥\n\nBạn đúng được bao nhiêu câu? Comment điểm số của mình xuống dưới nào! 👇\n#Yuxivo #PhanXaTiengTrung #HocTiengTrung",
+      "firstComment": "Khi muốn hỏi ý kiến ai đó, bạn có thể dùng mẫu câu: 你觉得怎么样？(Nǐ juéde zěnmeyàng? - Bạn thấy thế nào?)",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/reflex_reel_1798295353691_thu-thach-phan-xa-3s-bat-ngay-.mp4"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.4,
+      "aiReviewNotes": "Thử thách phản xạ 3 giây (3 tình huống • 19.2s • tick + DING + 2 giọng)",
+      "metadata": {
+        "durationSec": 19.214876999999998,
+        "hskLevel": 1,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7723619965496068148",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7723619965496068148",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_my4in685_5f978d",
+      "createdAt": "2026-12-26T14:29:48.484Z",
+      "updatedAt": "2026-12-26T14:30:28.779Z",
+      "publishedAt": "2026-12-26T14:30:28.779Z",
+      "facebookPostId": "1531594002239466",
+      "facebookPermalink": "https://www.facebook.com/reel/1531594002239466/"
+    },
+    {
       "format": "hanzi-story",
       "mediaType": "photo",
       "title": "Bí Kíp Nhớ Nhanh 3 Chữ Hán Hành Động",
@@ -6499,7 +6534,8 @@
     "2026-12-26#autopilot:s02-0817": "fp_my43amod_5216e4",
     "2026-12-26#autopilot:s03-0947": "fp_my475mfg_52701b",
     "2026-12-26#autopilot:s04-1147": "fp_my4bw0gh_2760ab",
-    "2026-12-26#autopilot:s05-1317": "fp_my4g6kwe_0e1a69"
+    "2026-12-26#autopilot:s05-1317": "fp_my4g6kwe_0e1a69",
+    "2026-12-26#autopilot:s06-1447": "fp_my4in685_5f978d"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
