@@ -5,6 +5,41 @@
     {
       "format": "native-reel",
       "mediaType": "reel",
+      "title": "4 câu giao tiếp \"thoát mác\" người mới học cực hiệu quả",
+      "caption": "Học tiếng Trung bao lâu mà vẫn bị chê nói 'như robot'? 🤖\nLưu ngay 4 cách đổi 'Sách vở' sang 'Đời thực' cực chất này để nói chuyện tự nhiên như người bản xứ nhé! 🇨🇳\nBạn hay dùng câu nào nhất trong 4 câu này? Comment cho Yuxivo biết nha! 👇\n#Yuxivo #TiengTrungGiaoTiep #HocTiengTrung",
+      "firstComment": "Người Trung rất ít khi dùng 'Duìbuqǐ' cho những lỗi nhỏ hằng ngày, thay vào đó 'Bù hǎoyìsi' nghe sẽ tinh tế và giống người bản địa hơn rất nhiều đó!",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/native_reel_1798371026086_4-cau-giao-tiep-thoat-mac-nguo.mp4"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.4,
+      "aiReviewNotes": "Sách giáo khoa vs Bản xứ (4 cặp câu • 12.0s • 2 giọng + SFX)",
+      "metadata": {
+        "durationSec": 12,
+        "hskLevel": 2,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7723944848856827924",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7723944848856827924",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_my5rontr_8a1ea1",
+      "createdAt": "2026-12-27T11:30:40.671Z",
+      "updatedAt": "2026-12-27T11:31:15.145Z",
+      "publishedAt": "2026-12-27T11:31:15.145Z",
+      "facebookPostId": "1664646081553754",
+      "facebookPermalink": "https://www.facebook.com/reel/1664646081553754/"
+    },
+    {
+      "format": "native-reel",
+      "mediaType": "reel",
       "title": "Bỏ túi 4 cách nói tiếng Trung cực 'đời' thay cho sách giáo khoa",
       "caption": "Học 10 năm sách giáo khoa chưa chắc đã biết 4 cách nói 'thuần' Trung này đâu! 😱\n\nNgười bản xứ nói nhanh, gọn và cực kỳ tự nhiên. Xem ngay để không bị 'lộ' là lính mới nhé! 👇\n\nBạn hay dùng câu nào nhất trong 4 câu này? Comment cho Yuxivo biết nha!\n#Yuxivo #TiengTrungGiaoTiep #HocTiengTrung",
       "firstComment": "Điểm đắt giá nhất là trợ từ '呗' (bei) ở câu cuối. Thêm từ này vào cuối câu cầu khiến sẽ làm yêu cầu của bạn nghe nhẹ nhàng, giống như đang làm nũng hoặc thân thiện với bạn bè hơn rất nhiều đó!",
@@ -6654,7 +6689,8 @@
     "2026-12-26#autopilot:s06-1447": "fp_my4in685_5f978d",
     "2026-12-26#autopilot:s07-1617": "fp_my4lfcdu_b3318a",
     "2026-12-27#autopilot:s02-0817": "fp_my5iof28_504827",
-    "2026-12-27#autopilot:s03-0947": "fp_my5ndl45_bb1a52"
+    "2026-12-27#autopilot:s03-0947": "fp_my5ndl45_bb1a52",
+    "2026-12-27#autopilot:s04-1147": "fp_my5rontr_8a1ea1"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
