@@ -3,6 +3,33 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "hanzi-story",
+      "mediaType": "photo",
+      "title": "Mẹo Nhớ 3 Chữ Hán HSK 1-2 Siêu Tốc Qua Chiết Tự",
+      "caption": "Học chữ Hán không hề khó nếu bạn biết cách chiết tự! Cùng Yuxivo ghi nhớ ngay 3 chữ Hán HSK 1–2 cực quen thuộc nhé:\n\n1. 看 (kàn): 手 (Tay) + 目 (Mắt) ➔ Che tay lên mắt để NHÌN.\n2. 休 (xiū): 亻 (Người) + 木 (Cây) ➔ Người tựa gốc cây NGHỈ NGƠI.\n3. 泪 (lèi): 氵 (Nước) + 目 (Mắt) ➔ Nước từ mắt chảy ra là NƯỚC MẮT.\n\n👉 Đừng quên LƯU bài viết và BÌNH LUẬN câu ghép của bạn bên dưới nhé!\n\n#Yuxivo #ChietTuChuHan #HocTiengTrung",
+      "firstComment": "Gợi ý 3 từ ghép ứng dụng cực hay với 3 chữ trên nè cả nhà:\n1. 看书 (kàn shū): Đọc sách\n2. 休息 (xiū xi): Nghỉ ngơi\n3. 流泪 (liú lèi): Chảy nước mắt",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/hanzi_1798378219330_meo-nho-3-chu-han-hsk-1-2-sieu-t.png"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.3,
+      "aiReviewNotes": "Chiết tự 3 chữ Hán (看, 休, 泪) • Vector HTML/CSS 0 nhãn AI",
+      "metadata": {
+        "chars": [
+          "看",
+          "休",
+          "泪"
+        ],
+        "hskLevel": 1
+      },
+      "id": "fp_my5vypca_fe11ca",
+      "createdAt": "2026-12-27T13:30:27.658Z",
+      "updatedAt": "2026-12-27T13:30:31.731Z",
+      "publishedAt": "2026-12-27T13:30:31.731Z",
+      "facebookPostId": "1580204405168393_122109992841581128",
+      "facebookPermalink": "https://www.facebook.com/1580204405168393_122109992841581128"
+    },
+    {
       "format": "native-reel",
       "mediaType": "reel",
       "title": "4 câu giao tiếp \"thoát mác\" người mới học cực hiệu quả",
@@ -6690,7 +6717,8 @@
     "2026-12-26#autopilot:s07-1617": "fp_my4lfcdu_b3318a",
     "2026-12-27#autopilot:s02-0817": "fp_my5iof28_504827",
     "2026-12-27#autopilot:s03-0947": "fp_my5ndl45_bb1a52",
-    "2026-12-27#autopilot:s04-1147": "fp_my5rontr_8a1ea1"
+    "2026-12-27#autopilot:s04-1147": "fp_my5rontr_8a1ea1",
+    "2026-12-27#autopilot:s05-1317": "fp_my5vypca_fe11ca"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
