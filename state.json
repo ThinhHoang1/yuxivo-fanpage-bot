@@ -3,6 +3,41 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "reflex-reel",
+      "mediaType": "reel",
+      "title": "Thử thách phản xạ 3s: 3 câu giao tiếp siêu dùng mỗi ngày!",
+      "caption": "🔥 Đã bao lâu bạn chưa luyện phản xạ tiếng Trung? Thử ngay 3 câu cực ngắn này xem bật ra kịp trong 3 giây không nhé!\nComment ngay số điểm bạn đạt được (1/3, 2/3 hay 3/3) cho Yuxivo biết nào! 👇\n#Yuxivo #PhanXaTiengTrung #HocTiengTrung",
+      "firstComment": "💡 Bổ sung thêm mẫu câu siêu hay dùng: \"Đợi tôi 5 phút nhé!\" -> 等我五分钟吧！(Děng wǒ wǔ fēnzhōng ba!). Lưu lại dùng ngay nhé cả nhà!",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/reflex_reel_1798383069841_thu-thach-phan-xa-3s-3-cau-gia.mp4"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.4,
+      "aiReviewNotes": "Thử thách phản xạ 3 giây (3 tình huống • 18.5s • tick + DING + 2 giọng)",
+      "metadata": {
+        "durationSec": 18.495713999999996,
+        "hskLevel": 1,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7723996335380252690",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7723996335380252690",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_my5yv9vh_8aeeb7",
+      "createdAt": "2026-12-27T14:51:46.493Z",
+      "updatedAt": "2026-12-27T14:52:29.515Z",
+      "publishedAt": "2026-12-27T14:52:29.515Z",
+      "facebookPostId": "1191465966682272",
+      "facebookPermalink": "https://www.facebook.com/reel/1191465966682272/"
+    },
+    {
       "format": "hanzi-story",
       "mediaType": "photo",
       "title": "Mẹo Nhớ 3 Chữ Hán HSK 1-2 Siêu Tốc Qua Chiết Tự",
@@ -6718,7 +6753,8 @@
     "2026-12-27#autopilot:s02-0817": "fp_my5iof28_504827",
     "2026-12-27#autopilot:s03-0947": "fp_my5ndl45_bb1a52",
     "2026-12-27#autopilot:s04-1147": "fp_my5rontr_8a1ea1",
-    "2026-12-27#autopilot:s05-1317": "fp_my5vypca_fe11ca"
+    "2026-12-27#autopilot:s05-1317": "fp_my5vypca_fe11ca",
+    "2026-12-27#autopilot:s06-1447": "fp_my5yv9vh_8aeeb7"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
