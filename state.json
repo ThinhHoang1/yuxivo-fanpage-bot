@@ -3,6 +3,49 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "story-reel",
+      "mediaType": "reel",
+      "title": "Cú lừa 50% ở chợ đêm của Vịt Trắng",
+      "caption": "Tưởng trả giá 50% là 'out trình', ai dè gặp ngay 'ông chủ' Gấu Trúc cao tay! 🐼\n\nVịt Trắng nhà mình hùng hổ đi chợ đêm định khoe tài mặc cả, kết quả bị Gấu Trúc 'thao túng tâm lý' đến mức không giảm được đồng nào còn rinh luôn combo 2 món trong sự ngơ ngác. 🤣\n\nCác bạn đã bao giờ rơi vào cảnh 'mua càng nhiều càng lỗ' như Vịt chưa? Cùng 'bỏ túi' ngay bí kíp mặc cả (và cách tránh bị chốt đơn ngược) trong tập Podcast hôm nay nhé! 🎧\n\n#Yuxivo #PodcastTiengTrung #LuyenNgheTiengTrung #HocTiengTrung #GauTrucVitTrang",
+      "firstComment": "3 từ vựng 'vàng' để đi chợ không bị hớ:\n1. 杀价 (shājià): Trả giá/Mặc cả cực gắt.\n2. 亏本 (kuīběn): Lỗ vốn (từ cửa miệng của các chủ shop).\n3. 套路 (tàolù): Chiêu trò/Cái bẫy (nghĩa bóng).",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/story-podcast-podcast-gau-vit-1798388338139.mp4"
+      ],
+      "status": "published",
+      "sourceKey": "story-cu-lua-50-o-cho-em-cua-vit-trang",
+      "aiQualityScore": 8.5,
+      "aiReviewNotes": "Podcast Gấu & Vịt (41.1s • 15 lượt thoại • 2 giọng Nam/Nữ • Studio sạch)",
+      "metadata": {
+        "durationSec": 41.112449,
+        "hskLevel": 2,
+        "genre": "Podcast Gấu & Vịt",
+        "narrator": "male",
+        "bgCategory": "gameplay",
+        "bgSource": "yuxivo-panda-duck-studio",
+        "lineCount": 15,
+        "angleId": "night-market-bargain",
+        "storyFormat": "roleplay",
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7724019127664330804",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7724019127664330804",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_my620b1f_f351df",
+      "createdAt": "2026-12-27T16:19:40.131Z",
+      "updatedAt": "2026-12-27T16:20:35.770Z",
+      "publishedAt": "2026-12-27T16:20:35.770Z",
+      "facebookPostId": "2334875053744382",
+      "facebookPermalink": "https://www.facebook.com/reel/2334875053744382/"
+    },
+    {
       "format": "reflex-reel",
       "mediaType": "reel",
       "title": "Thử thách phản xạ 3s: 3 câu giao tiếp siêu dùng mỗi ngày!",
@@ -6754,7 +6797,8 @@
     "2026-12-27#autopilot:s03-0947": "fp_my5ndl45_bb1a52",
     "2026-12-27#autopilot:s04-1147": "fp_my5rontr_8a1ea1",
     "2026-12-27#autopilot:s05-1317": "fp_my5vypca_fe11ca",
-    "2026-12-27#autopilot:s06-1447": "fp_my5yv9vh_8aeeb7"
+    "2026-12-27#autopilot:s06-1447": "fp_my5yv9vh_8aeeb7",
+    "2026-12-27#autopilot:s07-1617": "fp_my620b1f_f351df"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
