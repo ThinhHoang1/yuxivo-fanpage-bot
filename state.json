@@ -3,6 +3,41 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "native-reel",
+      "mediaType": "reel",
+      "title": "4 câu nói giúp bạn 'lên trình' tiếng Trung mượt như dân bản địa",
+      "caption": "Học mãi vẫn dễ bị nhận ra là 'người mới' vì nói chuẩn sách vở quá? 🤔\nXem hết clip để bỏ túi 4 câu cửa miệng siêu tự nhiên của dân bản xứ nhé, câu cuối nghe là muốn cầm đũa liền!\n👉 Comment câu bạn thấy tâm đắc và hay dùng nhất bên dưới nha!\n#Yuxivo #TiengTrungGiaoTiep #HocTiengTrung",
+      "firstComment": "Mẹo khẩu ngữ cực đắt giá: Chữ '干' (gàn) trong '干饭' (gànfàn) đọc thanh 4 mang nghĩa là 'chén, chiến đấu hết mình' với đồ ăn chứ không phải nghĩa 'khô' (gān) đâu nhé! Trên phim hay Douyin, người Trung còn hay tự nhận mình là '干饭人' (người hệ tâm linh ăn uống) nghe siêu vui tai luôn!",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/native_reel_1798453517828_4-cau-noi-giup-ban-len-trinh-t.mp4"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.4,
+      "aiReviewNotes": "Sách giáo khoa vs Bản xứ (4 cặp câu • 13.6s • 2 giọng + SFX)",
+      "metadata": {
+        "durationSec": 13.645667999999997,
+        "hskLevel": 2,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7724298833420847124",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7724298833420847124",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_my74szdh_b0e1de",
+      "createdAt": "2026-12-28T10:25:43.445Z",
+      "updatedAt": "2026-12-28T10:26:22.418Z",
+      "publishedAt": "2026-12-28T10:26:22.418Z",
+      "facebookPostId": "1182156991234534",
+      "facebookPermalink": "https://www.facebook.com/reel/1182156991234534/"
+    },
+    {
       "format": "listening-reel",
       "mediaType": "reel",
       "title": "Thói quen học tiếng Trung buổi tối của mình",
@@ -6837,7 +6872,8 @@
     "2026-12-27#autopilot:s05-1317": "fp_my5vypca_fe11ca",
     "2026-12-27#autopilot:s06-1447": "fp_my5yv9vh_8aeeb7",
     "2026-12-27#autopilot:s07-1617": "fp_my620b1f_f351df",
-    "2026-12-28#autopilot:s02-0817": "fp_my6zz9a6_d0e01e"
+    "2026-12-28#autopilot:s02-0817": "fp_my6zz9a6_d0e01e",
+    "2026-12-28#autopilot:s03-0947": "fp_my74szdh_b0e1de"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
