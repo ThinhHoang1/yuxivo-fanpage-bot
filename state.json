@@ -3,6 +3,33 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "hanzi-story",
+      "mediaType": "photo",
+      "title": "Bí Kíp 'Bẻ Khóa' 3 Chữ Hán HSK 1-2 Siêu Nhanh",
+      "caption": "Học chữ Hán không khó nếu bạn biết cách \"chẻ\" chữ! 💡\n\nCùng Yuxivo khám phá 3 chữ Hán HSK 1-2 siêu dễ nhớ qua hình ảnh chiết tự cực trực quan:\n1. 男 (nán): Nam giới - Sức lực trên đồng ruộng.\n2. 众 (zhòng): Đám đông - Ba người tụ lại thành quần chúng.\n3. 安 (ān): Bình an - Phụ nữ ở trong nhà thì yên ổn.\n\n👇 Lưu lại ngay để ôn tập và comment chữ Hán bạn muốn Yuxivo giải mã tiếp theo nhé!\n\n#Yuxivo #ChietTuChuHan #HocTiengTrung #TiengTrungGiaoTiep #TuVungTiengTrung",
+      "firstComment": "Ứng dụng ngay 3 từ ghép cực hay nè:\n1. 男生 (nánshēng): Nam sinh\n2. 观众 (guānzhòng): Khán giả\n3. 安全 (ānquán): An toàn",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/hanzi_1798476828111_bi-kip-be-khoa-3-chu-han-hsk-1-2.png"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.3,
+      "aiReviewNotes": "Chiết tự 3 chữ Hán (男, 众, 安) • Vector HTML/CSS 0 nhãn AI",
+      "metadata": {
+        "chars": [
+          "男",
+          "众",
+          "安"
+        ],
+        "hskLevel": 1
+      },
+      "id": "fp_my7iobhe_a990f9",
+      "createdAt": "2026-12-28T16:54:00.482Z",
+      "updatedAt": "2026-12-28T16:54:04.541Z",
+      "publishedAt": "2026-12-28T16:54:04.541Z",
+      "facebookPostId": "1580204405168393_122110493127581128",
+      "facebookPermalink": "https://www.facebook.com/1580204405168393_122110493127581128"
+    },
+    {
       "format": "native-reel",
       "mediaType": "reel",
       "title": "4 cách nói \"chuẩn đét\" dân bản xứ hay dùng (HSK 1-3)",
@@ -6909,7 +6936,8 @@
     "2026-12-27#autopilot:s07-1617": "fp_my620b1f_f351df",
     "2026-12-28#autopilot:s02-0817": "fp_my6zz9a6_d0e01e",
     "2026-12-28#autopilot:s03-0947": "fp_my74szdh_b0e1de",
-    "2026-12-28#autopilot:s04-1147": "fp_my7bz7qd_b0d9e1"
+    "2026-12-28#autopilot:s04-1147": "fp_my7bz7qd_b0d9e1",
+    "2026-12-28#autopilot:s05-1317": "fp_my7iobhe_a990f9"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
