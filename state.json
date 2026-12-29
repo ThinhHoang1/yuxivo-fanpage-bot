@@ -3,6 +3,44 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "listening-reel",
+      "mediaType": "reel",
+      "title": "Luyện nghe HSK 1: Bữa trưa vui vẻ cùng bạn bè",
+      "caption": "🍱 Cùng Gấu Yuxivo đi 'ăn mòn' quán quen và luyện nghe HSK 1 cực chill! 🐼\n\nChỉ 30s mỗi ngày là đủ để 'nâng cấp' đôi tai rồi. Hôm nay Gấu mời cả nhà nghe lỏm câu chuyện bữa trưa của tụi mình nhé. Bạn nghe và hiểu được bao nhiêu % nội dung rồi?\n\n🔥 Thử thách: Ai nghe được món Gấu định ăn là gì thì comment ngay bên dưới để nhận 'ting ting' lời khen từ Yuxivo nha! 👇\n\n✨ Đừng quên nhấn Lưu để luyện nghe mỗi khi rảnh rỗi nhé! #Yuxivo #LuyenNgheTiengTrung #HSK1 #TiengTrungGiaoTiep #HocTiengTrung",
+      "firstComment": "Ghi chú từ vựng HSK 1 cho bạn:\n1. 饭馆 (fànguǎn): Nhà hàng / quán ăn.\n2. 意思 (yìsi): Ý nghĩa (很有意思: rất thú vị).\n3. 认识 (rènshi): Quen biết.",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/listening-reel-hsk1-quan-an-ban-be-1798532597632.mp4"
+      ],
+      "status": "published",
+      "sourceKey": "listening-hsk1-quan-an-ban-be",
+      "aiQualityScore": 9,
+      "aiReviewNotes": "Reels Luyện nghe 30s HSK 1 (17.7s • 10 câu • 0ms sync + sóng âm thật)",
+      "metadata": {
+        "durationSec": 17.67102,
+        "hskLevel": 1,
+        "themeTag": "Quán ăn & Bạn bè",
+        "phraseCount": 10,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7724638801955686420",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7724638801955686420",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_my8fw8ml_8389dc",
+      "createdAt": "2026-12-29T08:23:57.357Z",
+      "updatedAt": "2026-12-29T08:24:36.995Z",
+      "publishedAt": "2026-12-29T08:24:36.995Z",
+      "facebookPostId": "1782357606195754",
+      "facebookPermalink": "https://www.facebook.com/reel/1782357606195754/"
+    },
+    {
       "format": "hanzi-story",
       "mediaType": "photo",
       "title": "Bí Kíp 'Bẻ Khóa' 3 Chữ Hán HSK 1-2 Siêu Nhanh",
@@ -6937,7 +6975,8 @@
     "2026-12-28#autopilot:s02-0817": "fp_my6zz9a6_d0e01e",
     "2026-12-28#autopilot:s03-0947": "fp_my74szdh_b0e1de",
     "2026-12-28#autopilot:s04-1147": "fp_my7bz7qd_b0d9e1",
-    "2026-12-28#autopilot:s05-1317": "fp_my7iobhe_a990f9"
+    "2026-12-28#autopilot:s05-1317": "fp_my7iobhe_a990f9",
+    "2026-12-29#autopilot:s02-0817": "fp_my8fw8ml_8389dc"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
