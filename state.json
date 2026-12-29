@@ -3,6 +3,33 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "hanzi-story",
+      "mediaType": "photo",
+      "title": "Bí Kíp Chiết Tự Nhớ Nhanh 3 Chữ Hán HSK 1-2",
+      "caption": "🔥 NHỚ CHỮ HÁN SIÊU TỐC QUA CHIẾT TỰ (HSK 1-2) 🔥\n\nHọc từ vựng qua chiết tự giúp bạn nhớ lâu và hiểu rõ bản chất từng chữ Hán:\n\n1. 男 (nán): 男 = 田 (Ruộng) + 力 (Sức) ➔ Người dùng sức làm ruộng là Đàn ông.\n2. 尖 (jiān): 尖 = 小 (Nhỏ) + 大 (To) ➔ Đầu nhỏ thân to chính là Nhọn.\n3. 休 (xiū): 休 = 亻 (Người) + 木 (Cây) ➔ Người dựa vào cây là Nghỉ ngơi.\n\n👉 Đừng quên LƯU BÀI và COMMENT chữ Hán bạn muốn Yuxivo chiết tự tiếp theo nhé!\n\n#Yuxivo #ChietTuChuHan #HocTiengTrung #TuVungHSK",
+      "firstComment": "💡 Gợi ý 3 từ ghép ứng dụng cực hay:\n1. 男人 (nánrén): Đàn ông / Nam giới\n2. 尖锐 (jiānruì): Sắc nhọn / Sắc bén\n3. 休息 (xiūxi): Nghỉ ngơi\n\nCùng thả tim và lưu bài lại học mỗi ngày cùng Yuxivo nhé! ❤️",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/hanzi_1798557025345_bi-kip-chiet-tu-nho-nhanh-3-chu-.png"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.3,
+      "aiReviewNotes": "Chiết tự 3 chữ Hán (男, 尖, 休) • Vector HTML/CSS 0 nhãn AI",
+      "metadata": {
+        "chars": [
+          "男",
+          "尖",
+          "休"
+        ],
+        "hskLevel": 1
+      },
+      "id": "fp_my8uf5pt_5025a6",
+      "createdAt": "2026-12-29T15:10:34.673Z",
+      "updatedAt": "2026-12-29T15:10:37.951Z",
+      "publishedAt": "2026-12-29T15:10:37.951Z",
+      "facebookPostId": "1580204405168393_122110808385581128",
+      "facebookPermalink": "https://www.facebook.com/1580204405168393_122110808385581128"
+    },
+    {
       "format": "native-reel",
       "mediaType": "reel",
       "title": "Thoát mác 'mọt sách' với 4 cách nói tiếng Trung cực đời",
@@ -7048,7 +7075,8 @@
     "2026-12-28#autopilot:s05-1317": "fp_my7iobhe_a990f9",
     "2026-12-29#autopilot:s02-0817": "fp_my8fw8ml_8389dc",
     "2026-12-29#autopilot:s03-0947": "fp_my8jf608_82bfb4",
-    "2026-12-29#autopilot:s04-1147": "fp_my8q5699_81d9ef"
+    "2026-12-29#autopilot:s04-1147": "fp_my8q5699_81d9ef",
+    "2026-12-29#autopilot:s05-1317": "fp_my8uf5pt_5025a6"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
