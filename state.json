@@ -3,6 +3,41 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "reflex-reel",
+      "mediaType": "reel",
+      "title": "Thử thách phản xạ 3s: 3 câu \"cứu cánh\" khi ra ngoài!",
+      "caption": "Bạn có tự tin giao tiếp khi ra ngoài không? Thử ngay 3 câu này xem bạn đạt mấy điểm nhé! Đừng quên lưu lại để dùng khi cần! 🚀\n\nBạn đúng được mấy câu? Comment cho Yuxivo biết nhé! 👇\n\n#Yuxivo #PhanXaTiengTrung #HocTiengTrung",
+      "firstComment": "Muốn hỏi nhà vệ sinh ở đâu, bạn nói: '请问，洗手间在哪儿？' (Qǐngwèn, xǐshǒujiān zài nǎr?) - Cực kỳ quan trọng khi đi du lịch đó!",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/reflex_reel_1798560040916_thu-thach-phan-xa-3s-3-cau-cuu.mp4"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.4,
+      "aiReviewNotes": "Thử thách phản xạ 3 giây (3 tình huống • 24.3s • tick + DING + 2 giọng)",
+      "metadata": {
+        "durationSec": 24.264647999999994,
+        "hskLevel": 2,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7724756785550280724",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7724756785550280724",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_my8w8cmi_660449",
+      "createdAt": "2026-12-29T16:01:16.266Z",
+      "updatedAt": "2026-12-29T16:02:03.070Z",
+      "publishedAt": "2026-12-29T16:02:03.070Z",
+      "facebookPostId": "1726645989013794",
+      "facebookPermalink": "https://www.facebook.com/reel/1726645989013794/"
+    },
+    {
       "format": "hanzi-story",
       "mediaType": "photo",
       "title": "Bí Kíp Chiết Tự Nhớ Nhanh 3 Chữ Hán HSK 1-2",
@@ -7076,7 +7111,8 @@
     "2026-12-29#autopilot:s02-0817": "fp_my8fw8ml_8389dc",
     "2026-12-29#autopilot:s03-0947": "fp_my8jf608_82bfb4",
     "2026-12-29#autopilot:s04-1147": "fp_my8q5699_81d9ef",
-    "2026-12-29#autopilot:s05-1317": "fp_my8uf5pt_5025a6"
+    "2026-12-29#autopilot:s05-1317": "fp_my8uf5pt_5025a6",
+    "2026-12-29#autopilot:s06-1447": "fp_my8w8cmi_660449"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
