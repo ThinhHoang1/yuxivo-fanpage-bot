@@ -3,6 +3,44 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "listening-reel",
+      "mediaType": "reel",
+      "title": "Luyện nghe 30s HSK 1: Cùng mình học tiếng Trung nhé!",
+      "caption": "Thử thách 30s: Bạn có nghe kịp Gấu Yuxivo nói gì không? 🐼\n\nĐừng để HSK 1 làm khó bạn! Chỉ với 30s mỗi ngày cùng Gấu nhỏ, trình nghe của bạn sẽ 'up level' vù vù. 🎧 Nội dung hôm nay là những câu giao tiếp 'vỡ lòng' nhưng cực kỳ quan trọng đấy.\n\nBạn nghe được bao nhiêu % thông điệp từ Gấu? \n\n👇 Comment số câu bạn nghe rõ nhất xuống đây để Gấu Yuxivo tặng tim và check lỗi cho nha! Đừng quên lưu lại bài này để luyện nghe mỗi sáng nhé! ✨\n\n#Yuxivo #TiengTrungHSK1 #LuyenNgheTiengTrung #HocTiengTrung #GauYuxivo #ChineseLearning",
+      "firstComment": "Giải mã từ vựng 'đắt' trong bài:\n1. 有意思 (yǒu yìsi): Thú vị, hay.\n2. 一点儿 (yìdiǎnr): Một chút.\n3. 加油 (jiāyóu): Cố lên! (Từ này cực kỳ phổ biến để cổ vũ bạn bè đó).",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/listening-reel-hsk1-tam-su-hoc-tap-1798617453711.mp4"
+      ],
+      "status": "published",
+      "sourceKey": "listening-hsk1-tam-su-hoc-tap",
+      "aiQualityScore": 8.5,
+      "aiReviewNotes": "Reels Luyện nghe 30s HSK 1 (16.9s • 10 câu • 0ms sync + sóng âm thật)",
+      "metadata": {
+        "durationSec": 16.910181,
+        "hskLevel": 1,
+        "themeTag": "Tâm sự học tập",
+        "phraseCount": 10,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7725003209735014407",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7725003209735014407",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_my9ueykq_f6d77a",
+      "createdAt": "2026-12-30T07:58:11.594Z",
+      "updatedAt": "2026-12-30T07:58:55.051Z",
+      "publishedAt": "2026-12-30T07:58:55.051Z",
+      "facebookPostId": "1736848461239763",
+      "facebookPermalink": "https://www.facebook.com/reel/1736848461239763/"
+    },
+    {
       "format": "reflex-reel",
       "mediaType": "reel",
       "title": "Thử thách phản xạ 3s: 3 câu \"cứu cánh\" khi ra ngoài!",
@@ -7112,7 +7150,8 @@
     "2026-12-29#autopilot:s03-0947": "fp_my8jf608_82bfb4",
     "2026-12-29#autopilot:s04-1147": "fp_my8q5699_81d9ef",
     "2026-12-29#autopilot:s05-1317": "fp_my8uf5pt_5025a6",
-    "2026-12-29#autopilot:s06-1447": "fp_my8w8cmi_660449"
+    "2026-12-29#autopilot:s06-1447": "fp_my8w8cmi_660449",
+    "2026-12-30#autopilot:s02-0817": "fp_my9ueykq_f6d77a"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
