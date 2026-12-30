@@ -3,6 +3,33 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "hanzi-story",
+      "mediaType": "photo",
+      "title": "Bỏ Túi 3 Chữ Hán Siêu Dễ Nhớ Cùng Yuxivo",
+      "caption": "Hôm nay cùng Học Tiếng Trung cùng Yuxivo “bẻ khóa” ngay 3 chữ Hán HSK 1 cực kỳ quen thuộc: 好 (Tốt), 男 (Nam), 林 (Rừng). Chỉ cần nhìn hình dáng ghép lại là nhớ ngay nghĩa, không cần cặm cụi viết trăm lần!\n\n💡 Thả tim và lưu ngay bài viết để ôn tập mỗi ngày nhé các bạn ơi!\n💬 Bạn còn muốn chiết tự chữ nào nữa? Bình luận ngay bên dưới cho Yuxivo biết nhé!\n\n#Yuxivo #ChietTuChuHan #HocTiengTrung #TiengTrungGiaoTiep #Hsk1",
+      "firstComment": "Gợi ý từ ghép ứng dụng ngay nè:\n1. 好 (hǎo): 很好 (rất tốt), 好看 (đẹp/hay)\n2. 男 (nán): 男生 (con trai), 男人 (đàn ông)\n3. 林 (lín): 树林 (rừng cây), 森林 (rừng rậm)",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/hanzi_1798641079124_bo-tui-3-chu-han-sieu-de-nho-cun.png"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.3,
+      "aiReviewNotes": "Chiết tự 3 chữ Hán (好, 男, 林) • Vector HTML/CSS 0 nhãn AI",
+      "metadata": {
+        "chars": [
+          "好",
+          "男",
+          "林"
+        ],
+        "hskLevel": 1
+      },
+      "id": "fp_mya8gjxb_2ecdba",
+      "createdAt": "2026-12-30T14:31:20.543Z",
+      "updatedAt": "2026-12-30T14:31:24.587Z",
+      "publishedAt": "2026-12-30T14:31:24.587Z",
+      "facebookPostId": "1580204405168393_122111130675581128",
+      "facebookPermalink": "https://www.facebook.com/1580204405168393_122111130675581128"
+    },
+    {
       "format": "native-reel",
       "mediaType": "reel",
       "title": "Nói Tiếng Trung Tự Nhiên Với 4 Câu Khẩu Ngữ Đời Thường",
@@ -7223,7 +7250,8 @@
     "2026-12-29#autopilot:s06-1447": "fp_my8w8cmi_660449",
     "2026-12-30#autopilot:s02-0817": "fp_my9ueykq_f6d77a",
     "2026-12-30#autopilot:s03-0947": "fp_my9ym0bo_6a67a5",
-    "2026-12-30#autopilot:s04-1147": "fp_mya3w29e_b2aa75"
+    "2026-12-30#autopilot:s04-1147": "fp_mya3w29e_b2aa75",
+    "2026-12-30#autopilot:s05-1317": "fp_mya8gjxb_2ecdba"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
