@@ -3,6 +3,41 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "native-reel",
+      "mediaType": "reel",
+      "title": "Đổi Ngay 4 Câu Tiếng Trung Sách Vở Sang Chuẩn Bản Xứ",
+      "caption": "Học tiếng Trung bao lâu nhưng nói câu nào ra người bản xứ cũng biết ngay là... mới học? Xem ngay video để sửa 4 câu quen thuộc này nhé!\nBạn hay dùng câu nào nhất trong số 4 câu trên? Comment cho Yuxivo biết nha!\n#Yuxivo #TiengTrungGiaoTiep #HocTiengTrung",
+      "firstComment": "Điểm khẩu ngữ đắt giá: Người Trung khi khen đồ ăn ngon ngoài đời rất ít khi dùng '好吃', họ cực kỳ hay dùng từ '香' (xiāng - thơm/ngon nức mũi) để diễn tả món ăn vừa thơm vừa ngon nuốt lưỡi đó nhé!",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/native_reel_1798624512092_oi-ngay-4-cau-tieng-trung-sach.mp4"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.4,
+      "aiReviewNotes": "Sách giáo khoa vs Bản xứ (4 cặp câu • 14.2s • 2 giọng + SFX)",
+      "metadata": {
+        "durationSec": 14.192652999999998,
+        "hskLevel": 2,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7725033304323459090",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7725033304323459090",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_my9ym0bo_6a67a5",
+      "createdAt": "2026-12-30T09:55:38.916Z",
+      "updatedAt": "2026-12-30T09:56:12.905Z",
+      "publishedAt": "2026-12-30T09:56:12.905Z",
+      "facebookPostId": "1897605757944462",
+      "facebookPermalink": "https://www.facebook.com/reel/1897605757944462/"
+    },
+    {
       "format": "listening-reel",
       "mediaType": "reel",
       "title": "Luyện nghe 30s HSK 1: Cùng mình học tiếng Trung nhé!",
@@ -7151,7 +7186,8 @@
     "2026-12-29#autopilot:s04-1147": "fp_my8q5699_81d9ef",
     "2026-12-29#autopilot:s05-1317": "fp_my8uf5pt_5025a6",
     "2026-12-29#autopilot:s06-1447": "fp_my8w8cmi_660449",
-    "2026-12-30#autopilot:s02-0817": "fp_my9ueykq_f6d77a"
+    "2026-12-30#autopilot:s02-0817": "fp_my9ueykq_f6d77a",
+    "2026-12-30#autopilot:s03-0947": "fp_my9ym0bo_6a67a5"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
