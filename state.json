@@ -5,6 +5,41 @@
     {
       "format": "native-reel",
       "mediaType": "reel",
+      "title": "Nói Tiếng Trung Tự Nhiên Với 4 Câu Khẩu Ngữ Đời Thường",
+      "caption": "Học tiếng Trung bao lâu mà vẫn bị nói là 'giống robot'? 🤖 Lưu ngay 4 câu này để giao tiếp tự nhiên như người bản xứ nhé! Bạn thích cách nói nào nhất? 👇\n#Yuxivo #TiengTrungGiaoTiep #HocTiengTrung",
+      "firstComment": "Từ '干嘛' (gàn má) cực kỳ phổ biến trong đời sống, nó mang sắc thái tự nhiên và gần gũi hơn hẳn '做什么'. Thử dùng ngay với bạn bè để thấy sự khác biệt nhé!",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/native_reel_1798633388847_noi-tieng-trung-tu-nhien-voi-4.mp4"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.4,
+      "aiReviewNotes": "Sách giáo khoa vs Bản xứ (4 cặp câu • 12.1s • 2 giọng + SFX)",
+      "metadata": {
+        "durationSec": 12.131179000000001,
+        "hskLevel": 2,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7725071420820965396",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7725071420820965396",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_mya3w29e_b2aa75",
+      "createdAt": "2026-12-30T12:23:26.066Z",
+      "updatedAt": "2026-12-30T12:24:09.240Z",
+      "publishedAt": "2026-12-30T12:24:09.240Z",
+      "facebookPostId": "1516085943947137",
+      "facebookPermalink": "https://www.facebook.com/reel/1516085943947137/"
+    },
+    {
+      "format": "native-reel",
+      "mediaType": "reel",
       "title": "Đổi Ngay 4 Câu Tiếng Trung Sách Vở Sang Chuẩn Bản Xứ",
       "caption": "Học tiếng Trung bao lâu nhưng nói câu nào ra người bản xứ cũng biết ngay là... mới học? Xem ngay video để sửa 4 câu quen thuộc này nhé!\nBạn hay dùng câu nào nhất trong số 4 câu trên? Comment cho Yuxivo biết nha!\n#Yuxivo #TiengTrungGiaoTiep #HocTiengTrung",
       "firstComment": "Điểm khẩu ngữ đắt giá: Người Trung khi khen đồ ăn ngon ngoài đời rất ít khi dùng '好吃', họ cực kỳ hay dùng từ '香' (xiāng - thơm/ngon nức mũi) để diễn tả món ăn vừa thơm vừa ngon nuốt lưỡi đó nhé!",
@@ -7187,7 +7222,8 @@
     "2026-12-29#autopilot:s05-1317": "fp_my8uf5pt_5025a6",
     "2026-12-29#autopilot:s06-1447": "fp_my8w8cmi_660449",
     "2026-12-30#autopilot:s02-0817": "fp_my9ueykq_f6d77a",
-    "2026-12-30#autopilot:s03-0947": "fp_my9ym0bo_6a67a5"
+    "2026-12-30#autopilot:s03-0947": "fp_my9ym0bo_6a67a5",
+    "2026-12-30#autopilot:s04-1147": "fp_mya3w29e_b2aa75"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
