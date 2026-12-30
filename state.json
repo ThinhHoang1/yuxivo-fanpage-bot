@@ -3,6 +3,41 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "reflex-reel",
+      "mediaType": "reel",
+      "title": "Phản xạ 3 giây: 3 câu hỏi thăm bạn bè cực nhanh!",
+      "caption": "Đố bạn phản xạ kịp 3 câu hỏi thăm cực kỳ quen thuộc này đấy! Thử ngay xem trình độ của mình tới đâu nào. 🔥\n\nBạn đúng được mấy câu? Comment cho Yuxivo biết nhé! 👇\n#Yuxivo #PhanXaTiengTrung #HocTiengTrung",
+      "firstComment": "Muốn hỏi \"Bạn ổn không?\", hãy nói: 你还好吗？ (Nǐ hái hǎo ma?)",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/reflex_reel_1798645038481_phan-xa-3-giay-3-cau-hoi-tham-.mp4"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.4,
+      "aiReviewNotes": "Thử thách phản xạ 3 giây (3 tình huống • 18.7s • tick + DING + 2 giọng)",
+      "metadata": {
+        "durationSec": 18.701361000000002,
+        "hskLevel": 1,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7725121414558287890",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7725121414558287890",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_myaau00f_fec15c",
+      "createdAt": "2026-12-30T15:37:47.150Z",
+      "updatedAt": "2026-12-30T15:38:38.572Z",
+      "publishedAt": "2026-12-30T15:38:38.572Z",
+      "facebookPostId": "29874565958846868",
+      "facebookPermalink": "https://www.facebook.com/reel/29874565958846868/"
+    },
+    {
       "format": "hanzi-story",
       "mediaType": "photo",
       "title": "Bỏ Túi 3 Chữ Hán Siêu Dễ Nhớ Cùng Yuxivo",
@@ -7251,7 +7286,8 @@
     "2026-12-30#autopilot:s02-0817": "fp_my9ueykq_f6d77a",
     "2026-12-30#autopilot:s03-0947": "fp_my9ym0bo_6a67a5",
     "2026-12-30#autopilot:s04-1147": "fp_mya3w29e_b2aa75",
-    "2026-12-30#autopilot:s05-1317": "fp_mya8gjxb_2ecdba"
+    "2026-12-30#autopilot:s05-1317": "fp_mya8gjxb_2ecdba",
+    "2026-12-30#autopilot:s06-1447": "fp_myaau00f_fec15c"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
