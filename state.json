@@ -3,6 +3,33 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "hanzi-story",
+      "mediaType": "photo",
+      "title": "Bí Kíp Nhớ 3 Chữ Hán HSK 1-2 Qua Chiết Tự",
+      "caption": "Học chữ Hán không khó nếu bạn biết cách 'bẻ khóa' cấu tạo chữ! 😉\n\nCùng Yuxivo khám phá bí kíp nhớ 3 chữ Hán siêu đơn giản qua hình ảnh nhé:\n1️⃣ 男 (nán): Nam giới - Dùng sức cày ruộng.\n2️⃣ 从 (cóng): Theo sau - Người đi sau người.\n3️⃣ 林 (lín): Rừng - Hai cây đứng cạnh nhau.\n\nLưu ngay bài viết để ôn tập mỗi ngày và đừng quên thả tim nếu bạn thấy hữu ích nhé! ❤️\n#Yuxivo #ChietTuChuHan #HocTiengTrung #TiengTrungGiaoTiep",
+      "firstComment": "Học nhanh 3 từ ghép ứng dụng ngay nè:\n1. 男生 (nánshēng): Nam sinh\n2. 从前 (cóngqián): Trước đây\n3. 森林 (sēnlín): Rừng rậm",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/hanzi_1798728147895_bi-kip-nho-3-chu-han-hsk-1-2-qua.png"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.3,
+      "aiReviewNotes": "Chiết tự 3 chữ Hán (男, 从, 林) • Vector HTML/CSS 0 nhãn AI",
+      "metadata": {
+        "chars": [
+          "男",
+          "从",
+          "林"
+        ],
+        "hskLevel": 1
+      },
+      "id": "fp_myboaqq5_959ff9",
+      "createdAt": "2026-12-31T14:42:29.452Z",
+      "updatedAt": "2026-12-31T14:42:33.077Z",
+      "publishedAt": "2026-12-31T14:42:33.077Z",
+      "facebookPostId": "1580204405168393_122111459637581128",
+      "facebookPermalink": "https://www.facebook.com/1580204405168393_122111459637581128"
+    },
+    {
       "format": "native-reel",
       "mediaType": "reel",
       "title": "4 Cách Nói Tiếng Trung Đời Thường Giúp Bạn Đổi Vận Giao Tiếp",
@@ -7398,7 +7425,8 @@
     "2026-12-30#autopilot:s06-1447": "fp_myaau00f_fec15c",
     "2026-12-31#autopilot:s02-0817": "fp_myb9ykho_eb40ce",
     "2026-12-31#autopilot:s03-0947": "fp_mybe0ari_ce3aaa",
-    "2026-12-31#autopilot:s04-1147": "fp_mybk69nx_bdb8e8"
+    "2026-12-31#autopilot:s04-1147": "fp_mybk69nx_bdb8e8",
+    "2026-12-31#autopilot:s05-1317": "fp_myboaqq5_959ff9"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
