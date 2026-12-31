@@ -5,6 +5,41 @@
     {
       "format": "native-reel",
       "mediaType": "reel",
+      "title": "4 Cách Nói Tiếng Trung Đời Thường Giúp Bạn Đổi Vận Giao Tiếp",
+      "caption": "Học tiếng Trung bao năm nhưng nói ra người bản xứ vẫn biết bạn vừa bước ra từ cuốn sách giáo khoa? 😳 Xem ngay 4 câu khẩu ngữ cực đời này để biến giọng nói tự nhiên như dân bản địa nhé!\n\nBạn hay quen dùng câu nào nhất trong clip? Comment cho Yuxivo biết nha! 👇\n\n#Yuxivo #TiengTrungGiaoTiep #HocTiengTrung",
+      "firstComment": "💡 Mẹo nhỏ cho bạn: Từ '给' (gěi) trong câu '我给忘了' không phải là 'cho' đâu nhé! Trong khẩu ngữ người Trung, '给' đặt trước động từ dùng để nhấn mạnh một hành động trót xảy ra ngoài ý muốn. Dùng cấu trúc này là giọng bạn tự nhiên lên hẳn đấy!",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/native_reel_1798721202377_4-cach-noi-tieng-trung-oi-thuo.mp4"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.4,
+      "aiReviewNotes": "Sách giáo khoa vs Bản xứ (4 cặp câu • 12.6s • 2 giọng + SFX)",
+      "metadata": {
+        "durationSec": 12.616100000000001,
+        "hskLevel": 2,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7725448657658595380",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7725448657658595380",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_mybk69nx_bdb8e8",
+      "createdAt": "2026-12-31T12:47:02.253Z",
+      "updatedAt": "2026-12-31T12:47:51.978Z",
+      "publishedAt": "2026-12-31T12:47:51.978Z",
+      "facebookPostId": "1099242873193115",
+      "facebookPermalink": "https://www.facebook.com/reel/1099242873193115/"
+    },
+    {
+      "format": "native-reel",
+      "mediaType": "reel",
       "title": "Đổi 4 Câu Tiếng Trung Sách Vở Thành Khẩu Ngữ Cực Bén",
       "caption": "Bạn có thắc mắc vì sao mình nói chuẩn ngữ pháp sách vở mà người Trung vẫn thấy hơi 'sượng' không?\nXem hết video để đổi ngay 4 câu nói quen thuộc sang phiên bản siêu mượt ngoài đời nhé!\nBạn thích câu nào nhất trong 4 câu trên? Comment chia sẻ cùng Yuxivo nha!\n\n#Yuxivo #TiengTrungGiaoTiep #HocTiengTrung",
       "firstComment": "Cụm '多大点事儿' (duō dà diǎn shìr) là câu cửa miệng siêu đỉnh của người Trung. Khi bạn bè ngại ngùng hay rối rít xin lỗi bạn, thay vì chỉ nói '没关系', dùng câu này vừa thể hiện sự hào sảng vừa giúp đối phương thấy nhẹ nhõm ngay lập tức đấy!",
@@ -7362,7 +7397,8 @@
     "2026-12-30#autopilot:s05-1317": "fp_mya8gjxb_2ecdba",
     "2026-12-30#autopilot:s06-1447": "fp_myaau00f_fec15c",
     "2026-12-31#autopilot:s02-0817": "fp_myb9ykho_eb40ce",
-    "2026-12-31#autopilot:s03-0947": "fp_mybe0ari_ce3aaa"
+    "2026-12-31#autopilot:s03-0947": "fp_mybe0ari_ce3aaa",
+    "2026-12-31#autopilot:s04-1147": "fp_mybk69nx_bdb8e8"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
