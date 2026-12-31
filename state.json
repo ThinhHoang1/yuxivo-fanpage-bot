@@ -3,6 +3,41 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "native-reel",
+      "mediaType": "reel",
+      "title": "Đổi 4 Câu Tiếng Trung Sách Vở Thành Khẩu Ngữ Cực Bén",
+      "caption": "Bạn có thắc mắc vì sao mình nói chuẩn ngữ pháp sách vở mà người Trung vẫn thấy hơi 'sượng' không?\nXem hết video để đổi ngay 4 câu nói quen thuộc sang phiên bản siêu mượt ngoài đời nhé!\nBạn thích câu nào nhất trong 4 câu trên? Comment chia sẻ cùng Yuxivo nha!\n\n#Yuxivo #TiengTrungGiaoTiep #HocTiengTrung",
+      "firstComment": "Cụm '多大点事儿' (duō dà diǎn shìr) là câu cửa miệng siêu đỉnh của người Trung. Khi bạn bè ngại ngùng hay rối rít xin lỗi bạn, thay vì chỉ nói '没关系', dùng câu này vừa thể hiện sự hào sảng vừa giúp đối phương thấy nhẹ nhõm ngay lập tức đấy!",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/native_reel_1798710848956_oi-4-cau-tieng-trung-sach-vo-t.mp4"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.4,
+      "aiReviewNotes": "Sách giáo khoa vs Bản xứ (4 cặp câu • 12.4s • 2 giọng + SFX)",
+      "metadata": {
+        "durationSec": 12.377279,
+        "hskLevel": 2,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7725404158685284404",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7725404158685284404",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_mybe0ari_ce3aaa",
+      "createdAt": "2026-12-31T09:54:26.046Z",
+      "updatedAt": "2026-12-31T09:55:07.021Z",
+      "publishedAt": "2026-12-31T09:55:07.021Z",
+      "facebookPostId": "1502389655204129",
+      "facebookPermalink": "https://www.facebook.com/reel/1502389655204129/"
+    },
+    {
       "format": "listening-reel",
       "mediaType": "reel",
       "title": "Luyện Nghe HSK 1: Chiều Mưa Ở Nhà Cùng Tiếng Trung",
@@ -7326,7 +7361,8 @@
     "2026-12-30#autopilot:s04-1147": "fp_mya3w29e_b2aa75",
     "2026-12-30#autopilot:s05-1317": "fp_mya8gjxb_2ecdba",
     "2026-12-30#autopilot:s06-1447": "fp_myaau00f_fec15c",
-    "2026-12-31#autopilot:s02-0817": "fp_myb9ykho_eb40ce"
+    "2026-12-31#autopilot:s02-0817": "fp_myb9ykho_eb40ce",
+    "2026-12-31#autopilot:s03-0947": "fp_mybe0ari_ce3aaa"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
