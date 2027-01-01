@@ -3,6 +3,33 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "hanzi-story",
+      "mediaType": "photo",
+      "title": "Khám Phá Cách Nhớ 3 Chữ Hán HSK 1-2 Qua Chiết Tự",
+      "caption": "Bỏ túi ngay 3 chữ Hán HSK 1-2 siêu dễ nhớ qua phương pháp chiết tự cùng Yuxivo! 💡\n\n1. 男 (nán): Nam giới - Sức lực làm ruộng.\n2. 从 (cóng): Đi theo - Người đi theo người.\n3. 森 (sēn): Rừng rậm - Nhiều cây ghép lại thành rừng.\n\nLưu lại để ôn tập và đừng quên comment 'Học' để Yuxivo ra thêm nhiều bài hay nhé! ❤️\n#Yuxivo #ChietTuChuHan #HocTiengTrung #TiengTrungGiaoTiep #Hsk1 #Hsk2",
+      "firstComment": "Gợi ý 3 từ ghép ứng dụng ngay cho bạn:\n1. 男生 (nánshēng): Nam sinh\n2. 从来 (cónglái): Từ trước đến nay\n3. 森林 (sēnlín): Rừng rậm",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/hanzi_1798815993184_kham-pha-cach-nho-3-chu-han-hsk-.png"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.3,
+      "aiReviewNotes": "Chiết tự 3 chữ Hán (男, 从, 森) • Vector HTML/CSS 0 nhãn AI",
+      "metadata": {
+        "chars": [
+          "男",
+          "从",
+          "森"
+        ],
+        "hskLevel": 1
+      },
+      "id": "fp_myd4lrph_5cacc7",
+      "createdAt": "2027-01-01T15:06:43.973Z",
+      "updatedAt": "2027-01-01T15:06:47.972Z",
+      "publishedAt": "2027-01-01T15:06:47.972Z",
+      "facebookPostId": "1580204405168393_122111763117581128",
+      "facebookPermalink": "https://www.facebook.com/1580204405168393_122111763117581128"
+    },
+    {
       "format": "native-reel",
       "mediaType": "reel",
       "title": "Bỏ Túi 4 Cách Nói Tiếng Trung Bản Xứ Thay Cho Sách Giáo Khoa",
@@ -7573,7 +7600,8 @@
     "2026-12-31#autopilot:s06-1447": "fp_mybqoz1q_233523",
     "2027-01-01#autopilot:s02-0817": "fp_mycq8e1o_8db84d",
     "2027-01-01#autopilot:s03-0947": "fp_mycu7e7k_759ca3",
-    "2027-01-01#autopilot:s04-1147": "fp_myd0prxj_cc90b1"
+    "2027-01-01#autopilot:s04-1147": "fp_myd0prxj_cc90b1",
+    "2027-01-01#autopilot:s05-1317": "fp_myd4lrph_5cacc7"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
