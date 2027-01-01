@@ -3,6 +3,44 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "listening-reel",
+      "mediaType": "reel",
+      "title": "Luyện Nghe HSK 1: Đi Mua Trái Cây Ngày Nóng",
+      "caption": "Trời nóng thế này, theo chân Gấu Yuxi đi 'giải nhiệt' bằng trái cây thôi! 🍉✨\n\nChỉ 30s mỗi ngày cùng Yuxivo là đủ để đôi tai 'nhạy' HSK 1 hơn hẳn. Đố bạn nghe được Gấu Yuxi đã mua bao nhiêu quả táo? 🍎 \n\nComment ngay đáp án xuống dưới để Yuxi 'chấm điểm' nhé! 👇 Đừng quên Save bài lại để luyện nghe mỗi ngày nha! \n\n#Yuxivo #TiengTrungHSK1 #LuyenNgheTiengTrung #HocTiengTrung #GauYuxi",
+      "firstComment": "💡 Note lại ngay 2 từ vựng cực kỳ phổ biến trong bài:\n1. 多少钱 (duōshǎo qián): Bao nhiêu tiền? (Cấu trúc hỏi giá tiền bất hủ).\n2. 水果 (shuǐguǒ): Trái cây/Hoa quả.\n\nBạn thích ăn loại trái cây nào nhất? Comment bằng tiếng Trung bên dưới nhé! 👇",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/listening-reel-hsk1-mua-sam-an-uong-1798791824039.mp4"
+      ],
+      "status": "published",
+      "sourceKey": "listening-hsk1-mua-sam-an-uong",
+      "aiQualityScore": 8.5,
+      "aiReviewNotes": "Reels Luyện nghe 30s HSK 1 (16.1s • 9 câu • 0ms sync + sóng âm thật)",
+      "metadata": {
+        "durationSec": 16.132857,
+        "hskLevel": 1,
+        "themeTag": "Mua sắm & Ăn uống",
+        "phraseCount": 9,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7725751967850612744",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7725751967850612744",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_mycq8e1o_8db84d",
+      "createdAt": "2027-01-01T08:24:25.116Z",
+      "updatedAt": "2027-01-01T08:25:18.796Z",
+      "publishedAt": "2027-01-01T08:25:18.796Z",
+      "facebookPostId": "1625896732899899",
+      "facebookPermalink": "https://www.facebook.com/reel/1625896732899899/"
+    },
+    {
       "format": "reflex-reel",
       "mediaType": "reel",
       "title": "Phản xạ 3 giây: 3 câu mượn đồ & hỏi wifi cực nhanh!",
@@ -7462,7 +7500,8 @@
     "2026-12-31#autopilot:s03-0947": "fp_mybe0ari_ce3aaa",
     "2026-12-31#autopilot:s04-1147": "fp_mybk69nx_bdb8e8",
     "2026-12-31#autopilot:s05-1317": "fp_myboaqq5_959ff9",
-    "2026-12-31#autopilot:s06-1447": "fp_mybqoz1q_233523"
+    "2026-12-31#autopilot:s06-1447": "fp_mybqoz1q_233523",
+    "2027-01-01#autopilot:s02-0817": "fp_mycq8e1o_8db84d"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
