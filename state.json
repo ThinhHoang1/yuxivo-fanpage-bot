@@ -3,6 +3,33 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "hanzi-story",
+      "mediaType": "photo",
+      "title": "3 Chữ Hán Hội Ý HSK 1-2 Cực Dễ Nhớ",
+      "caption": "Học chữ Hán không khó nếu bạn biết cách bóc tách bộ thủ! Hôm nay cùng Yuxivo học 3 chữ cực dễ nhé:\n1. 男 (nán): Nam, đàn ông\n2. 从 (cóng): Theo, đi theo\n3. 林 (lín): Rừng, rừng thưa\nLưu ngay bài viết này để ôn tập và đừng quên comment chữ bạn muốn Yuxivo giải mã tiếp theo nhé!\n#Yuxivo #ChietTuChuHan #HocTiengTrung #TiengTrungGiaoTiep",
+      "firstComment": "Gợi ý từ ghép hay cho bạn ứng dụng ngay:\n1. 男生 (nánshēng): Học sinh nam\n2. 从来 (cónglái): Từ trước đến nay\n3. 森林 (sēnlín): Rừng rậm",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/hanzi_1798897948159_3-chu-han-hoi-y-hsk-1-2-cuc-de-n.png"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.3,
+      "aiReviewNotes": "Chiết tự 3 chữ Hán (男, 从, 林) • Vector HTML/CSS 0 nhãn AI",
+      "metadata": {
+        "chars": [
+          "男",
+          "从",
+          "林"
+        ],
+        "hskLevel": 1
+      },
+      "id": "fp_myehec7z_68c9d1",
+      "createdAt": "2027-01-02T13:52:38.495Z",
+      "updatedAt": "2027-01-02T13:52:43.263Z",
+      "publishedAt": "2027-01-02T13:52:43.263Z",
+      "facebookPostId": "1580204405168393_122112019161581128",
+      "facebookPermalink": "https://www.facebook.com/1580204405168393_122112019161581128"
+    },
+    {
       "format": "native-reel",
       "mediaType": "reel",
       "title": "Bỏ túi 4 câu tiếng Trung 'chuẩn lừ' dân bản địa hay dùng",
@@ -7748,7 +7775,8 @@
     "2027-01-01#autopilot:s06-1447": "fp_myd6u9fr_0260ac",
     "2027-01-02#autopilot:s02-0817": "fp_mye4e16g_f1a57d",
     "2027-01-02#autopilot:s03-0947": "fp_mye8bqie_f91c22",
-    "2027-01-02#autopilot:s04-1147": "fp_myed2ep2_e28f03"
+    "2027-01-02#autopilot:s04-1147": "fp_myed2ep2_e28f03",
+    "2027-01-02#autopilot:s05-1317": "fp_myehec7z_68c9d1"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
