@@ -3,6 +3,44 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "listening-reel",
+      "mediaType": "reel",
+      "title": "Luyện nghe HSK 1: Bữa sáng đơn giản và tràn đầy năng lượng",
+      "caption": "Hé lô cả nhà! ☀️ Sáng nay gấu nhỏ Yuxivo đã 'vác bụng' dậy từ 6h để chuẩn bị bữa sáng full năng lượng rồi đây! 🐼🥛\n\nCùng gấu Xi thử thách đôi tai với series 'Luyện nghe HSK 1' siêu dễ thương nhé. Đừng vội nhìn sub, thử nghe xem hôm nay mình ăn gì và tâm trạng thế nào nha! Liệu bạn có hiểu hết 100% lời mình nói không? ❤️\n\n👇 Comment ngay: Sáng nay bạn đã ăn gì chưa? (Nǐ jīntiān chī zǎofàn le ma?)\n\nLưu ngay bài này để luyện nghe mỗi ngày cùng Yuxivo nhé! 👇\n#Yuxivo #LuyenNgheTiengTrung #HSK1 #TiengTrungGiaoTiep",
+      "firstComment": "Bỏ túi ngay 3 từ vựng quan trọng trong bài:\n1. 起床 (qǐchuáng): Thức dậy\n2. 早饭 (zǎofàn): Bữa sáng\n3. 高兴 (gāoxìng): Vui vẻ, phấn khởi",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/listening-reel-hsk1-chao-buoi-sang-1798876069842.mp4"
+      ],
+      "status": "published",
+      "sourceKey": "listening-hsk1-chao-buoi-sang",
+      "aiQualityScore": 7.5,
+      "aiReviewNotes": "Reels Luyện nghe 30s HSK 1 (15.3s • 9 câu • 0ms sync + sóng âm thật)",
+      "metadata": {
+        "durationSec": 15.311655,
+        "hskLevel": 1,
+        "themeTag": "Chào buổi sáng",
+        "phraseCount": 9,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7726113268374013973",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7726113268374013973",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_mye4e16g_f1a57d",
+      "createdAt": "2027-01-02T07:48:29.176Z",
+      "updatedAt": "2027-01-02T07:49:09.527Z",
+      "publishedAt": "2027-01-02T07:49:09.527Z",
+      "facebookPostId": "1184058097369849",
+      "facebookPermalink": "https://www.facebook.com/reel/1184058097369849/"
+    },
+    {
       "format": "reflex-reel",
       "mediaType": "reel",
       "title": "Thử Thách Phản Xạ 3S: Rủ Bạn Đi Chơi Bằng Tiếng Trung",
@@ -7637,7 +7675,8 @@
     "2027-01-01#autopilot:s03-0947": "fp_mycu7e7k_759ca3",
     "2027-01-01#autopilot:s04-1147": "fp_myd0prxj_cc90b1",
     "2027-01-01#autopilot:s05-1317": "fp_myd4lrph_5cacc7",
-    "2027-01-01#autopilot:s06-1447": "fp_myd6u9fr_0260ac"
+    "2027-01-01#autopilot:s06-1447": "fp_myd6u9fr_0260ac",
+    "2027-01-02#autopilot:s02-0817": "fp_mye4e16g_f1a57d"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
