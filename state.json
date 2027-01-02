@@ -3,6 +3,41 @@
   "mangaEpisodeCounter": 15,
   "drafts": [
     {
+      "format": "reflex-reel",
+      "mediaType": "reel",
+      "title": "3 Giây Phản Xạ: Đi Ăn Nhà Hàng Nói Gì Cho Ngầu?",
+      "caption": "Đi ăn mà không biết gọi món thì dở rồi! 🥘 Thử ngay 3 câu 'cứu cánh' cực chuẩn này xem bạn phản xạ kịp không nhé.\nComment ngay số câu bạn trả lời đúng nào! 👇\n#Yuxivo #PhanXaTiengTrung #HocTiengTrung",
+      "firstComment": "Muốn gọi thêm nước, bạn hãy nói: 服务员，请给我一杯水 (Fúwùyuán, qǐng gěi wǒ yì bēi shuǐ) - Phục vụ cho tôi một ly nước nhé!",
+      "mediaPaths": [
+        "/home/runner/work/yuxivo-fanpage-bot/yuxivo-fanpage-bot/data/output/reflex_reel_1798901594180_3-giay-phan-xa-i-an-nha-hang-n.mp4"
+      ],
+      "status": "published",
+      "aiQualityScore": 9.4,
+      "aiReviewNotes": "Thử thách phản xạ 3 giây (3 tình huống • 21.3s • tick + DING + 2 giọng)",
+      "metadata": {
+        "durationSec": 21.271362,
+        "hskLevel": 1,
+        "tiktokChannels": [
+          {
+            "openId": "-000g5XPfCaFpGae-CQvC20JIaB7G2RTeNyC",
+            "displayName": "TikTok Primary Channel",
+            "ok": true,
+            "publishId": "v_inbox_file~v2.7726223503586576385",
+            "status": "SEND_TO_USER_INBOX"
+          }
+        ],
+        "tiktokPublishId": "v_inbox_file~v2.7726223503586576385",
+        "tiktokStatus": "SEND_TO_USER_INBOX",
+        "tiktokMode": "draft"
+      },
+      "id": "fp_myejkrg7_874cb7",
+      "createdAt": "2027-01-02T14:53:37.399Z",
+      "updatedAt": "2027-01-02T14:54:19.645Z",
+      "publishedAt": "2027-01-02T14:54:19.645Z",
+      "facebookPostId": "1187204867014283",
+      "facebookPermalink": "https://www.facebook.com/reel/1187204867014283/"
+    },
+    {
       "format": "hanzi-story",
       "mediaType": "photo",
       "title": "3 Chữ Hán Hội Ý HSK 1-2 Cực Dễ Nhớ",
@@ -7776,7 +7811,8 @@
     "2027-01-02#autopilot:s02-0817": "fp_mye4e16g_f1a57d",
     "2027-01-02#autopilot:s03-0947": "fp_mye8bqie_f91c22",
     "2027-01-02#autopilot:s04-1147": "fp_myed2ep2_e28f03",
-    "2027-01-02#autopilot:s05-1317": "fp_myehec7z_68c9d1"
+    "2027-01-02#autopilot:s05-1317": "fp_myehec7z_68c9d1",
+    "2027-01-02#autopilot:s06-1447": "fp_myejkrg7_874cb7"
   },
   "telegramOffset": 0,
   "pendingCaptionEdits": {},
